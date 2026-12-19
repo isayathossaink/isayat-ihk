@@ -1,535 +1,695 @@
-/* ==========================================================================
-   ISAYAT HOSSAIN KHAN — PORTFOLIO INTERACTIVITY
-   ========================================================================== */
-
 (function () {
-  const data = window.PORTFOLIO_DATA;
-  if (!data) return;
+  const D = window.PORTFOLIO_DATA || {};
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) =>
+    String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const icon = (name, cls = 'ico') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
-  /* ---------- Sticky Header & Scroll Reveal ---------- */
-  const header = document.getElementById('siteHeader');
-  function updateHeader() {
-    header.classList.toggle('scrolled', window.scrollY > 12);
-  }
-  window.addEventListener('scroll', updateHeader, { passive: true });
-  window.addEventListener('resize', updateHeader, { passive: true });
-  updateHeader();
+  $('#yr').textContent = new Date().getFullYear();
 
-  const revealEls = document.querySelectorAll('.reveal');
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('in-view');
-        io.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.08 });
-  revealEls.forEach((el) => io.observe(el));
-
-  /* ---------- Savoy-Style Slide-Out Drawer ---------- */
-  const menuTrigger = document.getElementById('menuTrigger');
-  const navDrawer = document.getElementById('navDrawer');
-  const drawerBackdrop = document.getElementById('drawerBackdrop');
-  const drawerClose = document.getElementById('drawerClose');
-
-  function toggleDrawer(open) {
-    navDrawer.classList.toggle('open', open);
-    drawerBackdrop.classList.toggle('open', open);
-    navDrawer.setAttribute('aria-hidden', String(!open));
-    menuTrigger.setAttribute('aria-expanded', String(open));
+  function showToast(msg) {
+    const wrap = $('#toastWrap');
+    if (!wrap) return;
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    wrap.innerHTML = '';
+    wrap.appendChild(t);
+    setTimeout(() => t.remove(), 2600);
   }
 
-  menuTrigger?.addEventListener('click', () => toggleDrawer(true));
-  drawerClose?.addEventListener('click', () => toggleDrawer(false));
-  drawerBackdrop?.addEventListener('click', () => toggleDrawer(false));
-  document.querySelectorAll('#drawerLinks a').forEach((a) => {
-    a.addEventListener('click', () => toggleDrawer(false));
-  });
+  /* ==========================================================================
+     1. TOP SCROLL PROGRESS BAR (PASSIVE, ZERO LAYOUT REFLOW)
+     ========================================================================== */
+  const prog = $('#topProgress');
+  addEventListener(
+    'scroll',
+    () => {
+      const h = document.documentElement;
+      const max = Math.max(1, h.scrollHeight - h.clientHeight);
+      if (prog) prog.style.width = ((scrollY / max) * 100).toFixed(2) + '%';
+    },
+    { passive: true }
+  );
 
-  /* ---------- Modal System (Lightbox, Video Cinema, Case Study, Celebrity Matrix) ---------- */
-  const modalOverlay = document.getElementById('modalOverlay');
-  const modalCategory = document.getElementById('modalCategory');
-  const modalTitle = document.getElementById('modalTitle');
-  const modalStage = document.getElementById('modalStage');
-  const modalClose = document.getElementById('modalClose');
+  /* ==========================================================================
+     2. MULTI-PAGE ROUTER (HOME, EXPERIENCE, STUDIO, CREDENTIALS, JOURNAL, CONTACT)
+     ========================================================================== */
+  const VALID_PAGES = ['home', 'experience', 'studio', 'credentials', 'journal', 'contact'];
+  let currentPage = 'home';
 
-  let activeList = [];
-  let activeIndex = 0;
+  const overlay = $('#mobileNavOverlay');
+  const drawer = $('#mobileDrawer');
 
-  function openModal(title, category, html) {
-    modalTitle.textContent = title;
-    modalCategory.textContent = category;
-    modalStage.innerHTML = html;
-    modalOverlay.classList.add('open');
-    document.body.style.overflow = 'hidden';
+  function toggleMobileDrawer(open) {
+    overlay?.classList.toggle('hidden', !open);
+    drawer?.classList.toggle('hidden', !open);
+    document.body.classList.toggle('menu-locked', open);
   }
 
-  function closeModal() {
-    modalOverlay.classList.remove('open');
-    modalStage.innerHTML = '';
-    document.body.style.overflow = '';
-  }
+  $('#mobileMenuBtn')?.addEventListener('click', () => toggleMobileDrawer(true));
+  $('#mobileDrawerCloseBtn')?.addEventListener('click', () => toggleMobileDrawer(false));
+  overlay?.addEventListener('click', () => toggleMobileDrawer(false));
 
-  modalClose?.addEventListener('click', closeModal);
-  modalOverlay?.addEventListener('click', (e) => {
-    if (e.target === modalOverlay) closeModal();
-  });
+  function setPage(page, pushHash = true) {
+    if (!VALID_PAGES.includes(page)) page = 'home';
+    currentPage = page;
 
-  function renderMediaModalItem(item, list, idx) {
-    activeList = list || [item];
-    activeIndex = idx ?? 0;
+    $$('.page-view').forEach((v) => v.classList.toggle('active', v.dataset.page === page));
+    $$('.nav-link[data-route]').forEach((a) => a.classList.toggle('active', a.dataset.route === page));
+    $$('.mob-nav-row[data-route]').forEach((a) => a.classList.toggle('active', a.dataset.route === page));
+    $$('.mob-dock-item[data-route]').forEach((a) => a.classList.toggle('active', a.dataset.route === page));
 
-    let mediaHtml = '';
-    if (item.type === 'video') {
-      if (item.localSrc) {
-        mediaHtml = `
-          <video controls autoplay playsinline preload="metadata" ${item.poster ? `poster="${item.poster}"` : ''}>
-            <source src="${item.localSrc}" type="video/mp4" />
-            Your browser does not support HTML5 video.
-          </video>`;
-      } else if (item.drivePreviewUrl) {
-        mediaHtml = `<iframe src="${item.drivePreviewUrl}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-      }
-    } else {
-      mediaHtml = `<img src="${item.src}" alt="${escapeHtml(item.title)}" />`;
+    toggleMobileDrawer(false);
+    if (pushHash && location.hash !== '#' + page) {
+      history.pushState(null, '', '#' + page);
     }
-
-    const driveBtn = item.driveViewUrl
-      ? `<a href="${item.driveViewUrl}" target="_blank" rel="noopener" class="pill-btn pill-btn--compact pill-btn--gold"><span class="pill-btn__badge">↗</span><span>Open in Drive</span></a>`
-      : '';
-
-    const extBtn = item.externalUrl
-      ? `<a href="${item.externalUrl}" target="_blank" rel="noopener" class="pill-btn pill-btn--compact"><span class="pill-btn__badge">↗</span><span>Verify Credential</span></a>`
-      : '';
-
-    const navHtml = activeList.length > 1
-      ? `<div class="modal-nav-bar">
-           <button class="pill-btn pill-btn--compact" id="modalPrevBtn"><span class="pill-btn__badge">←</span><span>Previous</span></button>
-           <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--gold-soft);">${activeIndex + 1} / ${activeList.length}</span>
-           <button class="pill-btn pill-btn--compact" id="modalNextBtn"><span class="pill-btn__badge">→</span><span>Next</span></button>
-         </div>`
-      : '';
-
-    const html = `
-      <div class="modal-media-wrap">${mediaHtml}</div>
-      <div style="margin-top:1.15rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
-        <div>
-          <p style="font-size:0.94rem;color:rgba(250,246,238,0.85);">${escapeHtml(item.desc || '')}</p>
-        </div>
-        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
-          ${extBtn}
-          ${driveBtn}
-        </div>
-      </div>
-      ${navHtml}
-    `;
-
-    openModal(item.title, item.category, html);
-
-    document.getElementById('modalPrevBtn')?.addEventListener('click', () => {
-      const prevIdx = (activeIndex - 1 + activeList.length) % activeList.length;
-      renderMediaModalItem(activeList[prevIdx], activeList, prevIdx);
-    });
-    document.getElementById('modalNextBtn')?.addEventListener('click', () => {
-      const nextIdx = (activeIndex + 1) % activeList.length;
-      renderMediaModalItem(activeList[nextIdx], activeList, nextIdx);
-    });
+    scrollTo({ top: 0, behavior: 'auto' });
+    syncHeroPlayback();
   }
 
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      closeModal();
-      toggleDrawer(false);
-    } else if (modalOverlay.classList.contains('open') && activeList.length > 1) {
-      if (e.key === 'ArrowLeft') document.getElementById('modalPrevBtn')?.click();
-      if (e.key === 'ArrowRight') document.getElementById('modalNextBtn')?.click();
-    }
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-route]');
+    if (!link) return;
+    e.preventDefault();
+    setPage(link.dataset.route, true);
   });
 
-  // Studio quick-inspect button
-  document.querySelector('[data-open-lightbox="studio-music"]')?.addEventListener('click', () => {
-    renderMediaModalItem({
-      title: 'Home Music Production & Video Editing Desk',
-      category: 'Music & Studio',
-      type: 'image',
-      src: 'assets/brand/studio-music.jpg',
-      desc: 'Dual keyboards, Yamaha acoustic guitar, Logic Pro DAW production workstation, and creative setup in Dhaka.'
-    });
+  addEventListener('popstate', () => {
+    const p = location.hash.replace(/^#\/?/, '') || 'home';
+    setPage(VALID_PAGES.includes(p) ? p : 'home', false);
   });
 
-  /* ---------- 02. Render Flagship Campaigns ---------- */
-  const campaignsGrid = document.getElementById('campaignsGrid');
-  if (campaignsGrid) {
-    campaignsGrid.innerHTML = data.campaigns.map((c, idx) => `
-      <article class="campaign-card ${idx === 0 ? 'campaign-card--featured' : ''} reveal">
-        <div class="campaign-card__media">
-          <img src="${c.cover}" alt="${escapeHtml(c.title)}" loading="lazy" />
-          <span class="campaign-card__tag">${escapeHtml(c.badge)}</span>
-        </div>
-        <div class="campaign-card__body">
-          <div class="campaign-card__org">${escapeHtml(c.org)} · ${escapeHtml(c.period)}</div>
-          <h3 class="campaign-card__title">${escapeHtml(c.title)}</h3>
-          <p class="campaign-card__desc">${escapeHtml(c.summary)}</p>
-          <div class="campaign-kpis">
-            ${c.kpis.map((k) => `<span class="kpi-pill">${escapeHtml(k)}</span>`).join('')}
-          </div>
-          <div>
-            <button class="pill-btn pill-btn--compact ${idx === 0 ? 'pill-btn--gold' : 'pill-btn--navy'}" data-campaign="${c.id}">
-              <span class="pill-btn__badge">→</span>
-              <span>Open Case Study &amp; Media (${c.mediaItems.length})</span>
-            </button>
-          </div>
-        </div>
-      </article>
-    `).join('');
-
-    campaignsGrid.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-
-    campaignsGrid.querySelectorAll('[data-campaign]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const c = data.campaigns.find((x) => x.id === btn.dataset.campaign);
-        if (!c) return;
-        const galleryHtml = c.mediaItems.map((m, i) => `
-          <div class="media-tile" data-cs-idx="${i}" style="background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.12);">
-            <div class="media-tile__thumb">
-              <img src="${m.thumb || m.src || m.poster || c.cover}" alt="${escapeHtml(m.title)}" loading="lazy" />
-              ${m.type === 'video' ? `<div class="media-tile__play"><div class="play-circle">▶</div></div>` : ''}
-              <span class="media-tile__badge">${m.type === 'video' ? 'VIDEO' : 'DESIGN'}</span>
-            </div>
-            <div class="media-tile__meta">
-              <span class="media-tile__cat" style="color:var(--gold-soft);">${escapeHtml(m.category)}</span>
-              <span class="media-tile__title" style="color:var(--ivory);">${escapeHtml(m.title)}</span>
-            </div>
-          </div>
-        `).join('');
-
-        const bodyHtml = `
-          <p style="font-size:1rem;color:rgba(250,246,238,0.86);line-height:1.7;">${escapeHtml(c.fullStory)}</p>
-          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin:1.25rem 0;">
-            ${c.kpis.map((k) => `<span class="kpi-pill" style="background:rgba(255,255,255,0.1);color:var(--gold-soft);border-color:rgba(200,164,93,0.3);">${escapeHtml(k)}</span>`).join('')}
-          </div>
-          <h4 style="font-family:var(--font-display);font-size:1.25rem;margin-top:1.5rem;">Campaign Deliverables &amp; Proof (${c.mediaItems.length})</h4>
-          <div class="media-grid" style="margin-top:1rem;">${galleryHtml}</div>
-        `;
-        openModal(c.title, `${c.org} · ${c.period}`, bodyHtml);
-        modalStage.querySelectorAll('[data-cs-idx]').forEach((tile) => {
-          tile.addEventListener('click', () => {
-            const idx = Number(tile.dataset.csIdx);
-            renderMediaModalItem(c.mediaItems[idx], c.mediaItems, idx);
-          });
-        });
-      });
-    });
-  }
-
-  /* ---------- 03. Creative & Video Studio (All 300+ Assets) ---------- */
-  const studioTabs = document.getElementById('studioTabs');
-  const studioGrid = document.getElementById('studioGrid');
-  const studioSearch = document.getElementById('studioSearch');
-  const studioLoadMore = document.getElementById('studioLoadMore');
-
-  const categories = [
-    { id: 'favourites', label: 'Favourites' },
-    { id: 'videos', label: 'Video Editing & TVCs' },
-    { id: 'branding', label: 'Brand & Poster Design' },
-    { id: 'pvm', label: 'Perfetti Van Melle' },
-    { id: 'shopze', label: 'Blitzsol & ShopZe Archive' },
-    { id: 'wanderlust', label: 'Wanderlust Archive' },
-    { id: 'music_photo', label: 'Music & Photography Club' },
-    { id: 'all', label: 'Everything' },
+  /* ==========================================================================
+     3. HERO SLIDESHOW (ZERO scroll-hijack! AUTO-PAUSES WHEN SCROLLED PAST!)
+     ========================================================================== */
+  const SLIDES = [
+    { kind: 'land', src: 'assets/pro/pro_12.jpg', pos: '70% 34%', label: '01 · Keynote', full: '01 · Live Keynote Pitch · AIUB' },
+    { kind: 'port', src: 'assets/pro/pro_03.jpg', pos: '50% 24%', label: '02 · Nestlé HQ', full: '02 · Nestlé Bangladesh HQ' },
+    { kind: 'port', src: 'assets/pro/pro_06.jpg', pos: '50% 18%', label: '03 · TVC Champion', full: '03 · TVC Competition Champion' },
+    { kind: 'vid',  src: 'assets/hero/smc-clip.mp4', pos: '50% 50%', label: '04 · SMC TVC', full: '04 · Winning SMC Safety Kit TVC' },
+    { kind: 'port', src: 'assets/pro/pro_04.jpg', pos: '50% 16%', label: '05 · PVM Elevate', full: '05 · Perfetti Van Melle Elevate 2.0' },
+    { kind: 'land', src: 'assets/pro/pro_09.jpg', pos: '60% 28%', label: '06 · Live Stage', full: '06 · Live Stage Keyboard · APAC' },
+    { kind: 'port', src: 'assets/pro/pro_08.jpg', pos: '50% 22%', label: '07 · Nestlé Wall', full: '07 · Nestlé Brand Wall' },
+    { kind: 'land', src: 'assets/pro/pro_13.jpg', pos: '68% 38%', label: '08 · Media Plan', full: '08 · SMC Media Plan Presentation' },
   ];
 
-  let currentCat = 'favourites';
-  let currentQuery = '';
-  let showLimit = 16;
+  const slidesWrap = $('#heroSlides');
+  const pillsWrap = $('#heroPills');
+  const playBtn = $('#heroPlay');
 
-  function getFilteredStudio() {
-    let list = data.studioItems;
-    if (currentCat !== 'all') {
-      list = list.filter((item) => item.tabs.includes(currentCat));
+  const slideEls = SLIDES.map((s, idx) => {
+    const el = document.createElement('div');
+    el.className = 'hslide';
+    if (s.kind === 'land') {
+      el.innerHTML = `<img class="hslide-media" src="${s.src}" alt="${esc(s.label)}" style="object-position:${s.pos}" ${idx < 2 ? '' : 'loading="lazy"'} />`;
+    } else if (s.kind === 'vid') {
+      el.innerHTML = `<video class="hslide-media" src="${s.src}" muted loop playsinline preload="metadata"></video>`;
+    } else {
+      el.innerHTML = `
+        <img class="hslide-ambient" src="${s.src}" alt="" aria-hidden="true" loading="lazy" />
+        <div class="hslide-portrait-box"><img src="${s.src}" alt="${esc(s.label)}" style="object-position:${s.pos}" loading="lazy" /></div>
+      `;
     }
-    if (currentQuery.trim()) {
-      const q = currentQuery.trim().toLowerCase();
-      list = list.filter((item) =>
-        item.title.toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q) ||
-        (item.desc || '').toLowerCase().includes(q)
+    slidesWrap.appendChild(el);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'hchap';
+    btn.textContent = s.label;
+    btn.addEventListener('click', () => {
+      goSlide(idx);
+      restartHeroTimer();
+    });
+    pillsWrap.appendChild(btn);
+    return el;
+  });
+
+  let curSlide = 0;
+  let userPaused = false;
+  let heroInView = true;
+  let heroTimer = null;
+
+  function goSlide(idx) {
+    curSlide = (idx + SLIDES.length) % SLIDES.length;
+    slideEls.forEach((el, k) => {
+      const on = k === curSlide;
+      el.classList.toggle('on', on);
+      const vid = $('video', el);
+      if (vid) {
+        if (on && !userPaused && heroInView && currentPage === 'home') {
+          vid.currentTime = 0;
+          vid.play().catch(() => {});
+        } else {
+          vid.pause();
+        }
+      }
+    });
+    /* Update active pill class ONLY — NEVER call scroll-hijack! */
+    $$('.hchap', pillsWrap).forEach((b, k) => b.classList.toggle('on', k === curSlide));
+    const liveCap = $('#heroLiveCaption');
+    if (liveCap) liveCap.textContent = SLIDES[curSlide].full || SLIDES[curSlide].label;
+  }
+
+  function restartHeroTimer() {
+    clearInterval(heroTimer);
+    heroTimer = null;
+    if (!userPaused && heroInView && currentPage === 'home') {
+      heroTimer = setInterval(() => goSlide(curSlide + 1), 6500);
+    }
+  }
+
+  function syncHeroPlayback() {
+    const activeVid = $('video', slideEls[curSlide]);
+    if (!userPaused && heroInView && currentPage === 'home') {
+      if (activeVid) activeVid.play().catch(() => {});
+      restartHeroTimer();
+    } else {
+      clearInterval(heroTimer);
+      heroTimer = null;
+      if (activeVid) activeVid.pause();
+    }
+  }
+
+  /* Pause hero slideshow automatically when user scrolls below hero! */
+  const heroSec = $('#heroSection');
+  if (heroSec && 'IntersectionObserver' in window) {
+    new IntersectionObserver(
+      (entries) => {
+        heroInView = entries[0]?.isIntersecting ?? true;
+        syncHeroPlayback();
+      },
+      { threshold: 0.2 }
+    ).observe(heroSec);
+  }
+
+  $('#heroPrev')?.addEventListener('click', () => { goSlide(curSlide - 1); restartHeroTimer(); });
+  $('#heroNext')?.addEventListener('click', () => { goSlide(curSlide + 1); restartHeroTimer(); });
+  playBtn?.addEventListener('click', () => {
+    userPaused = !userPaused;
+    playBtn.innerHTML = icon(userPaused ? 'play' : 'pause');
+    playBtn.setAttribute('aria-label', userPaused ? 'Play Slideshow' : 'Pause Slideshow');
+    syncHeroPlayback();
+  });
+
+  goSlide(0);
+  restartHeroTimer();
+
+  /* ==========================================================================
+     4. MODAL LIGHTBOX SYSTEM
+     ========================================================================== */
+  const modal = $('#modal');
+  function openModal(title, cat, html) {
+    $('#mTitle').textContent = title;
+    $('#mCat').textContent = cat || '';
+    $('#mStage').innerHTML = html;
+    modal.classList.add('open');
+    document.body.classList.add('menu-locked');
+  }
+  function closeModal() {
+    modal.classList.remove('open');
+    $('#mStage').innerHTML = '';
+    document.body.classList.remove('menu-locked');
+  }
+  $('#mClose')?.addEventListener('click', closeModal);
+  modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+  const cleanTitle = (t) => String(t || '').replace(/\s*[—-]\s*Original file:.*$/i, '');
+
+  function openMediaItem(it) {
+    if (it.type === 'video') {
+      const url = it.drivePreviewUrl;
+      openModal(
+        cleanTitle(it.title),
+        it.category,
+        url
+          ? `<iframe src="${esc(url)}" allow="autoplay; fullscreen" allowfullscreen></iframe>
+             <div style="margin-top:16px;text-align:right;">
+               <a class="btn btn-blue btn-sm" href="${esc(it.driveViewUrl || url)}" target="_blank" rel="noopener">Open in Google Drive ↗</a>
+             </div>`
+          : '<p>Video preview unavailable.</p>'
+      );
+    } else {
+      openModal(
+        cleanTitle(it.title),
+        it.category,
+        `<img class="big" src="${esc(it.src)}" alt="${esc(cleanTitle(it.title))}" />
+         ${it.desc ? `<p style="margin-top:14px;text-align:center;color:var(--muted);">${esc(cleanTitle(it.desc))}</p>` : ''}`
       );
     }
-    return list;
   }
 
-  function renderTabs() {
-    if (!studioTabs) return;
-    studioTabs.innerHTML = categories.map((cat) => {
-      const count = cat.id === 'all'
-        ? data.studioItems.length
-        : data.studioItems.filter((i) => i.tabs.includes(cat.id)).length;
-      return `<button class="filter-tab ${currentCat === cat.id ? 'active' : ''}" data-cat="${cat.id}">${escapeHtml(cat.label)}<span class="count">${count}</span></button>`;
-    }).join('');
-
-    studioTabs.querySelectorAll('.filter-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        currentCat = btn.dataset.cat;
-        showLimit = 16;
-        renderTabs();
-        renderStudio();
-      });
-    });
-  }
-
-  function renderStudio() {
-    if (!studioGrid) return;
-    const list = getFilteredStudio();
-    const visible = list.slice(0, showLimit);
-
-    if (!visible.length) {
-      studioGrid.innerHTML = `<div style="grid-column:1/-1;padding:2.5rem;text-align:center;color:var(--muted);">No matching items found. Try clearing your search filter.</div>`;
-      studioLoadMore.innerHTML = '';
-      return;
-    }
-
-    studioGrid.innerHTML = visible.map((item, idx) => {
-      const fallbackSvg = makeFallbackPoster(item.title, item.category);
-      const isDriveOnlyVideo = item.type === 'video' && !item.localSrc && !item.poster;
-      const thumbSrc = isDriveOnlyVideo ? fallbackSvg : (item.thumb || item.src || item.poster || fallbackSvg);
-      return `
-        <article class="media-tile" data-studio-idx="${idx}">
-          <div class="media-tile__thumb">
-            <img src="${thumbSrc}" alt="${escapeHtml(item.title)}" loading="lazy" data-fallback="${fallbackSvg}" onerror="if(this.dataset.fallback && this.src !== this.dataset.fallback){ this.src = this.dataset.fallback; }" />
-            ${item.type === 'video' ? `<div class="media-tile__play"><div class="play-circle" aria-label="Play video">▶</div></div>` : ''}
-            <span class="media-tile__badge">${item.type === 'video' ? (item.localSrc ? 'MP4 VIDEO' : 'DRIVE REEL') : 'IMAGE'}</span>
-          </div>
-          <div class="media-tile__meta">
-            <span class="media-tile__cat">${escapeHtml(item.category)}</span>
-            <span class="media-tile__title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</span>
-          </div>
-        </article>
-      `;
-    }).join('');
-
-    studioGrid.querySelectorAll('.media-tile').forEach((tile) => {
-      tile.addEventListener('click', () => {
-        const idx = Number(tile.dataset.studioIdx);
-        renderMediaModalItem(list[idx], list, idx);
-      });
-    });
-
-    if (list.length > showLimit) {
-      const remaining = list.length - showLimit;
-      studioLoadMore.innerHTML = `
-        <button class="pill-btn pill-btn--navy" id="loadMoreBtn">
-          <span class="pill-btn__badge">+</span>
-          <span>Load 24 More (${remaining} remaining)</span>
-        </button>
-        <button class="pill-btn" id="showAllBtn">
-          <span class="pill-btn__badge">⊞</span>
-          <span>Show All ${list.length}</span>
-        </button>
-      `;
-      document.getElementById('loadMoreBtn')?.addEventListener('click', () => {
-        showLimit += 24;
-        renderStudio();
-      });
-      document.getElementById('showAllBtn')?.addEventListener('click', () => {
-        showLimit = list.length;
-        renderStudio();
-      });
-    } else {
-      studioLoadMore.innerHTML = list.length > 16
-        ? `<button class="pill-btn" id="collapseGridBtn"><span class="pill-btn__badge">↑</span><span>Collapse Grid</span></button>`
-        : '';
-      document.getElementById('collapseGridBtn')?.addEventListener('click', () => {
-        showLimit = 16;
-        renderStudio();
-        document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' });
-      });
-    }
-  }
-
-  studioSearch?.addEventListener('input', (e) => {
-    currentQuery = e.target.value;
-    showLimit = 24;
-    renderStudio();
-  });
-
-  renderTabs();
-  renderStudio();
-
-  /* ---------- 04. Live Sales BI Dashboard ---------- */
-  const biYearTabs = document.getElementById('biYearTabs');
-  const biKpis = document.getElementById('biKpis');
-  const biDivBars = document.getElementById('biDivBars');
-  const biProdBars = document.getElementById('biProdBars');
-
-  function fmtBDT(n) {
-    if (n >= 1e6) return `৳${(n / 1e6).toFixed(2)}M`;
-    if (n >= 1e3) return `৳${(n / 1e3).toFixed(1)}K`;
-    return `৳${n.toLocaleString()}`;
-  }
-
-  function renderBI(yearKey) {
-    const model = data.analytics[yearKey];
-    if (!model || !biKpis) return;
-
-    biKpis.innerHTML = `
-      <div class="bi-kpi"><div class="bi-kpi__label">Total Net Sales</div><div class="bi-kpi__value">${fmtBDT(model.netSales)}</div></div>
-      <div class="bi-kpi"><div class="bi-kpi__label">Gross Profit</div><div class="bi-kpi__value">${fmtBDT(model.profit)}</div></div>
-      <div class="bi-kpi"><div class="bi-kpi__label">Gross Margin</div><div class="bi-kpi__value">${model.marginPct}%</div></div>
-      <div class="bi-kpi"><div class="bi-kpi__label">Units Sold</div><div class="bi-kpi__value">${model.units.toLocaleString()}</div></div>
+  function createMediaTile(it) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'media-tile';
+    const thumb = it.thumb || it.poster || it.src;
+    btn.innerHTML = `
+      <img src="${esc(thumb)}" alt="${esc(cleanTitle(it.title))}" loading="lazy" />
+      ${it.type === 'video' ? `<span class="tile-play">${icon('play')}</span>` : ''}
+      <span class="tile-cap">${esc(cleanTitle(it.title))}</span>
     `;
-
-    const maxDiv = model.divisions[0]?.netSales || 1;
-    biDivBars.innerHTML = model.divisions.map((d) => `
-      <div class="bar-row">
-        <span>${escapeHtml(d.name)}</span>
-        <div class="bar-track"><div class="bar-fill" style="width:${(d.netSales / maxDiv * 100).toFixed(1)}%"></div></div>
-        <span style="text-align:right;font-family:var(--font-mono);color:var(--gold-soft);">${fmtBDT(d.netSales)}</span>
-      </div>
-    `).join('');
-
-    const maxProd = model.products[0]?.netSales || 1;
-    biProdBars.innerHTML = model.products.map((p) => `
-      <div class="bar-row">
-        <span>${escapeHtml(p.name)}</span>
-        <div class="bar-track"><div class="bar-fill" style="width:${(p.netSales / maxProd * 100).toFixed(1)}%"></div></div>
-        <span style="text-align:right;font-family:var(--font-mono);color:var(--gold-soft);">${fmtBDT(p.netSales)}</span>
-      </div>
-    `).join('');
+    btn.addEventListener('click', () => openMediaItem(it));
+    return btn;
   }
 
-  biYearTabs?.querySelectorAll('.year-pill').forEach((btn) => {
+  /* ==========================================================================
+     5. EXPERIENCE, CAMPAIGNS & ANALYTICS
+     ========================================================================== */
+  const WORK = [
+    {
+      when: '03/2026 – Present',
+      org: 'Wanderlust Trails Travels Ltd',
+      role: 'Part-Time Sales & Marketing Executive',
+      pts: [
+        'Boosted social media views by +83% and engagement by +53.2% by creating, managing, and publishing short-form reels and promotional posters.',
+        'Generated 25 qualified sales leads achieving a 20% conversion rate.'
+      ]
+    },
+    {
+      when: '10/2024 – 06/2025',
+      org: 'Blitzsol Ltd',
+      role: 'Part-Time Project Coordinator',
+      pts: [
+        'Managed ShopZe, CliqMart, PeopleAxis, and Hishab BOI brands; onboarded 35 new vendors.',
+        'Executed manual SQA with 98% test accuracy; led Brand Designing (slogan & brand tone) and social media management achieving a 92% engagement rate.',
+        'Launched BTL marketing campaign for ShopZe (5% conversion rate) and worked with category management on Ramadan custom packaging (87% success rate).',
+        'Prepared investor pitch deck helping directors sign Motsho as a ShopZe partner; coordinated recruitment for 30+ applicants.',
+        'Led the ShopZe stall at Reunion XXV (Dhanmondi Club), achieving a 100% product sell-out.'
+      ]
+    }
+  ];
+
+  const LEAD = [
+    {
+      when: '10/2025 – Present',
+      org: 'Nestlé Bangladesh PLC',
+      role: 'YOUth Influencer',
+      pts: [
+        'Proposed and organized NesConnect at AIUB; proposed and brought Nestlé to Job Fair 2026 organized by AIUB.',
+        'Organized Nescafé’s “Make Your World” campaign at AIUB with Asiatic EXP (co-hosted the entire event alongside two emcees).',
+        'Circulated job vacancies and employer-brand updates across university student groups.'
+      ]
+    },
+    {
+      when: '08/2025 – 09/2026',
+      org: 'Perfetti Van Melle Bangladesh Pvt. Ltd',
+      role: 'Elevate 2.0 Campus Ambassador',
+      pts: [
+        'Conceptualized, successfully pitched, launched, and organized the flagship campus seminar “Unwrap Your Career With Perfetti Van Melle” at AIUB.',
+        'Created visual branding assets including event posters, job circular templates, podcast cover art, and promotional reels.'
+      ]
+    },
+    {
+      when: '2024 – 2026',
+      org: 'AIUB Performing Arts Club (APAC)',
+      role: 'Music Executive · Pianist & Keyboardist',
+      pts: [
+        'Champion of Kristy Inter-University Music Fest 2025 (organized by Khulna University) & Champion of BUP Folk Fest 2024.',
+        'Launched Meet & Greet with Oni Hasan 2024; organized 30+ concerts; recruited 200+ members.'
+      ]
+    },
+    {
+      when: '2025 – 2026',
+      org: 'AIUB Business Club',
+      role: 'General Member',
+      pts: ['Assisted in marketing, content writing, event logistics, and technical support.']
+    },
+    {
+      when: '2019 – 2021',
+      org: 'B.A.F Shaheen Photography Club',
+      role: 'Co-Founder',
+      pts: [
+        'Launched photography competition, managed logistics, and served as photographer & cinematographer across campus events.',
+        'Recruited 40+ members and participated as invited guest at online seminars.'
+      ]
+    },
+    {
+      when: 'Industry Exposure',
+      org: 'Corporate Factory Visits',
+      role: 'Manufacturing & Supply-Chain Immersion',
+      pts: ['Perfetti Van Melle Bangladesh Pvt Ltd · Savoy Ice Cream · Akij Bakery · Akij Jute Mill.']
+    }
+  ];
+
+  const expList = $('#expList');
+  function renderExp(mode) {
+    expList.innerHTML = (mode === 'work' ? WORK : LEAD)
+      .map(
+        (item) => `
+      <article class="tl-card">
+        <div>
+          <span class="tl-period">${esc(item.when)}</span>
+          <strong class="tl-org">${esc(item.org)}</strong>
+        </div>
+        <div class="tl-body">
+          <h3>${esc(item.role)}</h3>
+          <ul>${item.pts.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+        </div>
+      </article>`
+      )
+      .join('');
+  }
+  $$('#expTabs .fpill').forEach((btn) =>
     btn.addEventListener('click', () => {
-      biYearTabs.querySelectorAll('.year-pill').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderBI(btn.dataset.year);
-    });
-  });
-  renderBI('all');
+      $$('#expTabs .fpill').forEach((x) => x.classList.toggle('on', x === btn));
+      renderExp(btn.dataset.t);
+    })
+  );
+  renderExp('work');
 
-  // Celebrity Matrix Modal
-  document.getElementById('openCelebrityModalBtn')?.addEventListener('click', () => {
-    const rowsHtml = data.celebrities.map((c, idx) => `
-      <tr style="border-bottom:1px solid rgba(255,255,255,0.08);">
-        <td style="padding:0.55rem 0.65rem;font-family:var(--font-mono);color:var(--gold-soft);">${idx + 1}</td>
-        <td style="padding:0.55rem 0.65rem;font-weight:600;">${escapeHtml(c.name)}</td>
-        <td style="padding:0.55rem 0.65rem;color:rgba(250,246,238,0.78);">${escapeHtml(c.occupation)}</td>
-        <td style="padding:0.55rem 0.65rem;font-family:var(--font-mono);font-size:0.76rem;">${escapeHtml(c.platforms.join(' · '))}</td>
-      </tr>
-    `).join('');
+  /* Brand Campaigns & Event Projects */
+  const camps = D.campaigns || [];
+  const pGrid = $('#projectsGrid');
+  pGrid.innerHTML = camps
+    .map(
+      (c, i) => `
+    <button type="button" class="proj-card" data-idx="${i}">
+      <div class="proj-img">
+        <img src="${esc(c.cover)}" alt="${esc(c.title)}" loading="lazy" />
+        <span class="proj-badge">${esc(c.badge)}</span>
+      </div>
+      <div class="proj-body">
+        <div class="proj-meta">${esc(c.org)} · ${esc(c.period)}</div>
+        <h3>${esc(c.title)}</h3>
+        <p>${esc(c.summary)}</p>
+        <div class="proj-tags">${(c.kpis || []).slice(0, 4).map((k) => `<span>${esc(k)}</span>`).join('')}</div>
+        <span class="proj-open">View Project &amp; Media (${(c.mediaItems || []).length}) ${icon('arrow')}</span>
+      </div>
+    </button>`
+    )
+    .join('');
 
+  pGrid.addEventListener('click', (e) => {
+    const card = e.target.closest('.proj-card');
+    if (!card) return;
+    const c = camps[+card.dataset.idx];
     openModal(
-      'Celebrity & Influencer Outreach Matrix (73 Creators)',
-      'Campaign PR & Influencer Database',
-      `<p style="color:rgba(250,246,238,0.8);margin-bottom:1rem;">Structured talent sourcing database mapping 73 Bangladeshi film/TV actors, singers, directors, and creators across Facebook, Instagram, and TikTok.</p>
-       <div style="overflow-x:auto;">
-         <table style="width:100%;border-collapse:collapse;font-size:0.88rem;text-align:left;">
-           <thead>
-             <tr style="border-bottom:1px solid rgba(200,164,93,0.4);color:var(--gold-soft);font-family:var(--font-mono);font-size:0.74rem;text-transform:uppercase;">
-               <th style="padding:0.6rem;">#</th>
-               <th style="padding:0.6rem;">Creator / Talent</th>
-               <th style="padding:0.6rem;">Category / Role</th>
-               <th style="padding:0.6rem;">Mapped Channels</th>
-             </tr>
-           </thead>
-           <tbody>${rowsHtml}</tbody>
-         </table>
+      c.title,
+      `${c.org} · ${c.period}`,
+      `<div class="proj-modal-top">
+         <div>
+           <p>${esc(c.fullStory)}</p>
+           <div class="proj-tags" style="margin-top:14px;">${(c.kpis || []).map((k) => `<span>${esc(k)}</span>`).join('')}</div>
+         </div>
+         <img src="${esc(c.cover)}" alt="${esc(c.title)}" />
+       </div>
+       <div class="studio-grid" id="projModalGrid"></div>`
+    );
+    const g = $('#projModalGrid');
+    (c.mediaItems || []).forEach((m) => g.appendChild(createMediaTile(m)));
+  });
+
+  /* Verified Campaign Impact Analytics */
+  const IMPACT_DATA = [
+    {
+      key: 'Wanderlust Trails',
+      title: 'Wanderlust Trails Travels Ltd (03/2026 – Present)',
+      desc: 'Part-Time Sales & Marketing Executive driving social reach, engagement, and direct lead conversion through travel reels and posters.',
+      own: ['Short-form travel reels & poster design', 'Social publishing & audience growth', '25 sales leads tracked at 20% conversion'],
+      kpis: [['+83%', 'Views Lift'], ['+53.2%', 'Engagement'], ['20%', 'Conversion'], ['25', 'Sales Leads']],
+      bars: [['Social Views Lift', 83, '+83%'], ['Engagement Growth', 53.2, '+53.2%'], ['Lead Conversion', 20, '20%']]
+    },
+    {
+      key: 'Blitzsol & ShopZe',
+      title: 'Blitzsol Ltd — ShopZe · CliqMart · PeopleAxis · Hishab BOI',
+      desc: 'Part-Time Project Coordinator (10/2024 – 06/2025) managing vendor onboarding, SQA testing, brand identity, and BTL/TTL campaigns.',
+      own: ['35 new marketplace vendors onboarded', '98% manual SQA accuracy across products', 'Reunion XXV Dhanmondi Club booth — 100% sell-out', 'Motsho investor partnership pitch deck'],
+      kpis: [['92%', 'Engagement'], ['98%', 'SQA Accuracy'], ['87%', 'Ramadan Pack'], ['5%', 'BTL Conv.']],
+      bars: [['Manual SQA Accuracy', 98, '98%'], ['Social Engagement Rate', 92, '92%'], ['Ramadan Custom Pack', 87, '87%'], ['BTL Leaflet Conversion', 5, '5%']]
+    },
+    {
+      key: 'Nestlé Bangladesh',
+      title: 'Nestlé Bangladesh PLC — YOUth Influencer',
+      desc: 'Connecting Nestlé employer branding and flagship activations directly with AIUB students since 10/2025.',
+      own: ['Proposed & organized NesConnect at AIUB', 'Proposed & brought Nestlé to AIUB Job Fair 2026', 'Co-hosted Nescafé Make Your World with Asiatic EXP'],
+      kpis: [['3', 'Campus Initiatives'], ['2', 'Emcees Co-Hosted']],
+      bars: [['NesConnect Session', 100, 'Done'], ['AIUB Job Fair 2026', 100, 'Done'], ['Nescafé Make Your World', 100, 'Done']]
+    },
+    {
+      key: 'Perfetti Van Melle',
+      title: 'Perfetti Van Melle — Elevate 2.0 Ambassador',
+      desc: 'Conceptualized, pitched, launched, and branded the “Unwrap Your Career With Perfetti Van Melle” campus seminar at AIUB.',
+      own: ['Pitched & organized flagship AIUB seminar', 'Event posters & job circular templates', 'Podcast cover art & promotional reels'],
+      kpis: [['1', 'Flagship Seminar'], ['17', 'Brand Assets'], ['5', 'Reels & Podcast']],
+      bars: [['Seminar Execution', 100, 'Done'], ['Visual Brand Suite', 100, '17'], ['Video & Podcast Reels', 100, '5']]
+    },
+    {
+      key: 'SMC TVC Champion',
+      title: 'SMC Safety Kit — Team Nurture (1st Place Champion)',
+      desc: 'Led Team Nurture to win Champion at the AIUB FBA TVC Production Competition (Summer 2025–26).',
+      own: ['4-channel IMC media plan (TV, Radio, Digital, Rural)', 'Scripted, directed & edited full TVC', 'Campaign posters, graffiti art & stage keynote'],
+      kpis: [['1st', 'Champion'], ['4', 'Media Channels']],
+      bars: [['Television Plan', 100, '✓'], ['Radio Outreach', 100, '✓'], ['Digital Video', 100, '✓'], ['Rural Touchpoints', 100, '✓']]
+    }
+  ];
+
+  const impTabs = $('#impactTabs');
+  impTabs.innerHTML = IMPACT_DATA.map((d, i) => `<button type="button" class="fpill ${i === 0 ? 'on' : ''}" data-i="${i}">${esc(d.key)}</button>`).join('');
+  function renderImpact(i) {
+    const d = IMPACT_DATA[i];
+    $$('.fpill', impTabs).forEach((b, k) => b.classList.toggle('on', k === i));
+    $('#impTitle').textContent = d.title;
+    $('#impDesc').textContent = d.desc;
+    $('#impOwn').innerHTML = d.own.map((o) => `<li>${icon('check')}<span>${esc(o)}</span></li>`).join('');
+    $('#impKpis').innerHTML = d.kpis.map((k) => `<div class="akpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('');
+    $('#impBars').innerHTML = d.bars
+      .map((b) => `<div class="abar" style="--w:${Math.min(100, b[1])}%"><span>${esc(b[0])}</span><div class="abar-track"><div class="abar-fill"></div></div><em>${esc(b[2])}</em></div>`)
+      .join('');
+  }
+  impTabs.addEventListener('click', (e) => {
+    const b = e.target.closest('.fpill');
+    if (b) renderImpact(+b.dataset.i);
+  });
+  renderImpact(0);
+
+  $('#openCreatorsBtn')?.addEventListener('click', () => {
+    openModal(
+      '73-Creator Influencer Outreach Matrix',
+      'Marketing & Talent Research Database',
+      `<div class="creator-matrix">${(D.celebrities || [])
+        .map((c) => `<div><b>${esc(c.name)}</b><span>${esc(c.occupation)} · ${esc((c.platforms || []).join(', '))}</span></div>`)
+        .join('')}</div>`
+    );
+  });
+
+  /* ==========================================================================
+     6. CREATIVE STUDIO ARCHIVE (346 WORKS)
+     ========================================================================== */
+  const STUDIO_CATS = [
+    ['highlights', 'Featured Highlights', (i) => i.tabs.includes('favourites') || i.tabs.includes('pro')],
+    ['videos', 'Video Editing & Reels', (i) => i.type === 'video'],
+    ['branding', 'Brand & Print Design', (i) => i.tabs.includes('branding')],
+    ['pvm', 'Perfetti Van Melle', (i) => i.tabs.includes('pvm')],
+    ['shopze', 'ShopZe', (i) => i.tabs.includes('shopze')],
+    ['wanderlust', 'Wanderlust Trails', (i) => i.tabs.includes('wanderlust')],
+    ['stage', 'Events, Stage & Music', (i) => i.tabs.includes('music_photo') || i.tabs.includes('pro')]
+  ];
+
+  const allStudio = D.studioItems || [];
+  let activeStudioCat = 'highlights';
+  let studioQuery = '';
+  let studioLimit = 24;
+
+  const sTabs = $('#studioTabs');
+  const sGrid = $('#studioGrid');
+  const sMore = $('#studioMoreBtn');
+
+  sTabs.innerHTML = STUDIO_CATS.map(([id, label]) => `<button type="button" class="fpill ${id === activeStudioCat ? 'on' : ''}" data-c="${id}">${esc(label)}</button>`).join('');
+
+  function renderStudio(reset) {
+    if (reset) studioLimit = 24;
+    const matcher = STUDIO_CATS.find((c) => c[0] === activeStudioCat)[2];
+    const filtered = allStudio.filter(
+      (it) => matcher(it) && (!studioQuery || (cleanTitle(it.title) + ' ' + it.category).toLowerCase().includes(studioQuery))
+    );
+    sGrid.innerHTML = '';
+    filtered.slice(0, studioLimit).forEach((it) => sGrid.appendChild(createMediaTile(it)));
+    const rem = filtered.length - studioLimit;
+    sMore.style.display = rem > 0 ? '' : 'none';
+    sMore.textContent = `Load More Works (${rem} remaining)`;
+  }
+
+  sTabs.addEventListener('click', (e) => {
+    const b = e.target.closest('.fpill');
+    if (!b) return;
+    activeStudioCat = b.dataset.c;
+    $$('.fpill', sTabs).forEach((x) => x.classList.toggle('on', x === b));
+    renderStudio(true);
+  });
+  $('#studioSearch')?.addEventListener('input', (e) => {
+    studioQuery = e.target.value.trim().toLowerCase();
+    renderStudio(true);
+  });
+  sMore?.addEventListener('click', () => {
+    studioLimit += 24;
+    renderStudio(false);
+  });
+  renderStudio(true);
+
+  /* ==========================================================================
+     7. CREDENTIALS, AWARDS & VISUAL CV
+     ========================================================================== */
+  const AWARDS = [
+    ['assets/pro/pro_06.jpg', 'Champion — TVC Production Competition', 'AIUB Faculty of Business Administration · Summer 2025–26', '1st Place Champion'],
+    ['assets/social/ig_DYVILMRFCOU.jpg', 'Dean’s Award 2026', 'American International University-Bangladesh', 'Academic Honor'],
+    ['assets/prev/cert-bizcomps.jpg', 'Runner-Up — BizComps A-Z 2024', 'Attention Network', 'National Runner-Up'],
+    ['assets/pro/pro_04.jpg', 'ELEVATE Campus Ambassador Crest', 'Perfetti Van Melle Bangladesh · Certificate & Trophy', 'Elevate 2.0'],
+    ['assets/pro/pro_05.jpg', 'Certificate of Appreciation & Crest', 'American International University-Bangladesh', 'AIUB Leadership'],
+    ['assets/prev/folk-fest.jpg', 'Champion — BUP Folk Fest 2024', 'AIUB Performing Arts Club', 'Music Champion'],
+    ['assets/prev/cert-google.jpg', 'Fundamentals of Digital Marketing', 'Google Skillshop · ID 205508272', 'Google Certified'],
+    ['assets/social/li_cert_powerquery.jpg', 'Excel: Power Query (Get & Transform)', 'LinkedIn Learning', 'Data & BI'],
+    ['assets/prev/cert-yamaha-1.jpg', 'Professional Course in Piano', 'Yamaha Music Bangladesh', 'Yamaha Certified']
+  ];
+
+  const awGrid = $('#awardsGrid');
+  awGrid.innerHTML = AWARDS.map(
+    (a, idx) => `
+    <button type="button" class="award-card" data-i="${idx}">
+      <div class="award-img" style="${/cert|li_cert/.test(a[0]) ? 'padding:8px;background:var(--gray-bg)' : ''}">
+        <img src="${a[0]}" alt="${esc(a[1])}" loading="lazy" style="${/cert|li_cert/.test(a[0]) ? 'object-fit:contain' : ''}" />
+      </div>
+      <div class="award-body">
+        <span class="award-tag">${esc(a[3])}</span>
+        <h4>${esc(a[1])}</h4>
+        <small>${esc(a[2])}</small>
+      </div>
+    </button>`
+  ).join('');
+
+  awGrid.addEventListener('click', (e) => {
+    const card = e.target.closest('.award-card');
+    if (!card) return;
+    const a = AWARDS[+card.dataset.i];
+    openModal(a[1], a[2], `<img class="big" src="${a[0]}" alt="${esc(a[1])}" />`);
+  });
+
+  $('#coursesGrid').innerHTML = (D.courses || [])
+    .map(
+      (c) => `
+    <div class="course-card">
+      <b>${esc(c.name)}</b>
+      <span>${esc(c.issuer || '')}</span>
+      <em>${esc(c.date || '')}${c.credentialId ? ' · ID ' + esc(c.credentialId) : ''}</em>
+      ${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">Verify Credential ↗</a>` : ''}
+    </div>`
+    )
+    .join('');
+
+  const openCvModal = () =>
+    openModal(
+      'Isayat Hossain Khan — Updated Resume',
+      'One-Page Executive CV',
+      `<img class="big" src="assets/brand/Isayat_Hossain_Khan_Resume.jpg" alt="Isayat Hossain Khan Updated Resume" />
+       <div style="text-align:center;margin-top:18px;">
+         <a href="assets/brand/Isayat_Hossain_Khan_Resume.pdf" download class="btn btn-maroon">
+           ${icon('down')}<span>Download CV (PDF)</span>
+         </a>
+       </div>`
+    );
+
+  $('#openCvFullBtn')?.addEventListener('click', openCvModal);
+  $('#cvThumbBtn')?.addEventListener('click', openCvModal);
+  $('#heroPreviewCvBtn')?.addEventListener('click', openCvModal);
+
+  /* ==========================================================================
+     8. JOURNAL, LINKEDIN BLOGS & PIANO MUSIC
+     ========================================================================== */
+  const journalList = D.journalItems || [];
+  const jGrid = $('#journalGrid');
+
+  function renderJournal(filter) {
+    const items = journalList.filter((x) => filter === 'all' || x.cat === filter);
+    jGrid.innerHTML = items
+      .map((x) => {
+        const idx = journalList.indexOf(x);
+        const imgStyle = x.img && x.img.includes('piano-')
+          ? 'object-position:50% 80%'
+          : x.img && x.img.includes('li_cert')
+          ? 'object-fit:contain;background:var(--gray-bg);padding:8px'
+          : '';
+        return `
+        <button type="button" class="jcard" data-idx="${idx}">
+          <div class="jcard-img">
+            <img src="${esc(x.img)}" alt="${esc(x.title)}" loading="lazy" style="${imgStyle}" />
+            <span class="jcard-badge ${x.cat === 'music' ? 'jcard-badge--music' : ''}">
+              ${icon(x.cat === 'music' ? 'music' : x.cat === 'linkedin' ? 'linkedin' : 'spark')}
+              ${esc(x.tag)}
+            </span>
+            ${x.video ? `<span class="tile-play">${icon('play')}</span>` : ''}
+          </div>
+          <div class="jcard-body">
+            <span class="jcard-date">${esc(x.date)}</span>
+            <h3>${esc(x.title)}</h3>
+            <p>${esc(x.excerpt)}</p>
+            <div class="jcard-foot"><span>${x.video ? 'Watch / Read' : 'Read Story'}</span>${icon('arrow')}</div>
+          </div>
+        </button>`;
+      })
+      .join('');
+  }
+
+  $$('#journalTabs .fpill').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      $$('#journalTabs .fpill').forEach((x) => x.classList.toggle('on', x === btn));
+      renderJournal(btn.dataset.j);
+    })
+  );
+
+  jGrid.addEventListener('click', (e) => {
+    const card = e.target.closest('.jcard');
+    if (!card) return;
+    const x = journalList[+card.dataset.idx];
+    openModal(
+      x.title,
+      `${x.tag} · ${x.date}`,
+      `<div class="proj-modal-top">
+         <div>
+           <p style="font-size:15.5px;line-height:1.75;">${esc(x.body)}</p>
+           <div style="margin-top:20px;">
+             <a class="btn btn-maroon btn-sm" href="${esc(x.url)}" target="_blank" rel="noopener">
+               <span>${esc(x.urlLabel || 'Open Original Post')}</span>${icon('ext')}
+             </a>
+           </div>
+         </div>
+         <img src="${esc(x.img)}" alt="${esc(x.title)}" />
        </div>`
     );
   });
 
-  /* ---------- 06. Certificates, Courses & Visual CV ---------- */
-  const certsVisualGrid = document.getElementById('certsVisualGrid');
-  if (certsVisualGrid) {
-    certsVisualGrid.innerHTML = data.visualCerts.map((c, idx) => `
-      <article class="cert-card" data-cert-idx="${idx}">
-        <img src="${c.src}" alt="${escapeHtml(c.title)}" loading="lazy" />
-        <div class="cert-card__body">
-          <div class="cert-card__issuer">${escapeHtml(c.issuer)}</div>
-          <div class="cert-card__title">${escapeHtml(c.title)}</div>
-        </div>
-      </article>
-    `).join('');
+  renderJournal('all');
 
-    certsVisualGrid.querySelectorAll('.cert-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        const idx = Number(card.dataset.certIdx);
-        renderMediaModalItem(data.visualCerts[idx], data.visualCerts, idx);
-      });
-    });
-  }
-
-  const coursesList = document.getElementById('coursesList');
-  if (coursesList) {
-    coursesList.innerHTML = data.courses.map((c) => `
-      <div class="course-item">
-        <div>
-          <div class="course-item__name">${escapeHtml(c.name)}</div>
-          <div class="course-item__issuer">${escapeHtml(c.issuer)}${c.credentialId ? ` · ID: ${escapeHtml(c.credentialId)}` : ''}</div>
-        </div>
-        <span class="course-item__date">${escapeHtml(c.date)}</span>
-      </div>
-    `).join('');
-  }
-
-  const cvSlidesGrid = document.getElementById('cvSlidesGrid');
-  if (cvSlidesGrid) {
-    cvSlidesGrid.innerHTML = data.cvSlides.map((s, idx) => `
-      <article class="cert-card" data-cv-idx="${idx}" style="background:var(--white);">
-        <img src="${s.src}" alt="${escapeHtml(s.title)}" loading="lazy" />
-        <div class="cert-card__body">
-          <div class="cert-card__issuer">Visual CV Archive</div>
-          <div class="cert-card__title">${escapeHtml(s.title)}</div>
-        </div>
-      </article>
-    `).join('');
-
-    cvSlidesGrid.querySelectorAll('.cert-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        const idx = Number(card.dataset.cvIdx);
-        renderMediaModalItem(data.cvSlides[idx], data.cvSlides, idx);
-      });
-    });
-  }
-
-  /* ---------- 07. Contact Form & Copy Email ---------- */
-  const contactForm = document.getElementById('contactForm');
-  const copyEmailBtn = document.getElementById('copyEmailBtn');
-  const contactStatus = document.getElementById('contactStatus');
-
-  copyEmailBtn?.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText('isayathossaink@gmail.com');
-      contactStatus.textContent = 'Copied: isayathossaink@gmail.com';
-    } catch {
-      contactStatus.textContent = 'Email: isayathossaink@gmail.com';
-    }
+  /* ==========================================================================
+     9. CONTACT FORM & COPY EMAIL
+     ========================================================================== */
+  $('#copyEmailBtn')?.addEventListener('click', () => {
+    navigator.clipboard
+      ?.writeText('isayathossaink@gmail.com')
+      .then(() => {
+        $('#copyEmailText').textContent = 'Copied to clipboard!';
+        showToast('Copied isayathossaink@gmail.com');
+        setTimeout(() => {
+          $('#copyEmailText').textContent = 'Copy isayathossaink@gmail.com';
+        }, 2400);
+      })
+      .catch(() => {});
   });
 
-  contactForm?.addEventListener('submit', (e) => {
+  $('#contactForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const name = document.getElementById('cfName').value.trim();
-    const email = document.getElementById('cfEmail').value.trim();
-    const msg = document.getElementById('cfMsg').value.trim();
-    const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
-    const body = encodeURIComponent(`From: ${name} (${email})\n\n${msg}`);
-    window.location.href = `mailto:isayathossaink@gmail.com?subject=${subject}&body=${body}`;
-    contactStatus.textContent = 'Opening email draft...';
+    const subject = encodeURIComponent('Recruitment / Portfolio Inquiry — ' + $('#cfName').value);
+    const body = encodeURIComponent(
+      $('#cfMsg').value + '\n\nFrom: ' + $('#cfName').value + ' <' + $('#cfEmail').value + '>'
+    );
+    $('#cfStatus').textContent = 'Opening your email app…';
+    location.href = `mailto:isayathossaink@gmail.com?subject=${subject}&body=${body}`;
   });
 
-  function makeFallbackPoster(title, category) {
-    const safeCat = (category || 'Portfolio Media').replace(/[<>&"]/g, '');
-    const safeTitle = (title || 'Video Reel').slice(0, 34).replace(/[<>&"]/g, '');
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='640' height='480' viewBox='0 0 640 480'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%2306101E'/><stop offset='55%' stop-color='%230B192C'/><stop offset='100%' stop-color='%23003E92'/></linearGradient></defs><rect width='640' height='480' fill='url(%23g)'/><circle cx='540' cy='90' r='110' fill='%23C8A45D' fill-opacity='0.10'/><circle cx='110' cy='390' r='130' fill='%23003E92' fill-opacity='0.25'/><text x='38' y='74' fill='%23E1C9A0' font-family='monospace' font-size='17' letter-spacing='2'>${safeCat.toUpperCase()}</text><text x='38' y='118' fill='%23FAF6EE' font-family='Georgia, serif' font-weight='bold' font-size='27'>${safeTitle}</text><text x='38' y='430' fill='%23C8A45D' font-family='sans-serif' font-size='16'>Stream in Cinema Player</text></svg>`;
-    return `data:image/svg+xml;charset=utf-8,${svg.replace(/#/g, '%23')}`;
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#39;');
+  /* Initial Hash Route Load */
+  const initPage = location.hash.replace(/^#\/?/, '') || 'home';
+  if (VALID_PAGES.includes(initPage) && initPage !== 'home') {
+    setPage(initPage, false);
   }
 })();
