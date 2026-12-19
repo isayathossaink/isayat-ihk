@@ -8,6 +8,13 @@
 
   $('#yr').textContent = new Date().getFullYear();
 
+  /* Ensure host badge overlay never obscures UI */
+  const purgeHostBadge = () => {
+    $$('#nl-badge-frame, #nl-hud-frame, iframe[title="Powered by Netlify"]').forEach((el) => el.remove());
+  };
+  purgeHostBadge();
+  new MutationObserver(purgeHostBadge).observe(document.documentElement, { childList: true, subtree: true });
+
   function showToast(msg) {
     const wrap = $('#toastWrap');
     if (!wrap) return;

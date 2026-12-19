@@ -93,6 +93,22 @@ button, input, textarea { font-family: inherit; touch-action: manipulation; }
 button { background: none; border: 0; cursor: pointer; color: inherit; }
 .hidden { display: none !important; }
 
+/* Hide injected host badge / toolbar overlays */
+#nl-badge-frame,
+#nl-hud-frame,
+iframe[title="Powered by Netlify"],
+iframe[title="Netlify"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  max-width: 0 !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+}
+
 /* Precision Centered Container */
 .container {
   width: 100%;
