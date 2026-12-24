@@ -1936,3 +1936,553 @@ body:not(.multipage-mode) .page-portal-stepper {
     min-height: 370px !important;
   }
 }
+
+/* ==========================================================================
+   11. v7.2 FINGER-LOCKED TOUCH HIT-PAD, 7-STATION 3D PERSONALITY STUDIO
+       & COMPACT GEMINI / GRAMMARLY-STYLE CORNER AI POPOVER
+   ========================================================================== */
+
+/* Generous invisible finger grab pad so touch/mouse sliding never slips */
+.scroll-mascot-runner::before {
+  content: '';
+  position: absolute;
+  inset: -8px -8px -8px -10px;
+}
+
+/* 11A. 7-Station 3D Personality Studio Diorama + Color-Aligned 360° Split */
+.studio-mascot-split {
+  display: grid;
+  grid-template-columns: 1.24fr 0.86fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.pstudio-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(14, 148, 178, 0.28);
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.pstudio-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pstudio-live-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--emerald-soft);
+  border: 1px solid rgba(5, 150, 105, 0.28);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--emerald-rich);
+}
+
+.pstudio-diorama {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #F4F9FC;
+  border: 1.5px solid rgba(10, 97, 201, 0.16);
+  box-shadow: inset 0 0 24px rgba(10, 97, 201, 0.05);
+}
+
+.pstudio-diorama > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Live Rising Bubbles & Shimmer Over the Cichlid Fish Tank */
+.aquarium-fx {
+  position: absolute;
+  left: 31%;
+  top: 28%;
+  width: 12%;
+  height: 16%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.aquarium-fx i {
+  position: absolute;
+  bottom: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 6px rgba(34, 184, 207, 0.9);
+  animation: cichlidBubble 2.6s ease-in infinite;
+}
+.aquarium-fx i:nth-child(1) { left: 18%; animation-delay: 0s; }
+.aquarium-fx i:nth-child(2) { left: 38%; width: 4px; height: 4px; animation-delay: 0.7s; }
+.aquarium-fx i:nth-child(3) { left: 58%; animation-delay: 1.3s; }
+.aquarium-fx i:nth-child(4) { left: 76%; width: 4px; height: 4px; animation-delay: 1.9s; }
+.aquarium-fx i:nth-child(5) { left: 48%; width: 6px; height: 6px; animation-delay: 0.4s; }
+
+@keyframes cichlidBubble {
+  0%   { transform: translateY(0) scale(0.7); opacity: 0; }
+  25%  { opacity: 0.95; }
+  100% { transform: translateY(-48px) scale(1.15); opacity: 0; }
+}
+
+/* 7 Interactive Glowing Hotspot Pins */
+.ps-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px solid var(--azure);
+  box-shadow: 0 6px 16px rgba(7, 40, 82, 0.24);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.ps-pin:hover,
+.ps-pin.active {
+  transform: translate(-50%, -50%) scale(1.12);
+  background: linear-gradient(135deg, var(--azure), var(--lagoon));
+  border-color: #FFFFFF;
+  z-index: 6;
+}
+
+.ps-pin-pulse {
+  position: absolute;
+  inset: -5px;
+  border-radius: 999px;
+  border: 2px solid var(--lagoon-bright);
+  opacity: 0;
+  animation: pinPulse 2.2s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes pinPulse {
+  0%   { transform: scale(0.88); opacity: 0.8; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+
+.ps-pin-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--azure);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.ps-pin.active .ps-pin-num,
+.ps-pin:hover .ps-pin-num {
+  background: #FFFFFF;
+  color: var(--azure-deep);
+}
+
+.ps-pin-tip {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--ink);
+  padding-right: 7px;
+  white-space: nowrap;
+  display: none;
+}
+
+.ps-pin.active .ps-pin-tip,
+.ps-pin:hover .ps-pin-tip {
+  display: inline;
+  color: #FFFFFF;
+}
+
+.pstudio-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pspill {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #F0F7FC;
+  border: 1px solid rgba(10, 97, 201, 0.18);
+  font-family: var(--font-display);
+  font-size: 11.8px;
+  font-weight: 700;
+  color: var(--ink-2);
+  transition: all 0.18s ease;
+}
+
+.pspill:hover {
+  border-color: var(--azure);
+  color: var(--azure);
+}
+
+.pspill.on {
+  background: linear-gradient(135deg, var(--azure), var(--lagoon));
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px -4px rgba(10, 97, 201, 0.42);
+}
+
+.pstudio-hud {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #F3F9FD 0%, #FDF8EE 100%);
+  border: 1px solid rgba(14, 148, 178, 0.24);
+}
+
+.pstudio-hud-copy {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.pstudio-hud-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--lagoon);
+  margin-bottom: 3px;
+}
+
+.pstudio-hud-copy h3 {
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.pstudio-hud-copy p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.48;
+}
+
+.pstudio-hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Match 360° Turntable Floor & Lighting Warmth to the 3D Studio Room! */
+.turntable-stage--studio {
+  background:
+    radial-gradient(circle at 50% 34%, #FFFFFF 0%, #EFF8FD 54%, #F7EFE3 100%) !important;
+}
+
+.tt-figure-wrap .tt-sprite {
+  filter: saturate(1.05) contrast(1.02) drop-shadow(0 14px 22px rgba(10, 97, 201, 0.18));
+}
+
+/* 11B. Compact Gemini / Grammarly-Style Floating Corner AI Widget */
+.ihk-ai-corner {
+  position: fixed;
+  right: 84px;
+  bottom: 20px;
+  z-index: 1250;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.ihk-ai-fab {
+  pointer-events: auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 46px;
+  padding: 0 16px 0 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(10, 97, 201, 0.28);
+  box-shadow: 0 12px 30px -6px rgba(10, 97, 201, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+.ihk-ai-fab:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 16px 34px -6px rgba(14, 148, 178, 0.38);
+}
+
+.fab-aurora-ring {
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  padding: 2px;
+  background: linear-gradient(120deg, #0A61C9, #22B8CF, #8B5CF6, #EC4899, #0A61C9);
+  background-size: 300% 300%;
+  animation: geminiShimmer 5s ease infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.fab-gemini-icon,
+.gemini-star-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: linear-gradient(135deg, #0A61C9 0%, #22B8CF 48%, #8B5CF6 80%, #EC4899 100%);
+  color: #FFFFFF;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(91, 70, 200, 0.32);
+}
+
+.gemini-star-svg {
+  width: 15px;
+  height: 15px;
+  fill: #FFFFFF;
+  animation: geminiStarPulse 3.2s ease-in-out infinite;
+}
+
+@keyframes geminiStarPulse {
+  0%, 100% { transform: scale(0.92) rotate(0deg); }
+  50%      { transform: scale(1.12) rotate(18deg); }
+}
+
+@keyframes geminiShimmer {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Compact Popover Window */
+.ihk-ai-popover {
+  pointer-events: none;
+  width: 348px;
+  max-width: calc(100vw - 68px);
+  height: 438px;
+  max-height: calc(100vh - 150px);
+  margin-bottom: 10px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(20px);
+  border: 1.5px solid rgba(14, 148, 178, 0.32);
+  box-shadow: 0 24px 60px -12px rgba(7, 40, 82, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(0.92);
+  transform-origin: bottom right;
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s;
+}
+
+.ihk-ai-corner.is-open .ihk-ai-popover {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.ihk-ai-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 13px;
+  background: linear-gradient(135deg, #EFF7FD 0%, #F4F1FE 60%, #FDF2F8 100%);
+  border-bottom: 1px solid rgba(10, 97, 201, 0.12);
+}
+
+.ihk-ai-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.ihk-ai-brand strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.ihk-ai-brand span {
+  display: block;
+  font-size: 10.8px;
+  color: var(--muted);
+}
+
+.ihk-ai-head-btns {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ihk-ai-iconbtn {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid rgba(10, 97, 201, 0.18);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--azure-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ihk-ai-iconbtn:hover {
+  background: var(--azure);
+  border-color: var(--azure);
+  color: #FFFFFF;
+}
+
+.ihk-ai-chips {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 8px 11px;
+  border-bottom: 1px solid rgba(10, 97, 201, 0.08);
+  scrollbar-width: none;
+}
+.ihk-ai-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.ihk-ai-chips .aichip {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+.ihk-ai-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background: #F8FBFE;
+}
+
+.ihk-ai-messages .aimsg-bubble {
+  font-size: 12.6px;
+  line-height: 1.5;
+  padding: 9px 12px;
+}
+
+.ihk-ai-inputbar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 11px;
+  background: #FFFFFF;
+  border-top: 1px solid rgba(10, 97, 201, 0.12);
+}
+
+.ihk-ai-inputbar input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #F2F8FC;
+  border: 1px solid rgba(10, 97, 201, 0.20);
+  font-size: 12.6px;
+  color: var(--ink);
+}
+
+.ihk-ai-inputbar input:focus {
+  outline: none;
+  background: #FFFFFF;
+  border-color: var(--azure);
+}
+
+.ihk-ai-sendbtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--azure), var(--lagoon));
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px rgba(10, 97, 201, 0.35);
+}
+
+@media (max-width: 1220px) {
+  .studio-mascot-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1040px) {
+  .ihk-ai-corner {
+    right: 52px;
+    bottom: 72px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ihk-ai-corner {
+    right: 44px;
+    bottom: 66px;
+  }
+  .ihk-ai-fab {
+    height: 40px;
+    padding: 0 12px 0 8px;
+    font-size: 12px;
+  }
+  .fab-gemini-icon {
+    width: 24px;
+    height: 24px;
+  }
+  .ihk-ai-popover {
+    width: min(326px, calc(100vw - 56px));
+    height: min(400px, calc(100vh - 156px));
+  }
+  .pstudio-card {
+    padding: 15px;
+  }
+  .ps-pin-tip {
+    display: none !important;
+  }
+}

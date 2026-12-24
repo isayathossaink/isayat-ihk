@@ -9,7 +9,7 @@
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>360° Interactive Mascot & Ask Isayat AI | Isayat Hossain Khan (IHK)</title>
+  <title>3D Personality Studio & 360° Mascot | Isayat Hossain Khan (IHK)</title>
   <meta name="description" content="Official interactive portfolio &amp; visual CV of Isayat Hossain Khan (Isayat / IHK / isayat.ihk) — BBA Double-Major in Marketing &amp; Business Analytics at AIUB. e-Commerce Analytics &amp; Brand Activation, Power BI &amp; Excel VBA Dashboards, Nestlé YOUth Influencer, Perfetti Van Melle Elevate 2.0, AIUB TVC Champion, AIAD Developer (FishMingo &amp; Mojanko), Designer, Video Editor &amp; Pianist in Dhaka, Bangladesh." />
   <meta name="keywords" content="isayat, isayat hossain, isayat hossain khan, ihk, isayat.ihk, Isayat, Isayat Hossain, Isayat Hossain Khan, IHK, isayat-ihk, Isayat Khan, isayathossaink, Isayat AIUB, Isayat Portfolio, IHK Portfolio, e-Commerce Analytics Bangladesh, Brand Activation, Business Analytics Power BI, Excel VBA Dashboard, Nestlé YOUth Influencer, Perfetti Van Melle Elevate, FishMingo, Mojanko, Cacophony" />
   <meta name="author" content="Isayat Hossain Khan" />
@@ -181,7 +181,7 @@
 
       <nav class="main-nav" aria-label="Portfolio Multi-Page Worlds">
         <a href="index.html" data-page-link="overview" class="nav-link active"><svg class="ico-nav"><use href="#i-home"/></svg><span>Overview</span></a>
-        <a href="mascot.html" data-page-link="mascot" class="nav-link"><svg class="ico-nav"><use href="#i-bot"/></svg><span>360° AI</span></a>
+        <a href="mascot.html" data-page-link="mascot" class="nav-link"><svg class="ico-nav"><use href="#i-orbit"/></svg><span>3D Studio</span></a>
         <a href="projects.html" data-page-link="apps" class="nav-link"><svg class="ico-nav"><use href="#i-layers"/></svg><span>Story &amp; Apps</span></a>
         <a href="analytics.html" data-page-link="analytics" class="nav-link"><svg class="ico-nav"><use href="#i-chart"/></svg><span>BI Hub</span></a>
         <a href="experience.html" data-page-link="career" class="nav-link"><svg class="ico-nav"><use href="#i-film"/></svg><span>Career &amp; Cinema</span></a>
@@ -562,20 +562,91 @@
     </section>
 
     <!-- ========================================================================
-         CHAPTER 03 · 360° INTERACTIVE MASCOT STUDIO & "ASK ISAYAT AI" CONCIERGE
+         CHAPTER 03 · INTERACTIVE 3D PERSONALITY STUDIO & 360° MASCOT SHOWCASE
          ======================================================================== -->
     <section class="section section--blueprint chapter-sec" id="mascot-ai" data-chapter="mascot-ai" data-page="mascot">
       <div class="container">
         <div class="sec-header sec-header--dark">
           <div>
-            <span class="eyebrow eyebrow--dark"><span class="eyebrow-dot"></span>CH.03 // INTERACTIVE 360° AVATAR &amp; PERSONAL AI ASSISTANT</span>
-            <h2>Spin my mascot 360° &amp; <span>ask anything about me</span>.</h2>
-            <p>Drag or slide to rotate my executive mascot all 360° around (or toggle Real Executive Cutout mode), click any orbiting capability badge, and interview my dedicated AI concierge — trained strictly on Isayat Hossain Khan’s career, dashboards, and work.</p>
+            <span class="eyebrow eyebrow--dark"><span class="eyebrow-dot"></span>CH.03 // INTERACTIVE 3D PERSONALITY WORKSPACE &amp; 360° AVATAR</span>
+            <h2>Step inside my <span>creative &amp; analytics studio</span>.</h2>
+            <p>Tap any of the 7 interactive stations inside my 3D room — from my Cichlid aquarium, Yamaha keyboard &amp; guitar to my Power BI desk, content whiteboard, cinema camera &amp; video-editing laptop — or spin my mascot 360°.</p>
           </div>
+          <button type="button" class="btn btn-aegean btn-sm js-open-ai-widget">
+            <svg class="ico"><use href="#i-spark"/></svg><span>Open Ask Isayat AI ✦</span>
+          </button>
         </div>
 
-        <div class="mascot-ai-grid">
-          <!-- Left: 360° Interactive Orbital Mascot Turntable -->
+        <div class="studio-mascot-split">
+          <!-- Left: Interactive 7-Station 3D Personality Studio Diorama -->
+          <div class="pstudio-card" id="personalityStudioCard">
+            <div class="pstudio-topbar">
+              <span class="tt-badge"><svg class="ico"><use href="#i-spark"/></svg><span>7 INTERACTIVE PERSONALITY STATIONS · CLICK ANY PIN</span></span>
+              <span class="pstudio-live-tag"><span class="pulse-dot"></span>CICHLID TANK &amp; STUDIO LIVE</span>
+            </div>
+
+            <div class="pstudio-diorama" id="pstudioDiorama">
+              <img src="assets/mascot/ihk-personality-studio.jpg" alt="Isayat Hossain Khan 3D Interactive Studio with Piano, Guitar, Cichlid Fish Tank, BI Desk, Whiteboard, Camera and Video Editing Laptop" />
+
+              <!-- Live Animated Cichlid Aquarium Bubbles Overlay -->
+              <div class="aquarium-fx" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i>
+              </div>
+
+              <!-- 7 Precision Interactive Hotspots -->
+              <button type="button" class="ps-pin active" data-st="aquarium" style="left:36.8%;top:36%;" aria-label="Cichlid Fish Tank">
+                <span class="ps-pin-pulse"></span><span class="ps-pin-num">1</span><span class="ps-pin-tip">Cichlid Aquarium</span>
+              </button>
+              <button type="button" class="ps-pin" data-st="piano" style="left:24.5%;top:50%;" aria-label="Yamaha Keyboard & Piano">
+                <span class="ps-pin-pulse"></span><span class="ps-pin-num">2</span><span class="ps-pin-tip">Keyboard / Piano</span>
+              </button>
+              <button type="button" class="ps-pin" data-st="guitar" style="left:13.8%;top:58%;" aria-label="Acoustic Guitar">
+                <span class="ps-pin-pulse"></span><span class="ps-pin-num">3</span><span class="ps-pin-tip">Stage Guitar</span>
+              </button>
+              <button type="button" class="ps-pin" data-st="camera" style="left:37.5%;top:64%;" aria-label="Cinema Camera & Photography">
+                <span class="ps-pin-pulse"></span><span class="ps-pin-num">4</span><span class="ps-pin-tip">Camera &amp; TVC</span>
+              </button>
+              <button type="button" class="ps-pin" data-st="whiteboard" style="left:62.2%;top:36%;" aria-label="Standing Content Design Whiteboard">
+                <span class="ps-pin-pulse"></span><span class="ps-pin-num">5</span><span class="ps-pin-tip">Design Whiteboard</span>
+              </button>
+              <button type="button" class="ps-pin" data-st="editing" style="left:63.8%;top:67%;" aria-label="Video Editing Laptop">
+                <span class="ps-pin-pulse"></span><span class="ps-pin-num">6</span><span class="ps-pin-tip">Video Editing</span>
+              </button>
+              <button type="button" class="ps-pin" data-st="bidesk" style="left:78.5%;top:48%;" aria-label="BI Analytics Work Table">
+                <span class="ps-pin-pulse"></span><span class="ps-pin-num">7</span><span class="ps-pin-tip">Power BI Desk</span>
+              </button>
+            </div>
+
+            <!-- 7 Quick Station Selector Pills -->
+            <div class="pstudio-pills" id="pstudioPills">
+              <button type="button" class="pspill on" data-st="aquarium">1 · Cichlid Tank</button>
+              <button type="button" class="pspill" data-st="piano">2 · Piano / Keys</button>
+              <button type="button" class="pspill" data-st="guitar">3 · Guitar</button>
+              <button type="button" class="pspill" data-st="camera">4 · Camera &amp; Photo</button>
+              <button type="button" class="pspill" data-st="whiteboard">5 · Whiteboard IMC</button>
+              <button type="button" class="pspill" data-st="editing">6 · Video Editing</button>
+              <button type="button" class="pspill" data-st="bidesk">7 · BI Work Table</button>
+            </div>
+
+            <!-- Active Station Story HUD -->
+            <div class="pstudio-hud" id="pstudioHud">
+              <div class="pstudio-hud-copy">
+                <span class="pstudio-hud-kicker" id="psHudKicker">STATION 01 // PERSONAL PASSION &amp; AQUATIC ECOSYSTEM</span>
+                <h3 id="psHudTitle">Vibrant Cichlid Fish Tank — Precision, Patience &amp; Calm Focus</h3>
+                <p id="psHudDesc">Maintaining an active aquarium of colorful African Cichlid fishes brings living color and calm analytical focus to my workspace — and inspired the aquatic craftsmanship behind FishMingo.</p>
+              </div>
+              <div class="pstudio-hud-actions">
+                <button type="button" class="btn btn-bronze btn-xs" id="psHudAskBtn" data-ask="Tell me about Isayat's Cichlid fish tank, hobbies, and personality studio">
+                  <svg class="ico"><use href="#i-spark"/></svg><span>Ask AI ✦</span>
+                </button>
+                <a href="#products" data-goto="products" class="btn btn-outline btn-xs" id="psHudGotoBtn">
+                  <span id="psHudGotoLbl">Explore FishMingo →</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Color-Harmonized 360° Interactive Mascot Turntable -->
           <div class="turntable-card">
             <div class="turntable-topbar">
               <span class="tt-badge"><svg class="ico"><use href="#i-orbit"/></svg><span id="ttAngleReadout">0° · FRONT ANALYTICS VIEW</span></span>
@@ -585,14 +656,13 @@
               </div>
             </div>
 
-            <div class="turntable-stage" id="turntableStage" aria-label="Drag left or right to rotate Isayat Mascot 360 degrees">
-              <!-- Blueprint Architectural Halo & Floor Compass -->
+            <div class="turntable-stage turntable-stage--studio" id="turntableStage" aria-label="Drag left or right to rotate Isayat Mascot 360 degrees">
               <div class="tt-halo-ring" aria-hidden="true"></div>
               <div class="tt-floor-disc" id="ttFloorDisc" aria-hidden="true">
                 <span>0° N</span><span>90° E</span><span>180° S</span><span>270° W</span>
               </div>
 
-              <!-- 4 Orbiting 3D Skill Satellites (Click to query AI!) -->
+              <!-- 4 Orbiting 3D Skill Satellites (Click to pop open Corner AI!) -->
               <button type="button" class="tt-sat" data-sat="0" data-ask="Tell me about Isayat's Power BI and Excel VBA dashboards">
                 <svg class="ico"><use href="#i-chart"/></svg><span>Power BI &amp; VBA</span>
               </button>
@@ -602,8 +672,8 @@
               <button type="button" class="tt-sat" data-sat="2" data-ask="Tell me about Isayat's Nestlé, Perfetti Van Melle and ShopZe brand activations">
                 <svg class="ico"><use href="#i-spark"/></svg><span>FMCG Activation</span>
               </button>
-              <button type="button" class="tt-sat" data-sat="3" data-ask="Tell me about Isayat's SMC TVC Championship and Yamaha grand piano music">
-                <svg class="ico"><use href="#i-music"/></svg><span>TVC &amp; Grand Piano</span>
+              <button type="button" class="tt-sat" data-sat="3" data-ask="Tell me about Isayat's piano, guitar, camera & Cichlid fish studio">
+                <svg class="ico"><use href="#i-music"/></svg><span>Music &amp; Studio</span>
               </button>
 
               <!-- Crisp Spine-Aligned Dual-Buffer Retina Mascot Sprites -->
@@ -616,7 +686,7 @@
             </div>
 
             <div class="turntable-controls">
-              <label for="ttAngleSlider" class="tt-slider-lbl">360° ROTATION</label>
+              <label for="ttAngleSlider" class="tt-slider-lbl">360° CHARACTER INSPECTOR · ROYAL AZURE DRESS CODE</label>
               <input type="range" id="ttAngleSlider" min="0" max="359" value="0" class="tt-slider" aria-label="Rotate mascot from 0 to 359 degrees" />
               <div class="tt-angle-presets">
                 <button type="button" class="tt-preset on" data-ang="0">0° Front</button>
@@ -625,45 +695,6 @@
                 <button type="button" class="tt-preset" data-ang="270">270° Left</button>
               </div>
             </div>
-          </div>
-
-          <!-- Right: "Ask Isayat AI" Strict Personal Recruiter Concierge -->
-          <div class="ai-chat-card">
-            <div class="ai-chat-head">
-              <div class="ai-avatar-wrap">
-                <img src="assets/brand/avatar_icon.png" alt="Isayat AI Concierge" />
-                <span class="ai-online-dot"></span>
-              </div>
-              <div>
-                <span class="ai-kicker">STRICT PERSONAL KNOWLEDGE ENGINE · ONLY ABOUT ISAYAT</span>
-                <h3>Ask Isayat AI — Recruiter Concierge</h3>
-              </div>
-            </div>
-
-            <div class="ai-prompt-chips" id="aiPromptChips">
-              <button type="button" class="aichip" data-q="Why is Isayat a strong fit for Unilever BIZlearners & FMCG e-Commerce?">Unilever / FMCG Fit</button>
-              <button type="button" class="aichip" data-q="Tell me about Isayat's eCommerce, Excel VBA & Power BI dashboards">BI Dashboards</button>
-              <button type="button" class="aichip" data-q="How can I test FishMingo Storefront, Admin Panel & Mojanko?">FishMingo &amp; Mojanko</button>
-              <button type="button" class="aichip" data-q="What is Isayat's full work experience including Nilavro, Blitzsol & Wanderlust?">Work Experience</button>
-              <button type="button" class="aichip" data-q="What did Isayat achieve at Nestlé Bangladesh and Perfetti Van Melle?">Nestlé &amp; PVM</button>
-              <button type="button" class="aichip" data-q="Tell me about Isayat's piano playing, Yamaha training & TVC award">Piano &amp; TVC Win</button>
-              <button type="button" class="aichip" data-q="How do I contact Isayat or check his references?">Contact &amp; Refs</button>
-            </div>
-
-            <div class="ai-messages" id="aiMessages" aria-live="polite">
-              <div class="aimsg aimsg--bot">
-                <div class="aimsg-bubble">
-                  Hello! I’m <strong>Isayat Hossain Khan’s</strong> interactive AI double. Ask me anything about <strong>Isayat</strong> — his e-Commerce &amp; Sales BI dashboards, FishMingo Storefront &amp; Admin ERP (<code>Sadman</code> / <code>12345678</code>), Mojanko game, Nestlé &amp; Perfetti Van Melle activations, Nilavro/Blitzsol/Wanderlust roles, 346 creative works, or Yamaha piano sessions! <em>(I strictly answer questions about Isayat only.)</em>
-                </div>
-              </div>
-            </div>
-
-            <form class="ai-input-bar" id="aiChatForm">
-              <input type="text" id="aiChatInput" placeholder="Ask about Isayat (BI, FishMingo, Nestlé, piano)…" autocomplete="off" required />
-              <button type="submit" class="btn btn-bronze btn-sm" aria-label="Send Question">
-                <svg class="ico"><use href="#i-send"/></svg><span>Ask</span>
-              </button>
-            </form>
           </div>
         </div>
       </div>
@@ -1571,6 +1602,56 @@
       </div>
       <div class="modal-stage" id="mStage"></div>
     </div>
+  </div>
+
+  <!-- ==================== GEMINI / GRAMMARLY-STYLE FLOATING CORNER AI ASSISTANT ==================== -->
+  <div class="ihk-ai-corner" id="ihkAiCorner">
+    <!-- Compact Pop-Up Chat Window (Starts Fresh!) -->
+    <div class="ihk-ai-popover" id="ihkAiPopover" role="dialog" aria-label="Ask Isayat AI Assistant" aria-hidden="true">
+      <div class="ihk-ai-pop-head">
+        <div class="ihk-ai-brand">
+          <span class="gemini-star-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="gemini-star-svg"><path d="M12 1.5C12.7 7.4 16.6 11.3 22.5 12C16.6 12.7 12.7 16.6 12 22.5C11.3 16.6 7.4 12.7 1.5 12C7.4 11.3 11.3 7.4 12 1.5Z"/></svg>
+          </span>
+          <div>
+            <strong>Ask Isayat AI</strong>
+            <span>Answers anything about Isayat</span>
+          </div>
+        </div>
+        <div class="ihk-ai-head-btns">
+          <button type="button" class="ihk-ai-iconbtn" id="aiFreshChatBtn" title="Start Fresh Chat">New</button>
+          <button type="button" class="ihk-ai-iconbtn" id="aiMinimizeBtn" aria-label="Minimize AI Chat">
+            <svg class="ico"><use href="#i-close"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="ihk-ai-chips" id="aiPromptChips">
+        <button type="button" class="aichip" data-q="Why is Isayat a strong fit for Unilever & FMCG e-Commerce?">FMCG Fit</button>
+        <button type="button" class="aichip" data-q="Tell me about Isayat's Power BI & Excel VBA dashboards">BI &amp; VBA</button>
+        <button type="button" class="aichip" data-q="Tell me about Isayat's Cichlid fishes, piano, guitar & camera hobbies">Studio &amp; Hobbies</button>
+        <button type="button" class="aichip" data-q="How do I access FishMingo, Admin ERP & Mojanko?">Live Apps</button>
+        <button type="button" class="aichip" data-q="How can I contact Isayat?">Contact</button>
+      </div>
+
+      <div class="ihk-ai-messages" id="aiMessages" aria-live="polite"></div>
+
+      <form class="ihk-ai-inputbar" id="aiChatForm">
+        <input type="text" id="aiChatInput" placeholder="Ask anything about Isayat…" autocomplete="off" required />
+        <button type="submit" class="ihk-ai-sendbtn" aria-label="Send">
+          <svg class="ico"><use href="#i-send"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <!-- Small Floating Gemini-Sparkle Orb Button -->
+    <button type="button" class="ihk-ai-fab" id="ihkAiFab" aria-expanded="false" aria-controls="ihkAiPopover" title="Ask Isayat AI — Personal Assistant">
+      <span class="fab-aurora-ring" aria-hidden="true"></span>
+      <span class="fab-gemini-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="gemini-star-svg"><path d="M12 1.5C12.7 7.4 16.6 11.3 22.5 12C16.6 12.7 12.7 16.6 12 22.5C11.3 16.6 7.4 12.7 1.5 12C7.4 11.3 11.3 7.4 12 1.5Z"/></svg>
+      </span>
+      <span class="fab-label">Ask Isayat</span>
+    </button>
   </div>
 
   <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>

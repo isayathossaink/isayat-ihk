@@ -214,27 +214,70 @@
     toggleViewMode();
   });
 
-  /* ---------------- HIGH-PRECISION 1:1 DYNAMIC MASCOT SCROLLBAR ---------------- */
+  /* ---------------- 100% FINGER-LOCKED DYNAMIC MASCOT SCROLLBAR ---------------- */
   let rafScrollPending = false;
+  let trackDragging = false;
+  let lastDragClientY = 0;
+
   function getScrollMetrics() {
     const h = document.documentElement;
     const maxScroll = Math.max(1, h.scrollHeight - window.innerHeight);
     const railRect = mascotRail ? mascotRail.getBoundingClientRect() : { top: 84, height: 500 };
-    const btnH = mascotBtn ? mascotBtn.offsetHeight || 78 : 78;
+    const spriteEl = mascotBtn ? $('.runner-sprite', mascotBtn) || mascotBtn : null;
+    const btnH = mascotBtn ? mascotBtn.offsetHeight || (spriteEl ? spriteEl.offsetHeight : 76) || 76 : 76;
     const travel = Math.max(1, railRect.height - btnH);
     return { maxScroll, railRect, btnH, travel };
   }
 
   function scrollToRatio(ratio, smooth = false) {
-    let clamped = Math.max(0, Math.min(1, ratio));
-    if (clamped < 0.025) clamped = 0;
-    if (clamped > 0.975) clamped = 1;
+    const clamped = Math.max(0, Math.min(1, ratio));
     const { maxScroll } = getScrollMetrics();
     window.scrollTo({ top: clamped * maxScroll, behavior: smooth ? 'smooth' : 'auto' });
   }
 
+  // Direct 1:1 finger-to-pixel thumb lock: moves mascot to exact finger Y AND scrolls page synchronously!
+  function scrubFromClientY(clientY, grabOffset) {
+    const { maxScroll, railRect, travel } = getScrollMetrics();
+    const thumbY = Math.max(0, Math.min(travel, clientY - railRect.top - grabOffset));
+    const ratio = travel > 0 ? thumbY / travel : 0;
+    const pctNum = Math.round(ratio * 100);
+    const pct = (ratio * 100).toFixed(2);
+
+    if (mascotBtn) {
+      mascotBtn.style.setProperty('--runner-y', thumbY.toFixed(2) + 'px');
+      mascotBtn.setAttribute('aria-valuenow', String(pctNum));
+      const dy = clientY - lastDragClientY;
+      if (Math.abs(dy) > 0.4) {
+        const goingDown = dy > 0;
+        const tilt = Math.max(-10, Math.min(10, dy * 0.45));
+        mascotBtn.style.setProperty('--vel-tilt', tilt.toFixed(1) + 'deg');
+        mascotBtn.classList.add('is-running');
+        mascotBtn.classList.toggle('dir-down', goingDown);
+        mascotBtn.classList.toggle('dir-up', !goingDown);
+        if (runnerSpeech) {
+          const curPageObj = PAGES.find((p) => p.id === activePageId) || PAGES[0];
+          runnerSpeech.textContent = `${goingDown ? '▼' : '▲'} ${pctNum}% · ${curPageObj.short}`;
+        }
+      }
+    }
+    if (prog) prog.style.width = pct + '%';
+    if (railFill) railFill.style.height = pct + '%';
+
+    lastDragClientY = clientY;
+    document.documentElement.style.scrollBehavior = 'auto';
+    try {
+      window.scrollTo({ top: ratio * maxScroll, behavior: 'instant' });
+    } catch (_) {
+      window.scrollTo(0, ratio * maxScroll);
+    }
+    lastScrollY = window.scrollY || ratio * maxScroll;
+  }
+
   function applyScrollFrame() {
     rafScrollPending = false;
+    // While user's finger/mouse is actively dragging, never let async scroll events fight the finger-locked thumb!
+    if (isDraggingScrollbar || trackDragging) return;
+
     const curY = window.scrollY || 0;
     const { maxScroll, travel } = getScrollMetrics();
     const ratio = Math.max(0, Math.min(1, curY / maxScroll));
@@ -265,9 +308,9 @@
         scrollStopTimer = setTimeout(() => {
           mascotBtn.style.setProperty('--vel-tilt', '0deg');
           mascotRail.classList.remove('is-scrolling');
-          if (!isDraggingScrollbar) mascotBtn.classList.remove('is-running');
-        }, 160);
-      } else if (runnerSpeech && !isDraggingScrollbar) {
+          if (!isDraggingScrollbar && !trackDragging) mascotBtn.classList.remove('is-running');
+        }, 150);
+      } else if (runnerSpeech) {
         runnerSpeech.textContent = `${pctNum}% · ${curPageObj.short}`;
       }
     }
@@ -275,10 +318,7 @@
   }
 
   function updateScrollTelemetry() {
-    if (isDraggingScrollbar) {
-      applyScrollFrame();
-      return;
-    }
+    if (isDraggingScrollbar || trackDragging) return;
     if (!rafScrollPending) {
       rafScrollPending = true;
       requestAnimationFrame(applyScrollFrame);
@@ -286,9 +326,8 @@
   }
 
   addEventListener('scroll', updateScrollTelemetry, { passive: true });
-  addEventListener('resize', updateScrollTelemetry, { passive: true });
+  addEventListener('resize', () => requestAnimationFrame(applyScrollFrame), { passive: true });
 
-  // Forward wheel events smoothly if cursor hovers directly over the scrollbar rail
   mascotRail?.addEventListener(
     'wheel',
     (e) => {
@@ -297,39 +336,103 @@
     { passive: true }
   );
 
-  // Dragging Mascot Thumb Directly like a Native Scrollbar Thumb!
+  // Start Thumb Drag (Mouse / Pen Pointer)
+  function beginThumbDrag(clientY) {
+    isDraggingScrollbar = true;
+    lastDragClientY = clientY;
+    mascotRail?.classList.add('is-dragging');
+    mascotBtn?.classList.add('is-running');
+    const btnRect = mascotBtn.getBoundingClientRect();
+    const { btnH } = getScrollMetrics();
+    // Clamp grab offset inside the sprite height so grabbing anywhere on the mascot locks cleanly to the finger!
+    dragThumbOffsetY = Math.max(0, Math.min(btnH, clientY - btnRect.top));
+  }
+
   mascotBtn?.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') return; // handled by non-passive touchstart below for zero mobile browser delay
     e.preventDefault();
     e.stopPropagation();
-    isDraggingScrollbar = true;
-    mascotRail?.classList.add('is-dragging');
-    mascotBtn.classList.add('is-running');
-    const btnRect = mascotBtn.getBoundingClientRect();
-    dragThumbOffsetY = e.clientY - btnRect.top;
+    beginThumbDrag(e.clientY);
     mascotBtn.setPointerCapture?.(e.pointerId);
   });
 
-  mascotBtn?.addEventListener('pointermove', (e) => {
-    if (!isDraggingScrollbar) return;
-    const { railRect, travel } = getScrollMetrics();
-    const desiredTop = e.clientY - railRect.top - dragThumbOffsetY;
-    scrollToRatio(desiredTop / travel, false);
+  mascotBtn?.addEventListener(
+    'touchstart',
+    (e) => {
+      if (!e.touches[0]) return;
+      e.preventDefault();
+      e.stopPropagation();
+      beginThumbDrag(e.touches[0].clientY);
+    },
+    { passive: false }
+  );
+
+  // Start Track Scrub (Click or Slide anywhere along the rail track!)
+  railHit?.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') return;
+    e.preventDefault();
+    trackDragging = true;
+    lastDragClientY = e.clientY;
+    mascotRail?.classList.add('is-dragging');
+    const { btnH } = getScrollMetrics();
+    dragThumbOffsetY = btnH * 0.5;
+    railHit.setPointerCapture?.(e.pointerId);
+    scrubFromClientY(e.clientY, dragThumbOffsetY);
   });
 
-  const stopMascotScrollbarDrag = () => {
-    if (!isDraggingScrollbar) return;
-    isDraggingScrollbar = false;
-    mascotRail?.classList.remove('is-dragging');
-    mascotBtn?.classList.remove('is-running');
-    updateScrollTelemetry();
-  };
-  mascotBtn?.addEventListener('pointerup', stopMascotScrollbarDrag);
-  mascotBtn?.addEventListener('pointercancel', stopMascotScrollbarDrag);
+  railHit?.addEventListener(
+    'touchstart',
+    (e) => {
+      if (!e.touches[0]) return;
+      e.preventDefault();
+      trackDragging = true;
+      lastDragClientY = e.touches[0].clientY;
+      mascotRail?.classList.add('is-dragging');
+      const { btnH } = getScrollMetrics();
+      dragThumbOffsetY = btnH * 0.5;
+      scrubFromClientY(e.touches[0].clientY, dragThumbOffsetY);
+    },
+    { passive: false }
+  );
 
-  // Double-click mascot thumb -> Warp to 360° AI Studio
+  // Window-level move & release so finger NEVER loses lock even if sliding fast or drifting sideways!
+  addEventListener('pointermove', (e) => {
+    if (!isDraggingScrollbar && !trackDragging) return;
+    if (e.pointerType === 'touch') return;
+    e.preventDefault();
+    scrubFromClientY(e.clientY, dragThumbOffsetY);
+  });
+
+  addEventListener(
+    'touchmove',
+    (e) => {
+      if ((!isDraggingScrollbar && !trackDragging) || !e.touches[0]) return;
+      e.preventDefault();
+      scrubFromClientY(e.touches[0].clientY, dragThumbOffsetY);
+    },
+    { passive: false }
+  );
+
+  function endAnyScrollbarDrag() {
+    if (!isDraggingScrollbar && !trackDragging) return;
+    isDraggingScrollbar = false;
+    trackDragging = false;
+    document.documentElement.style.scrollBehavior = '';
+    mascotRail?.classList.remove('is-dragging');
+    mascotBtn?.style.setProperty('--vel-tilt', '0deg');
+    mascotBtn?.classList.remove('is-running');
+    requestAnimationFrame(applyScrollFrame);
+  }
+
+  addEventListener('pointerup', endAnyScrollbarDrag);
+  addEventListener('pointercancel', endAnyScrollbarDrag);
+  addEventListener('touchend', endAnyScrollbarDrag);
+  addEventListener('touchcancel', endAnyScrollbarDrag);
+
+  // Double-click mascot thumb -> Open 3D Personality Studio
   mascotBtn?.addEventListener('dblclick', () => {
     switchPage('mascot');
-    showToast('Welcome to Isayat’s 360° Mascot & AI Studio!');
+    showToast('Welcome to Isayat’s 3D Personality Studio!');
   });
 
   // Keyboard accessible custom scrollbar slider
@@ -349,29 +452,6 @@
       scrollToRatio(1, true);
     }
   });
-
-  // Click or Drag Anywhere on the Scrollbar Track (#scrollRailHit)
-  let trackDragging = false;
-  railHit?.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    trackDragging = true;
-    mascotRail?.classList.add('is-dragging');
-    railHit.setPointerCapture?.(e.pointerId);
-    const { railRect, btnH, travel } = getScrollMetrics();
-    scrollToRatio((e.clientY - railRect.top - btnH * 0.5) / travel, false);
-  });
-  railHit?.addEventListener('pointermove', (e) => {
-    if (!trackDragging) return;
-    const { railRect, btnH, travel } = getScrollMetrics();
-    scrollToRatio((e.clientY - railRect.top - btnH * 0.5) / travel, false);
-  });
-  const endTrackDrag = () => {
-    if (!trackDragging) return;
-    trackDragging = false;
-    mascotRail?.classList.remove('is-dragging');
-  };
-  railHit?.addEventListener('pointerup', endTrackDrag);
-  railHit?.addEventListener('pointercancel', endTrackDrag);
 
   const overlay = $('#mobileNavOverlay');
   const drawer = $('#mobileDrawer');
@@ -465,15 +545,15 @@
     let vw = 0, vh = 0, tick = 0;
     const ptr = { x: -999, y: -999 };
 
-    const particles = Array.from({ length: 46 }, (_, i) => ({
+    const particles = Array.from({ length: 52 }, (_, i) => ({
       x: Math.random() * 1440,
       y: Math.random() * 900,
-      vx: (Math.random() - 0.5) * 0.48,
-      vy: (Math.random() - 0.5) * 0.48,
-      r: 2 + (i % 4) * 0.85,
-      kind: i % 5, // 0..2 dots, 3 rotating diamond shard, 4 gaming hex crystal
+      vx: (Math.random() - 0.5) * 0.54,
+      vy: (Math.random() - 0.5) * 0.54,
+      r: 2.2 + (i % 4) * 0.95,
+      kind: i % 7, // 0..1 glowing orbs, 2 diamond prism, 3 hex crystal, 4 BI mini-bars, 5 music note, 6 camera reticle
       rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 0.024,
+      vrot: (Math.random() - 0.5) * 0.022,
       cIdx: i % 3
     }));
 
@@ -523,42 +603,66 @@
     }
 
     const renderWorldVfx = () => {
-      tick += 0.012;
+      tick += 0.015;
       wctx.clearRect(0, 0, vw, vh);
       const pal = (PAGES.find((p) => p.id === activePageId) || PAGES[0]).palette;
 
       // 1. Soft breathing colorful MNC aurora clouds behind every page
       const orbs = [
-        { x: vw * (0.18 + Math.sin(tick * 0.7) * 0.08), y: vh * (0.24 + Math.cos(tick * 0.5) * 0.08), r: Math.max(vw, vh) * 0.34, col: pal[0] },
-        { x: vw * (0.82 + Math.cos(tick * 0.6) * 0.07), y: vh * (0.30 + Math.sin(tick * 0.8) * 0.09), r: Math.max(vw, vh) * 0.30, col: pal[1] },
-        { x: vw * (0.52 + Math.sin(tick * 0.5) * 0.10), y: vh * (0.78 + Math.cos(tick * 0.7) * 0.07), r: Math.max(vw, vh) * 0.28, col: pal[2] }
+        { x: vw * (0.16 + Math.sin(tick * 0.7) * 0.09), y: vh * (0.22 + Math.cos(tick * 0.5) * 0.08), r: Math.max(vw, vh) * 0.36, col: pal[0] },
+        { x: vw * (0.84 + Math.cos(tick * 0.6) * 0.08), y: vh * (0.30 + Math.sin(tick * 0.8) * 0.09), r: Math.max(vw, vh) * 0.33, col: pal[1] },
+        { x: vw * (0.50 + Math.sin(tick * 0.5) * 0.11), y: vh * (0.80 + Math.cos(tick * 0.7) * 0.07), r: Math.max(vw, vh) * 0.30, col: pal[2] }
       ];
       for (const o of orbs) {
         const g = wctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
-        g.addColorStop(0, hexToRgba(o.col, 0.13));
+        g.addColorStop(0, hexToRgba(o.col, 0.16));
         g.addColorStop(1, hexToRgba(o.col, 0));
         wctx.fillStyle = g;
         wctx.fillRect(0, 0, vw, vh);
       }
 
-      // 2. Cursor-illuminated gaming hexagonal HUD cells near pointer
+      // 2. Flowing Multi-Color Silk Light-Wave Ribbons (Dynamic MNC & Gaming Ambient Waves)
+      for (let wIdx = 0; wIdx < 3; wIdx++) {
+        wctx.beginPath();
+        const baseY = vh * (0.25 + wIdx * 0.26);
+        const amp = 34 + wIdx * 14;
+        const freq = 0.0032 + wIdx * 0.0007;
+        for (let x = 0; x <= vw; x += 28) {
+          const y = baseY + Math.sin(x * freq + tick * (1.1 + wIdx * 0.35)) * amp + Math.cos(x * freq * 0.6 - tick * 0.8) * (amp * 0.45);
+          if (x === 0) wctx.moveTo(x, y);
+          else wctx.lineTo(x, y);
+        }
+        wctx.strokeStyle = hexToRgba(pal[wIdx % 3], 0.14);
+        wctx.lineWidth = 2.2;
+        wctx.stroke();
+      }
+
+      // 3. Cursor-illuminated gaming hexagonal HUD cells + soft aurora halo
       if (ptr.x > 0 && ptr.y > 0) {
+        const cg = wctx.createRadialGradient(ptr.x, ptr.y, 0, ptr.x, ptr.y, 180);
+        cg.addColorStop(0, hexToRgba(pal[1], 0.12));
+        cg.addColorStop(1, hexToRgba(pal[1], 0));
+        wctx.fillStyle = cg;
+        wctx.beginPath();
+        wctx.arc(ptr.x, ptr.y, 180, 0, Math.PI * 2);
+        wctx.fill();
+
         const hexSize = 34;
         const stepX = hexSize * 1.75;
         const stepY = hexSize * 1.52;
-        const c0 = Math.max(0, Math.floor((ptr.x - 170) / stepX));
-        const c1 = Math.min(Math.ceil(vw / stepX), Math.ceil((ptr.x + 170) / stepX));
-        const r0 = Math.max(0, Math.floor((ptr.y - 170) / stepY));
-        const r1 = Math.min(Math.ceil(vh / stepY), Math.ceil((ptr.y + 170) / stepY));
+        const c0 = Math.max(0, Math.floor((ptr.x - 175) / stepX));
+        const c1 = Math.min(Math.ceil(vw / stepX), Math.ceil((ptr.x + 175) / stepX));
+        const r0 = Math.max(0, Math.floor((ptr.y - 175) / stepY));
+        const r1 = Math.min(Math.ceil(vh / stepY), Math.ceil((ptr.y + 175) / stepY));
         for (let r = r0; r <= r1; r++) {
           for (let c = c0; c <= c1; c++) {
             const hx = c * stepX + (r % 2 ? stepX * 0.5 : 0);
             const hy = r * stepY;
             const dist = Math.hypot(hx - ptr.x, hy - ptr.y);
-            if (dist < 165) {
-              const al = (1 - dist / 165) * 0.20;
+            if (dist < 170) {
+              const al = (1 - dist / 170) * 0.24;
               wctx.strokeStyle = hexToRgba(pal[1], al);
-              wctx.lineWidth = 1.1;
+              wctx.lineWidth = 1.2;
               drawPolygon(wctx, hx, hy, hexSize * 0.52, 6, Math.PI / 6);
               wctx.stroke();
             }
@@ -566,23 +670,23 @@
         }
       }
 
-      // 3. Interactive Constellation Filaments & Floating 3D Gaming Shards
+      // 4. Constellation Filaments & Floating Personality / Gaming 3D Glyphs
       for (let i = 0; i < particles.length; i++) {
         const a = particles[i];
         a.x += a.vx;
         a.y += a.vy;
         a.rot += a.vrot;
-        if (a.x < -20) a.x = vw + 20;
-        if (a.x > vw + 20) a.x = -20;
-        if (a.y < -20) a.y = vh + 20;
-        if (a.y > vh + 20) a.y = -20;
+        if (a.x < -28) a.x = vw + 28;
+        if (a.x > vw + 28) a.x = -28;
+        if (a.y < -28) a.y = vh + 28;
+        if (a.y > vh + 28) a.y = -28;
 
         for (let j = i + 1; j < particles.length; j++) {
           const b = particles[j];
           const dx = a.x - b.x, dy = a.y - b.y;
           const d2 = dx * dx + dy * dy;
-          if (d2 < 21000) {
-            wctx.strokeStyle = hexToRgba(pal[a.cIdx], (1 - d2 / 21000) * 0.16);
+          if (d2 < 22000) {
+            wctx.strokeStyle = hexToRgba(pal[a.cIdx], (1 - d2 / 22000) * 0.18);
             wctx.lineWidth = 1;
             wctx.beginPath();
             wctx.moveTo(a.x, a.y);
@@ -593,9 +697,9 @@
 
         const mdx = a.x - ptr.x, mdy = a.y - ptr.y;
         const md2 = mdx * mdx + mdy * mdy;
-        if (md2 < 29000) {
-          wctx.strokeStyle = hexToRgba(pal[2], (1 - md2 / 29000) * 0.30);
-          wctx.lineWidth = 1.2;
+        if (md2 < 31000) {
+          wctx.strokeStyle = hexToRgba(pal[2], (1 - md2 / 31000) * 0.34);
+          wctx.lineWidth = 1.25;
           wctx.beginPath();
           wctx.moveTo(a.x, a.y);
           wctx.lineTo(ptr.x, ptr.y);
@@ -603,20 +707,44 @@
         }
 
         const col = pal[a.cIdx];
-        if (a.kind === 3) {
-          wctx.strokeStyle = hexToRgba(col, 0.42);
-          wctx.fillStyle = hexToRgba(col, 0.12);
+        if (a.kind === 2) {
+          // 3D Rotating Diamond Prism
+          wctx.strokeStyle = hexToRgba(col, 0.45);
+          wctx.fillStyle = hexToRgba(col, 0.14);
           wctx.lineWidth = 1.3;
-          drawPolygon(wctx, a.x, a.y, a.r * 3.1, 4, a.rot);
+          drawPolygon(wctx, a.x, a.y, a.r * 3.2, 4, a.rot);
           wctx.fill();
           wctx.stroke();
-        } else if (a.kind === 4) {
-          wctx.strokeStyle = hexToRgba(col, 0.38);
-          wctx.lineWidth = 1.3;
-          drawPolygon(wctx, a.x, a.y, a.r * 2.8, 6, a.rot);
+        } else if (a.kind === 3) {
+          // Gaming Hexagon Crystal
+          wctx.strokeStyle = hexToRgba(col, 0.42);
+          wctx.lineWidth = 1.35;
+          drawPolygon(wctx, a.x, a.y, a.r * 2.9, 6, a.rot);
           wctx.stroke();
+        } else if (a.kind === 4) {
+          // Mini BI Analytics Bar Glyph
+          wctx.fillStyle = hexToRgba(col, 0.28);
+          wctx.fillRect(a.x - 6, a.y - 2, 3, 7);
+          wctx.fillRect(a.x - 1, a.y - 6, 3, 11);
+          wctx.fillRect(a.x + 4, a.y - 4, 3, 9);
+        } else if (a.kind === 5) {
+          // Floating Musical Note Glyph (Piano & Guitar)
+          wctx.fillStyle = hexToRgba(col, 0.32);
+          wctx.font = '600 13px sans-serif';
+          wctx.fillText('♪', a.x, a.y);
+        } else if (a.kind === 6) {
+          // Camera Viewfinder Ring
+          wctx.strokeStyle = hexToRgba(col, 0.34);
+          wctx.lineWidth = 1.2;
+          wctx.beginPath();
+          wctx.arc(a.x, a.y, a.r * 2.5, 0, Math.PI * 2);
+          wctx.stroke();
+          wctx.beginPath();
+          wctx.arc(a.x, a.y, 1.8, 0, Math.PI * 2);
+          wctx.fillStyle = hexToRgba(col, 0.45);
+          wctx.fill();
         } else {
-          wctx.fillStyle = hexToRgba(col, 0.48);
+          wctx.fillStyle = hexToRgba(col, 0.52);
           wctx.beginPath();
           wctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
           wctx.fill();
@@ -995,10 +1123,132 @@
 
   renderTurntable(0);
 
-  /* ---------------- STRICT "ASK ISAYAT ONLY" PERSONAL AI ENGINE ---------------- */
+  /* ---------------- 7-STATION 3D PERSONALITY STUDIO + GEMINI CORNER AI ---------------- */
+  const STUDIO_STATIONS = {
+    aquarium: {
+      kicker: 'STATION 01 // PERSONAL PASSION & AQUATIC ECOSYSTEM',
+      title: 'Vibrant Cichlid Fish Tank — Precision, Patience & Calm Focus',
+      desc: 'Keeping colorful African Cichlid fishes brings living color and calm analytical focus to my room — and inspired the aquatic craftsmanship behind FishMingo.',
+      ask: "Tell me about Isayat's Cichlid fish tank, hobbies, and personality studio",
+      goto: 'products',
+      gotoLbl: 'Explore FishMingo →'
+    },
+    piano: {
+      kicker: 'STATION 02 // YAMAHA CERTIFIED PIANIST & CACOPHONY!',
+      title: '88-Key Digital Piano & Keyboard — 2× Music Fest Champion',
+      desc: 'Trained on the Professional Course in Piano at Yamaha Music Bangladesh; performed Obak Bhalobasha, Interstellar & stage keys across 30+ APAC concerts.',
+      ask: "Tell me about Isayat's piano playing, Yamaha training, and Cacophony music",
+      goto: 'studio',
+      gotoLbl: 'Play Piano Videos →'
+    },
+    guitar: {
+      kicker: 'STATION 03 // AIUB PERFORMING ARTS CLUB (APAC)',
+      title: 'Stage & Acoustic Guitar — Music Executive Leadership',
+      desc: 'Alongside piano & keyboards, acoustic/stage guitar fuels jam sessions, 200+ musician auditions, and winning Kristy Music Fest 2025 & BUP Folk Fest 2024.',
+      ask: "Tell me about Isayat's guitar, piano, and AIUB Performing Arts Club leadership",
+      goto: 'studio',
+      gotoLbl: 'Open Music Stage →'
+    },
+    camera: {
+      kicker: 'STATION 04 // CINEMATOGRAPHY & TVC DIRECTION',
+      title: 'Cinema Camera Rig — 1st Place TVC Champion & Photography',
+      desc: 'From co-founding B.A.F Shaheen Photography Club to scripting, shooting & directing the winning AIUB × SMC Safety Kit commercial TVC.',
+      ask: "Tell me about Isayat's camera photography and SMC TVC Championship",
+      goto: 'studio',
+      gotoLbl: 'Watch TVC & Films →'
+    },
+    whiteboard: {
+      kicker: 'STATION 05 // BRAND ACTIVATION & IMC CONTENT BOARD',
+      title: 'Standing Strategy Whiteboard — Designing Campaigns & Funnels',
+      desc: 'Where Nestlé NesConnect, Nescafé Make Your World, Perfetti Van Melle Elevate 2.0, and ShopZe TTL/BTL campaigns are mapped from insight to execution.',
+      ask: "Tell me about Isayat's Nestlé, Perfetti Van Melle, and content design strategy",
+      goto: 'experience',
+      gotoLbl: 'View FMCG Campaigns →'
+    },
+    editing: {
+      kicker: 'STATION 06 // COMMERCIAL REEL & POST-PRODUCTION SUITE',
+      title: 'Video-Editing Laptop — +83% Views Lift & 346+ Creative Assets',
+      desc: 'Multi-track commercial editing in CapCut & Canva — producing 127+ travel reels/posters for Wanderlust (+83% views, 20% lead conv.) and 17+ ShopZe reels.',
+      ask: "Tell me about Isayat's video editing, reels, and 346+ creative designs",
+      goto: 'studio',
+      gotoLbl: 'Browse 346+ Works →'
+    },
+    bidesk: {
+      kicker: 'STATION 07 // BUSINESS ANALYTICS & BI COMMAND TABLE',
+      title: 'Dual-Monitor BI Work Desk — Power BI, SQL, Tableau, R & VBA',
+      desc: 'Where 15,368 omnichannel & e-commerce sales rows and 1,480 HR attrition records turn into interactive Power BI DAX & Excel VBA decision systems.',
+      ask: "Tell me about Isayat's Power BI and Excel VBA dashboards",
+      goto: 'dashboards',
+      gotoLbl: 'Launch Live BI Hub →'
+    }
+  };
+
+  function selectStudioStation(key) {
+    const st = STUDIO_STATIONS[key] || STUDIO_STATIONS.aquarium;
+    $$('.ps-pin').forEach((b) => b.classList.toggle('active', b.dataset.st === key));
+    $$('.pspill').forEach((b) => b.classList.toggle('on', b.dataset.st === key));
+    if ($('#psHudKicker')) $('#psHudKicker').textContent = st.kicker;
+    if ($('#psHudTitle')) $('#psHudTitle').textContent = st.title;
+    if ($('#psHudDesc')) $('#psHudDesc').textContent = st.desc;
+    if ($('#psHudAskBtn')) $('#psHudAskBtn').dataset.ask = st.ask;
+    if ($('#psHudGotoBtn')) $('#psHudGotoBtn').dataset.goto = st.goto;
+    if ($('#psHudGotoLbl')) $('#psHudGotoLbl').textContent = st.gotoLbl;
+  }
+
+  $$('.ps-pin, .pspill').forEach((btn) => {
+    btn.addEventListener('click', () => selectStudioStation(btn.dataset.st));
+  });
+
+  /* ---------------- COMPACT GEMINI-STYLE CORNER AI POPOVER (FRESH CHATS!) ---------------- */
+  const aiCorner = $('#ihkAiCorner');
+  const aiFab = $('#ihkAiFab');
+  const aiPopover = $('#ihkAiPopover');
+  const aiFreshBtn = $('#aiFreshChatBtn');
+  const aiMinBtn = $('#aiMinimizeBtn');
   const aiMessages = $('#aiMessages');
   const aiForm = $('#aiChatForm');
   const aiInput = $('#aiChatInput');
+
+  function resetFreshAiChat() {
+    if (!aiMessages) return;
+    aiMessages.innerHTML = `
+      <div class="aimsg aimsg--bot">
+        <div class="aimsg-bubble">
+          Hi! I’m <strong>Isayat’s AI</strong>. Ask me anything about <strong>Isayat Hossain Khan</strong> — his BI dashboards, FMCG activations, FishMingo &amp; Mojanko apps, piano/guitar, Cichlid aquarium, or CV!
+        </div>
+      </div>`;
+  }
+  resetFreshAiChat();
+
+  function toggleAiPopover(forceOpen) {
+    if (!aiCorner) return;
+    const willOpen = typeof forceOpen === 'boolean' ? forceOpen : !aiCorner.classList.contains('is-open');
+    aiCorner.classList.toggle('is-open', willOpen);
+    aiFab?.setAttribute('aria-expanded', String(willOpen));
+    aiPopover?.setAttribute('aria-hidden', String(!willOpen));
+    if (willOpen) {
+      setTimeout(() => aiInput?.focus(), 140);
+    }
+  }
+
+  aiFab?.addEventListener('click', () => toggleAiPopover());
+  aiMinBtn?.addEventListener('click', () => toggleAiPopover(false));
+  aiFreshBtn?.addEventListener('click', () => {
+    resetFreshAiChat();
+    showToast('Started a fresh chat with Isayat AI');
+    aiInput?.focus();
+  });
+  $$('.js-open-ai-widget').forEach((b) =>
+    b.addEventListener('click', () => {
+      resetFreshAiChat();
+      toggleAiPopover(true);
+    })
+  );
+  $('#psHudAskBtn')?.addEventListener('click', () => {
+    const q = $('#psHudAskBtn').dataset.ask;
+    toggleAiPopover(true);
+    if (q) submitAiQuestion(q);
+  });
 
   const OFF_TOPIC_PATTERNS = [
     /\b(weather|temperature|forecast|rain tomorrow)\b/i,
@@ -1013,7 +1263,7 @@
     /\b(unilever|bizlearners|nestle|nestlé|nesconnect|nescafe|perfetti|pvm|elevate|smc|tvc|nurture|wanderlust|blitzsol|shopze|cliqmart|peopleaxis|hishab|nilavro)\b/i,
     /\b(fishmingo|sadman|admin|mojanko|game|ecommerce|e-commerce|dashboard|power bi|pbix|excel|vba|xlsm|sql|tableau|rstudio|ga4|aiad|prompt)\b/i,
     /\b(aiub|shaheen|jashore|education|degree|major|graduation|dean|gpa|cgpa|award|trophy|bizcomps|cert|license|course|google|yamaha)\b/i,
-    /\b(piano|keyboard|music|cacophony|obak|interstellar|apac|concert|kristy|folk fest|design|video|reel|poster|canva|capcut|drive|creator|influencer)\b/i,
+    /\b(piano|keyboard|guitar|cichlid|fish|aquarium|tank|whiteboard|camera|photo|photography|hobby|hobbies|personality|room|studio|music|cacophony|obak|interstellar|apac|concert|kristy|folk fest|design|video|edit|editing|reel|poster|canva|capcut|drive|creator|influencer)\b/i,
     /\b(contact|email|phone|whatsapp|number|linkedin|instagram|facebook|hire|recruit|intern|role|location|dhaka|reference|istiaq|armanur|pathao|h&m)\b/i,
     /\b(hi|hello|hey|salaam|assalamu|who are|introduce|about|summary|skill|strength|experience|work|project|link)\b/i
   ];
@@ -1028,15 +1278,21 @@
     if (hasOffTopic || !hasIsayatSignal) {
       return {
         angle: 0,
-        html: `I’m strictly <strong>Isayat Hossain Khan’s</strong> personal AI concierge — I only answer questions about <strong>Isayat (IHK)</strong>! Try asking me about his <strong>Unilever / FMCG e-Commerce fit</strong>, <strong>self-built Power BI &amp; Excel VBA dashboards</strong>, <strong>FishMingo Storefront &amp; Admin login</strong>, <strong>Mojanko game</strong>, <strong>Nestlé &amp; Perfetti Van Melle activations</strong>, or <strong>Yamaha grand piano music</strong>.`
+        html: `I’m strictly <strong>Isayat Hossain Khan’s</strong> personal AI — I only answer questions about <strong>Isayat (IHK)</strong>! Ask me about his <strong>BI dashboards</strong>, <strong>FMCG activations</strong>, <strong>FishMingo &amp; Mojanko</strong>, <strong>piano/guitar &amp; Cichlid aquarium</strong>, or <strong>CV</strong>.`
       };
     }
 
-    // Privacy check for GPA / CGPA
     if (/\b(gpa|cgpa|grade point)\b/i.test(ql)) {
       return {
         angle: 0,
-        html: `Isayat keeps individual GPA/CGPA figures private publicly, while his academic excellence is verified through the <strong>AIUB Dean’s Award 2026</strong> and placing <strong>National Runner-Up in BizComps A-Z 2024</strong>. He is completing his <strong>BBA Double-Major in Marketing &amp; Business Analytics at AIUB</strong> (Expected Aug 2027).`
+        html: `Isayat keeps personal GPA/CGPA private publicly; his academic distinction is recognized via the <strong>AIUB Dean’s Award 2026</strong> and <strong>National Runner-Up in BizComps A-Z 2024</strong> (BBA Double-Major in Marketing &amp; Business Analytics at AIUB, Expected Aug 2027).`
+      };
+    }
+
+    if (/\b(cichlid|aquarium|tank|hobby|hobbies|personality|room|guitar|whiteboard|camera|photography)\b/i.test(ql)) {
+      return {
+        angle: 90,
+        html: `<strong>Inside Isayat’s Creative &amp; Analytics Studio:</strong><br>• <strong>Cichlid Fish Aquarium:</strong> He keeps a vibrant tank of colorful Cichlid fishes — reflecting patience, calm focus, and aquatic passion.<br>• <strong>Piano &amp; Guitar:</strong> Yamaha-trained pianist &amp; guitarist (APAC Music Executive · 2× Inter-University Music Fest Champion).<br>• <strong>Camera, Whiteboard &amp; Editing Suite:</strong> Co-founder of B.A.F Shaheen Photography Club, AIUB × SMC 1st Place TVC Director, campaign whiteboard strategist, and multi-track video editor.<br>• <strong>Dual-Monitor BI Desk:</strong> Power BI, SQL, Tableau, R &amp; Excel VBA modeling.`
       };
     }
 
@@ -1143,7 +1399,10 @@
 
   ttSats.forEach((sat) => {
     sat.addEventListener('click', () => {
-      if (sat.dataset.ask) submitAiQuestion(sat.dataset.ask);
+      if (sat.dataset.ask) {
+        toggleAiPopover(true);
+        submitAiQuestion(sat.dataset.ask);
+      }
     });
   });
 
