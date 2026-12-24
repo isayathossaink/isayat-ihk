@@ -1,18 +1,23 @@
 # Isayat Hossain Khan (Isayat · Isayat Hossain · IHK) — Official Interactive Portfolio
 
-Official interactive storytelling portfolio, live BI command center, and updated visual CV of **Isayat Hossain Khan** (**Isayat** · **Isayat Hossain** · **IHK** · `isayat.ihk`).
+Official interactive storytelling portfolio, 360° Mascot & Personal AI Concierge, live BI command center, and updated visual CV of **Isayat Hossain Khan** (**Isayat** · **Isayat Hossain** · **IHK** · `isayat.ihk`).
 
-- **Primary Website**: https://isayat-ihk.netlify.app/
-- **GitHub Pages Mirror**: https://isayathossaink.github.io/isayat-ihk/
-- **FishMingo e-Commerce Storefront**: https://fishmingo.fishmingo.workers.dev/
-- **FishMingo Admin ERP**: https://fishmingo.fishmingo.workers.dev/admin
-- **Mojanko (মজাঙ্ক) 120+ Mini-Games Platform**: https://mojanko.surge.sh/
+## Featured Portfolio & Project Access Links
+1. **eCommerce & Sales Dashboard (Self-Built, Dummy Data)**: https://drive.google.com/drive/folders/1MI-71p4xwqNktI3s9Xor7rL42ej6hfh-?usp=sharing
+2. **Portfolio Website**: https://isayat-ihk.netlify.app/ *(Mirror: https://isayathossaink.github.io/isayat-ihk/)*
+3. **FishMingo eCommerce Platform (AI-Assisted Development)**: https://fishmingo.fishmingo.workers.dev/
+4. **FishMingo Admin Panel (AI-Assisted Development)**: https://fishmingo.fishmingo.workers.dev/admin (`Username: Sadman` · `Password: 12345678`)
+5. **Designs, Reels & Activation Creatives (Google Drive)**: https://drive.google.com/drive/folders/1hYnoJ_pH4JJcyNvAEEBF7hX1WmLRiJAZ
+6. **Mojanko Educational Game (AI-Assisted Development)**: https://mojanko.surge.sh/
+
+## Social & Professional Profiles
 - **LinkedIn**: https://www.linkedin.com/in/isayathossaink/
 - **Instagram**: https://www.instagram.com/isayat_hossain_khan/
 - **Facebook**: https://www.facebook.com/isayathossain.khan
 
 ## Highlights
 BBA candidate double-majoring in **Marketing** and **Business Analytics** at **American International University-Bangladesh (AIUB)** in Dhaka, Bangladesh (Dean's Award 2026).
+- **Interactive 360° Mascot & Strict Personal AI Concierge**: Custom 3D mascot modeled on Isayat's likeness with a live scrollbar runner and a 360° interactive studio paired with an AI concierge dedicated strictly to Isayat's career, analytics, and portfolio.
 - **Live Interactive BI Dashboards**: Power BI HR Workforce & Attrition DAX Model (`1,480` employees × `38` columns) and Excel VBA Omnichannel & e-Commerce Sales Automation Model (`15,368` transactions across 8 Bangladesh Divisions & 5 Route-to-Market Channels).
 - **LLM-Driven Development (AIAD)**: Engineered **FishMingo** (seafood e-commerce storefront + Admin ERP) and **Mojanko** (`120+` math-gated educational mini-games).
 - **Wanderlust Trails Travels Ltd** — Sales & Marketing Executive (`+83%` social views, `+53.2%` engagement, `20%` lead conversion)

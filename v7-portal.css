@@ -1,0 +1,1602 @@
+/* ==========================================================================
+   IHK PORTFOLIO v7 — AZURE LAGOON & MNC DAYLIGHT INTERACTIVE PORTAL
+   Soothing Light Palette + Multi-Page Worlds + Gaming VFX + Draggable Mascot
+   ========================================================================== */
+
+:root {
+  --azure: #0A61C9;
+  --azure-bright: #2B7DE9;
+  --azure-deep: #064089;
+  --lagoon: #0E94B2;
+  --lagoon-bright: #22B8CF;
+  --lagoon-soft: #E5F6FA;
+  --iris: #5B46C8;
+  --rose: #D83F87;
+  --berry: #D6536D;
+  --emerald: #0D9488;
+
+  /* Remap legacy variables to luminous MNC daylight tokens */
+  --midnight: #072852;
+  --prussian: #0B3C78;
+  --aegean: #0A61C9;
+  --aegean-bright: #0E94B2;
+  --aegean-sky: #22B8CF;
+  --bronze: #0E94B2;
+  --bronze-light: #38BDF8;
+  --bronze-deep: #0A61C9;
+  --ivory: #F1F7FA;
+  --ivory-deep: #E3F0F7;
+  --porcelain: #F8FCFE;
+  --white: #FFFFFF;
+
+  --ink: #072852;
+  --ink-2: #123B6D;
+  --muted: #3F5B78;
+  --muted-on-dark: #436180;
+
+  --border-ivory: rgba(10, 97, 201, 0.13);
+  --border-bronze: rgba(14, 148, 178, 0.26);
+  --border-dark: rgba(10, 97, 201, 0.15);
+
+  --shadow-card: 0 16px 38px -14px rgba(7, 40, 82, 0.10), 0 4px 12px -3px rgba(10, 97, 201, 0.06);
+  --shadow-elevated: 0 24px 52px -16px rgba(10, 97, 201, 0.18);
+  --shadow-bronze: 0 12px 28px -8px rgba(14, 148, 178, 0.38);
+  --shadow-aegean: 0 12px 28px -8px rgba(10, 97, 201, 0.38);
+}
+
+html,
+body {
+  background: #F1F7FA;
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   1. GLOBAL INTERACTIVE GAMING & MNC VFX CANVAS + PORTAL WARP
+   ========================================================================== */
+.world-vfx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.portal-warp-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 1150;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(34, 184, 207, 0.28), rgba(10, 97, 201, 0.14) 48%, transparent 76%);
+  transition: opacity 0.28s ease;
+}
+
+.portal-warp-flash.active {
+  opacity: 1;
+}
+
+.site-header,
+#storyCanvas,
+.site-footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* Luminous Boot Curtain (Daylight MNC Frost) */
+.boot-curtain {
+  background: radial-gradient(circle at 50% 40%, #FFFFFF 0%, #E8F5FA 55%, #DCEEF8 100%);
+}
+.boot-kicker {
+  color: var(--ink);
+  font-weight: 700;
+}
+.boot-sub {
+  color: var(--azure);
+}
+.boot-bar {
+  background: rgba(10, 97, 201, 0.14);
+}
+.boot-bar span {
+  background: linear-gradient(90deg, var(--azure), var(--lagoon-bright), var(--rose));
+}
+
+/* ==========================================================================
+   2. MULTI-PAGE PORTAL ARCHITECTURE & TRANSITIONS
+   ========================================================================== */
+body.multipage-mode .chapter-sec {
+  display: none;
+}
+
+body.multipage-mode[data-active-page="overview"] .chapter-sec[data-page="overview"],
+body.multipage-mode[data-active-page="mascot"] .chapter-sec[data-page="mascot"],
+body.multipage-mode[data-active-page="apps"] .chapter-sec[data-page="apps"],
+body.multipage-mode[data-active-page="analytics"] .chapter-sec[data-page="analytics"],
+body.multipage-mode[data-active-page="career"] .chapter-sec[data-page="career"],
+body.multipage-mode[data-active-page="cv"] .chapter-sec[data-page="cv"] {
+  display: block;
+  animation: pagePortalEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body:not(.multipage-mode) .page-portal-stepper {
+  display: none;
+}
+
+@keyframes pagePortalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.page-portal-stepper {
+  padding: 26px 0 42px;
+  background: linear-gradient(180deg, rgba(241, 247, 250, 0.55), rgba(232, 244, 250, 0.85));
+  border-top: 1px solid rgba(10, 97, 201, 0.12);
+}
+
+.stepper-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 22px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(14, 148, 178, 0.25);
+  box-shadow: var(--shadow-card);
+}
+
+.stepper-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(10, 97, 201, 0.10), rgba(34, 184, 207, 0.14));
+  border: 1px solid rgba(10, 97, 201, 0.22);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--azure-deep);
+}
+
+/* World Portal Hub Grid on Page 1 */
+.world-portal-hub {
+  margin-top: 48px;
+  padding: 28px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(236, 248, 252, 0.92));
+  border: 1.5px solid rgba(14, 148, 178, 0.26);
+  box-shadow: var(--shadow-card);
+}
+
+.wph-head h3 {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 800;
+  color: var(--ink);
+  margin: 10px 0 6px;
+}
+
+.wph-head h3 span {
+  background: linear-gradient(135deg, var(--azure), var(--lagoon), var(--rose));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.wph-head p {
+  color: var(--muted);
+  font-size: 14.5px;
+  margin-bottom: 20px;
+}
+
+.world-portal-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+
+.wportal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 16px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(10, 97, 201, 0.16);
+  box-shadow: 0 10px 26px -12px rgba(7, 40, 82, 0.12);
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+  overflow: hidden;
+}
+
+.wportal-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--azure), var(--lagoon-bright));
+}
+
+.wportal--lagoon::before { background: linear-gradient(90deg, var(--lagoon), #10B981); }
+.wportal--iris::before { background: linear-gradient(90deg, var(--iris), var(--azure)); }
+.wportal--rose::before { background: linear-gradient(90deg, var(--rose), var(--iris)); }
+.wportal--emerald::before { background: linear-gradient(90deg, var(--emerald), var(--lagoon-bright)); }
+
+.wportal-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--azure);
+  box-shadow: 0 20px 38px -14px rgba(10, 97, 201, 0.24);
+}
+
+.wp-lvl {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--azure);
+}
+
+.wportal--lagoon .wp-lvl { color: var(--lagoon); }
+.wportal--iris .wp-lvl { color: var(--iris); }
+.wportal--rose .wp-lvl { color: var(--rose); }
+.wportal--emerald .wp-lvl { color: var(--emerald); }
+
+.wportal-card strong {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.28;
+}
+
+.wportal-card span:last-child {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: auto;
+}
+
+/* ==========================================================================
+   3. SOOTHING FROSTED LIGHT HEADER, BUTTONS & ALL SECTION SURFACES
+   ========================================================================== */
+.top-progress {
+  background: linear-gradient(90deg, var(--azure), var(--lagoon-bright), var(--rose));
+  box-shadow: 0 0 12px rgba(14, 148, 178, 0.55);
+}
+
+.site-header {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(10, 97, 201, 0.14);
+  box-shadow: 0 8px 28px -14px rgba(7, 40, 82, 0.10);
+}
+
+.brand-avatar {
+  background: linear-gradient(135deg, var(--azure), var(--lagoon-bright), var(--rose));
+  box-shadow: 0 4px 14px rgba(10, 97, 201, 0.25);
+}
+
+.brand-avatar-inner {
+  background: #EAF6FA;
+}
+
+.brand-name {
+  color: var(--ink) !important;
+}
+
+.brand-role {
+  color: var(--azure);
+}
+
+.main-nav {
+  background: rgba(235, 245, 252, 0.92);
+  border: 1px solid rgba(10, 97, 201, 0.16);
+}
+
+.nav-link {
+  color: var(--ink-2);
+}
+
+.nav-link span {
+  color: var(--lagoon);
+}
+
+.nav-link:hover {
+  color: var(--azure);
+  background: rgba(10, 97, 201, 0.07);
+}
+
+.nav-link.active {
+  color: #FFFFFF;
+  background: linear-gradient(135deg, var(--azure) 0%, var(--lagoon) 100%);
+  box-shadow: 0 6px 16px -4px rgba(10, 97, 201, 0.45);
+}
+
+.nav-link.active span {
+  color: #DDF7FF;
+}
+
+.header-status-pill {
+  background: linear-gradient(135deg, rgba(10, 97, 201, 0.08), rgba(34, 184, 207, 0.14));
+  border: 1px solid rgba(10, 97, 201, 0.25);
+  color: var(--azure-deep);
+}
+
+.header-status-pill:hover {
+  background: linear-gradient(135deg, rgba(10, 97, 201, 0.15), rgba(34, 184, 207, 0.24));
+}
+
+/* Vibrant MNC Buttons */
+.btn-bronze {
+  color: #FFFFFF;
+  background: linear-gradient(135deg, var(--azure) 0%, var(--lagoon) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 12px 26px -8px rgba(10, 97, 201, 0.46);
+}
+
+.btn-bronze:hover {
+  box-shadow: 0 16px 32px -8px rgba(14, 148, 178, 0.58);
+}
+
+.btn-aegean {
+  color: #FFFFFF;
+  background: linear-gradient(135deg, var(--iris) 0%, var(--azure) 58%, var(--lagoon) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 12px 26px -8px rgba(91, 70, 200, 0.38);
+}
+
+.btn-glass {
+  color: var(--azure-deep);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1.5px solid rgba(10, 97, 201, 0.24);
+  box-shadow: 0 4px 12px rgba(7, 40, 82, 0.06);
+}
+
+.btn-glass:hover {
+  background: #FFFFFF;
+  border-color: var(--azure);
+  color: var(--azure);
+}
+
+/* Luminous Semi-Translucent Section Surfaces (Interactive Canvas Shines Through!) */
+.hero-stage {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(34, 184, 207, 0.16), transparent 46%),
+    radial-gradient(circle at 86% 22%, rgba(216, 63, 135, 0.10), transparent 44%),
+    linear-gradient(180deg, rgba(244, 250, 253, 0.72) 0%, rgba(235, 246, 251, 0.76) 100%);
+}
+
+.section--ivory {
+  background-color: rgba(241, 247, 250, 0.74);
+  background-image:
+    linear-gradient(rgba(10, 97, 201, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(14, 148, 178, 0.04) 1px, transparent 1px);
+  background-size: 46px 46px;
+  color: var(--ink);
+  border-top: 1px solid rgba(10, 97, 201, 0.10);
+}
+
+.section--porcelain {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(241, 249, 253, 0.78) 100%);
+  color: var(--ink);
+  border-top: 1px solid rgba(14, 148, 178, 0.12);
+}
+
+/* Convert former dark Blueprint sections (#mascot-ai & #dashboards) into Soothing Sky-Lagoon Daylight Studios! */
+.section--blueprint {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(216, 63, 135, 0.10), transparent 42%),
+    radial-gradient(circle at 14% 80%, rgba(34, 184, 207, 0.18), transparent 46%),
+    linear-gradient(150deg, rgba(236, 246, 253, 0.80) 0%, rgba(243, 245, 253, 0.80) 52%, rgba(232, 248, 251, 0.82) 100%);
+  color: var(--ink);
+  border-top: 1.5px solid rgba(14, 148, 178, 0.22);
+  border-bottom: 1.5px solid rgba(10, 97, 201, 0.16);
+}
+
+.eyebrow,
+.eyebrow--dark {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(10, 97, 201, 0.24);
+  color: var(--azure);
+  box-shadow: 0 4px 12px -4px rgba(10, 97, 201, 0.12);
+}
+
+.eyebrow-dot {
+  background: linear-gradient(135deg, var(--lagoon-bright), var(--rose));
+  box-shadow: 0 0 8px rgba(34, 184, 207, 0.7);
+}
+
+.sec-header h2,
+.sec-header--dark h2 {
+  color: var(--ink);
+}
+
+.sec-header h2 span,
+.sec-header--dark h2 span,
+.grad-accent {
+  background: linear-gradient(135deg, var(--azure) 0%, var(--lagoon) 52%, var(--rose) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sec-header p,
+.sec-header--dark p {
+  color: var(--muted);
+}
+
+.inline-accent-link {
+  color: var(--azure);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   4. HERO LIGHT FROSTED CINEMA FRAME, COLORFUL BADGES & MARQUEE
+   ========================================================================== */
+.rbadge--bronze {
+  background: linear-gradient(135deg, rgba(10, 97, 201, 0.10), rgba(34, 184, 207, 0.15));
+  border: 1px solid rgba(10, 97, 201, 0.28);
+  color: var(--azure-deep);
+}
+
+.rbadge--aegean {
+  background: linear-gradient(135deg, rgba(91, 70, 200, 0.10), rgba(10, 97, 201, 0.12));
+  border: 1px solid rgba(91, 70, 200, 0.28);
+  color: var(--iris);
+}
+
+.rbadge--navy {
+  background: linear-gradient(135deg, rgba(216, 63, 135, 0.11), rgba(91, 70, 200, 0.11));
+  border: 1px solid rgba(216, 63, 135, 0.30);
+  color: #AD2161;
+}
+
+.tele-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid rgba(14, 148, 178, 0.22);
+  position: relative;
+  overflow: hidden;
+}
+
+.tele-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--azure), var(--lagoon-bright), var(--rose));
+}
+
+.hero-copy-col,
+.hero-cinema-col,
+.cinema-bezel,
+.cinema-topbar,
+.cinema-bottombar,
+.cinema-caption-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.cinema-bezel {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(235, 246, 253, 0.95) 100%);
+  border: 2px solid rgba(14, 148, 178, 0.34);
+  color: var(--ink);
+  box-shadow: 0 24px 56px -16px rgba(10, 97, 201, 0.20);
+}
+
+.reticle {
+  border-color: var(--lagoon);
+}
+
+.cinema-rec {
+  color: var(--ink);
+}
+
+.rec-dot {
+  background: var(--rose);
+  box-shadow: 0 0 10px rgba(216, 63, 135, 0.65);
+}
+
+.cinema-tag {
+  color: var(--azure);
+  font-weight: 700;
+}
+
+.cinema-screen {
+  background: #DCECF7;
+  border: 1px solid rgba(10, 97, 201, 0.16);
+}
+
+.hslide-ambient {
+  filter: blur(24px) brightness(0.92) saturate(1.15);
+}
+
+.hslide-portrait-box img {
+  box-shadow: 0 14px 32px rgba(7, 40, 82, 0.24);
+}
+
+.cinema-caption-wrap strong {
+  color: var(--ink);
+}
+
+.cinema-caption-wrap span {
+  color: var(--muted);
+}
+
+.cctl {
+  background: #FFFFFF;
+  border: 1px solid rgba(10, 97, 201, 0.22);
+  color: var(--azure-deep);
+}
+
+.cctl:hover {
+  background: var(--azure);
+  color: #FFFFFF;
+  border-color: var(--azure);
+}
+
+.cinema-scrubber {
+  border-top: 1px solid rgba(10, 97, 201, 0.12);
+}
+
+.hchap {
+  background: rgba(241, 247, 250, 0.95);
+  border: 1px solid rgba(10, 97, 201, 0.15);
+  color: var(--ink-2);
+}
+
+.hchap:hover {
+  background: #E4F2FA;
+  color: var(--azure);
+}
+
+.hchap.on {
+  background: linear-gradient(135deg, var(--azure), var(--lagoon));
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+.brand-ribbon {
+  background: linear-gradient(90deg, #E7F4FA 0%, #EEF2FC 50%, #E7F6F9 100%);
+  border-top: 1px solid rgba(10, 97, 201, 0.14);
+  border-bottom: 1px solid rgba(14, 148, 178, 0.18);
+}
+
+.brand-pill {
+  color: var(--ink-2);
+}
+
+.brand-pill i {
+  background: linear-gradient(135deg, var(--azure), var(--rose));
+}
+
+/* ==========================================================================
+   5. TRUE DRAGGABLE & CLICKABLE CUSTOM MASCOT SCROLLBAR
+   ========================================================================== */
+.scroll-mascot-rail {
+  position: fixed;
+  top: 84px;
+  bottom: 24px;
+  right: 8px;
+  width: 72px;
+  z-index: 960;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.scroll-rail-hit {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  right: 12px;
+  width: 34px;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+}
+
+.scroll-rail-line {
+  position: relative;
+  top: 0;
+  bottom: auto;
+  right: auto;
+  height: 100%;
+  width: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid rgba(10, 97, 201, 0.28);
+  box-shadow: inset 0 2px 5px rgba(7, 40, 82, 0.08), 0 4px 12px rgba(10, 97, 201, 0.10);
+  overflow: hidden;
+  transition: width 0.16s ease, border-color 0.16s ease;
+}
+
+.scroll-rail-hit:hover .scroll-rail-line,
+.scroll-mascot-rail.is-dragging .scroll-rail-line {
+  width: 11px;
+  border-color: var(--azure);
+}
+
+.scroll-rail-fill {
+  width: 100%;
+  height: 0%;
+  background: linear-gradient(180deg, var(--azure), var(--lagoon-bright), var(--rose));
+  border-radius: 99px;
+  transition: height 0.06s linear;
+}
+
+.scroll-mascot-rail.is-dragging .scroll-rail-fill {
+  transition: none;
+}
+
+.scroll-mascot-runner {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 72px;
+  cursor: grab;
+  touch-action: none;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate3d(0, var(--runner-y, 0px), 0);
+  transition: transform 0.07s linear;
+  filter: drop-shadow(0 8px 16px rgba(10, 97, 201, 0.26));
+}
+
+.scroll-mascot-rail.is-dragging .scroll-mascot-runner {
+  cursor: grabbing;
+  transition: none !important;
+  filter: drop-shadow(0 12px 22px rgba(14, 148, 178, 0.45));
+}
+
+.runner-sprite {
+  width: 66px;
+  height: auto;
+  image-rendering: -webkit-optimize-contrast;
+  backface-visibility: hidden;
+}
+
+.runner-speech {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid var(--azure);
+  color: var(--ink);
+  box-shadow: 0 8px 20px -6px rgba(10, 97, 201, 0.25);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   6. DAYLIGHT 360° RETINA MASCOT STUDIO & ASK ISAYAT AI CONCIERGE
+   ========================================================================== */
+.turntable-card,
+.ai-chat-card {
+  background: rgba(255, 255, 255, 0.93);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(14, 148, 178, 0.26);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+}
+
+.tt-badge {
+  color: var(--azure-deep);
+  background: #EAF5FC;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(10, 97, 201, 0.18);
+}
+
+.tt-btn,
+.tt-preset {
+  background: #F1F7FB;
+  border: 1px solid rgba(10, 97, 201, 0.18);
+  color: var(--ink-2);
+  font-weight: 700;
+}
+
+.tt-btn.on,
+.tt-btn:hover,
+.tt-preset.on,
+.tt-preset:hover {
+  background: linear-gradient(135deg, var(--azure), var(--lagoon));
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+.turntable-stage {
+  background:
+    radial-gradient(circle at 50% 42%, #FFFFFF 0%, #EBF7FC 56%, #DFEFFA 100%) !important;
+  border: 1.5px solid rgba(14, 148, 178, 0.25);
+  box-shadow: inset 0 0 40px rgba(34, 184, 207, 0.14);
+}
+
+.tt-halo-ring {
+  border-color: rgba(10, 97, 201, 0.22);
+  box-shadow: 0 0 32px rgba(34, 184, 207, 0.22);
+}
+
+.tt-floor-disc {
+  background: radial-gradient(ellipse at center, rgba(34, 184, 207, 0.24) 0%, rgba(10, 97, 201, 0.10) 58%, transparent 75%);
+  border-color: rgba(10, 97, 201, 0.28);
+  color: var(--azure-deep);
+}
+
+/* Spine-Locked Crisp Dual-Buffer Retina Mascot Container */
+.tt-figure-wrap {
+  position: relative;
+  width: 245px;
+  height: 335px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+.tt-figure-wrap .tt-sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.16s ease-out;
+  filter: drop-shadow(0 14px 24px rgba(10, 97, 201, 0.18));
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+
+.tt-figure-wrap .tt-sprite.is-front {
+  opacity: 1;
+}
+
+.tt-sat {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid rgba(10, 97, 201, 0.30);
+  color: var(--ink);
+  box-shadow: 0 8px 20px -6px rgba(10, 97, 201, 0.22);
+}
+
+.tt-sat svg {
+  color: var(--azure);
+}
+
+.tt-sat:hover {
+  background: linear-gradient(135deg, var(--azure), var(--lagoon));
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+.tt-sat:hover svg {
+  color: #FFFFFF;
+}
+
+.tt-drag-hint,
+.tt-slider-lbl {
+  color: var(--azure-deep);
+  font-weight: 700;
+}
+
+.tt-angle-presets {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* Daylight AI Chat Concierge */
+.ai-chat-head {
+  border-bottom: 1px solid rgba(10, 97, 201, 0.12);
+}
+
+.ai-avatar-wrap img {
+  background: #EAF6FA;
+}
+
+.ai-online-dot {
+  border-color: #FFFFFF;
+}
+
+.ai-kicker {
+  color: var(--lagoon);
+}
+
+.ai-chat-head h3 {
+  color: var(--ink);
+}
+
+.aichip {
+  background: #EFF7FC;
+  border: 1px solid rgba(10, 97, 201, 0.20);
+  color: var(--azure-deep);
+  font-weight: 600;
+}
+
+.aichip:hover {
+  background: linear-gradient(135deg, var(--azure), var(--lagoon));
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+.ai-messages {
+  background: #F7FBFE;
+  border: 1px solid rgba(10, 97, 201, 0.12);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.aimsg--bot .aimsg-bubble {
+  background: #FFFFFF;
+  border: 1px solid rgba(14, 148, 178, 0.25);
+  color: var(--ink);
+  box-shadow: 0 6px 18px -8px rgba(7, 40, 82, 0.10);
+}
+
+.aimsg--user .aimsg-bubble {
+  background: linear-gradient(135deg, var(--azure), var(--lagoon));
+  color: #FFFFFF;
+}
+
+.aimsg-bubble code {
+  background: #E8F4FC;
+  color: var(--azure-deep);
+  padding: 1px 6px;
+}
+
+.ai-input-bar input {
+  background: #FFFFFF;
+  border: 1.5px solid rgba(10, 97, 201, 0.24);
+  color: var(--ink);
+}
+
+.ai-input-bar input::placeholder {
+  color: #6B859E;
+}
+
+.ai-input-bar input:focus {
+  outline: none;
+  border-color: var(--azure);
+  box-shadow: 0 0 0 3px rgba(10, 97, 201, 0.12);
+}
+
+/* ==========================================================================
+   7. LIGHT STORY STAGE, UNCLIPPED RADAR CHART, SANDBOX & QUICKLINKS
+   ========================================================================== */
+.qcred-pill {
+  background: #EDF6FC;
+  border: 1px solid rgba(10, 97, 201, 0.20);
+  color: var(--ink);
+}
+.qcred-pill code {
+  color: var(--azure-deep);
+  font-weight: 700;
+}
+.qcopy-mini {
+  background: var(--azure);
+  color: #FFFFFF;
+}
+
+.story-stage-card {
+  background: linear-gradient(160deg, #FFFFFF 0%, #EEF7FC 100%);
+  color: var(--ink);
+  border: 2px solid rgba(14, 148, 178, 0.30);
+  box-shadow: var(--shadow-elevated);
+}
+
+.story-stage-media {
+  background: #DCECF7;
+  border: 1px solid rgba(10, 97, 201, 0.14);
+}
+
+.story-stage-badge {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--azure);
+  color: var(--azure-deep);
+}
+
+.story-stage-metric {
+  background: linear-gradient(135deg, var(--azure), var(--lagoon));
+  color: #FFFFFF;
+}
+
+.story-stage-kicker {
+  color: var(--lagoon);
+  font-weight: 700;
+}
+
+.story-stage-copy h3 {
+  color: var(--ink);
+}
+
+.story-stage-copy p {
+  color: var(--muted);
+}
+
+/* Unclipped Daylight Capability Radar Card */
+.story-stage-hud {
+  grid-template-columns: 1.08fr 0.92fr;
+}
+
+.radar-box {
+  background: linear-gradient(145deg, #F6FBFE, #EBF5FC);
+  border: 1.5px solid rgba(10, 97, 201, 0.20);
+  border-radius: 16px;
+  padding: 12px 14px;
+  overflow: visible;
+}
+
+.radar-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible !important;
+}
+
+.radar-grid {
+  stroke: rgba(10, 97, 201, 0.20);
+  stroke-dasharray: 2 2;
+}
+
+.radar-axis {
+  stroke: rgba(14, 148, 178, 0.24);
+}
+
+.radar-lbl {
+  fill: var(--ink) !important;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* Products & Daylight Live App Browser Sandbox */
+.prod-preview {
+  background: #E4F2FA;
+}
+.prod-logo-chip {
+  background: rgba(255, 255, 255, 0.94);
+}
+.prod-erp-badge {
+  background: linear-gradient(135deg, var(--azure), var(--lagoon));
+  color: #FFFFFF;
+}
+.prod-live-pill {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(13, 148, 136, 0.45);
+  color: #0F766E;
+  font-weight: 700;
+}
+
+.cred-vault {
+  background: #EEF6FC;
+  border: 1.5px solid rgba(10, 97, 201, 0.22);
+  color: var(--ink);
+}
+.cred-row small {
+  color: var(--muted);
+}
+.cred-row code {
+  color: var(--azure-deep);
+}
+.cred-copy-btn {
+  background: #FFFFFF;
+  border: 1px solid rgba(10, 97, 201, 0.26);
+  color: var(--azure-deep);
+  font-weight: 700;
+}
+.cred-copy-btn:hover {
+  background: var(--azure);
+  border-color: var(--azure);
+  color: #FFFFFF;
+}
+
+.live-sandbox {
+  background: #FFFFFF;
+  border: 2px solid rgba(14, 148, 178, 0.30);
+  box-shadow: var(--shadow-elevated);
+}
+
+.sandbox-chrome {
+  background: linear-gradient(90deg, #EBF5FC, #F3F6FD);
+  border-bottom: 1px solid rgba(10, 97, 201, 0.14);
+}
+
+.stab {
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(10, 97, 201, 0.15);
+}
+
+.stab.on {
+  background: linear-gradient(135deg, var(--azure), var(--lagoon));
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+.sandbox-urlbar {
+  background: #FFFFFF;
+  border: 1px solid rgba(10, 97, 201, 0.18);
+  color: var(--azure-deep);
+}
+
+.sandbox-AdminHint {
+  background: #E8F6FA;
+  border-bottom: 1px solid rgba(14, 148, 178, 0.25);
+  color: var(--ink);
+}
+
+.sandbox-AdminHint code {
+  background: #FFFFFF;
+  border: 1px solid rgba(10, 97, 201, 0.20);
+  color: var(--azure-deep);
+}
+
+.sandbox-viewport {
+  background: #EAF4FB;
+}
+
+.sandbox-poster-cta {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(14, 148, 178, 0.32);
+  box-shadow: 0 24px 48px -14px rgba(7, 40, 82, 0.22);
+}
+
+.sandbox-poster-cta h4 {
+  color: var(--ink);
+}
+
+.sandbox-poster-cta p {
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   8. DAYLIGHT MNC POWER BI & EXCEL VBA ANALYTICS STUDIO
+   ========================================================================== */
+.biswitch {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1.5px solid rgba(10, 97, 201, 0.16);
+  color: var(--muted);
+  box-shadow: 0 8px 20px -10px rgba(7, 40, 82, 0.08);
+}
+
+.biswitch strong {
+  color: var(--ink);
+}
+
+.biswitch:hover {
+  border-color: var(--azure);
+  color: var(--ink);
+}
+
+.biswitch.on {
+  background: linear-gradient(135deg, var(--azure) 0%, var(--lagoon) 100%);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 14px 28px -10px rgba(10, 97, 201, 0.42);
+}
+
+.biswitch.on strong,
+.biswitch.on small {
+  color: #FFFFFF;
+}
+
+.bi-toolbar,
+.bi-card,
+.analytics-shell,
+.creator-vault-shell {
+  background: rgba(255, 255, 255, 0.93);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(10, 97, 201, 0.15);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+}
+
+.bi-slicer-group label,
+.bi-tag {
+  color: var(--lagoon);
+  font-weight: 700;
+}
+
+.spill {
+  background: #F0F7FC;
+  border: 1px solid rgba(10, 97, 201, 0.18);
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.spill:hover {
+  border-color: var(--azure);
+  color: var(--azure);
+}
+
+.spill.on {
+  background: linear-gradient(135deg, var(--azure), var(--lagoon));
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+.bi-select,
+.bi-input {
+  background: #FFFFFF;
+  border: 1.5px solid rgba(10, 97, 201, 0.22);
+  color: var(--ink);
+}
+
+.bikpi {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFD 100%);
+  border: 1.5px solid rgba(10, 97, 201, 0.16);
+  box-shadow: 0 10px 24px -12px rgba(7, 40, 82, 0.10);
+}
+
+.bikpi--bronze {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FDF4F8 100%);
+  border-color: rgba(216, 63, 135, 0.24);
+}
+
+.bikpi small {
+  color: var(--muted);
+}
+
+.bikpi strong {
+  color: var(--ink);
+}
+
+.bikpi--bronze strong {
+  color: var(--rose);
+}
+
+.bikpi em {
+  color: var(--azure);
+}
+
+.bi-card h4,
+.analytics-body h3,
+.creator-vault-head h4 {
+  color: var(--ink);
+}
+
+.bi-helper,
+.analytics-desc,
+.creator-vault-head p {
+  color: var(--muted);
+}
+
+.bi-active-pill,
+.bi-active-pill--bronze {
+  background: #EAF5FC;
+  border: 1px solid rgba(10, 97, 201, 0.24);
+  color: var(--azure-deep);
+}
+
+.bi-legend-inline {
+  color: var(--muted);
+}
+
+.lg-blue { background: var(--azure) !important; }
+.lg-bronze { background: var(--rose) !important; }
+
+.bd-div-node path {
+  stroke: #FFFFFF;
+  stroke-width: 1.6;
+}
+
+.bd-div-node text {
+  fill: var(--ink) !important;
+  font-weight: 700;
+}
+
+.div-bar-row {
+  background: #F4F9FD;
+  border: 1px solid rgba(10, 97, 201, 0.12);
+  color: var(--ink);
+}
+
+.div-bar-row.on {
+  background: #E5F3FC;
+  border-color: var(--azure);
+}
+
+.div-bar-top span { color: var(--ink); font-weight: 700; }
+.div-bar-top em { color: var(--azure); font-weight: 700; }
+.div-bar-track,
+.hbar-track,
+.abar-track {
+  background: #E2EEF7;
+}
+.div-bar-fill,
+.hbar-fill,
+.abar-fill {
+  background: linear-gradient(90deg, var(--azure), var(--lagoon-bright));
+}
+
+.chan-tile {
+  background: #F4F9FD;
+  border: 1px solid rgba(10, 97, 201, 0.15);
+}
+.chan-tile--ecom {
+  background: linear-gradient(145deg, #EBF7FC, #FDF3F8);
+  border-color: rgba(216, 63, 135, 0.28);
+}
+.chan-tile.on {
+  border-color: var(--azure);
+  box-shadow: 0 0 0 2px rgba(10, 97, 201, 0.16);
+}
+.chan-tile small { color: var(--muted); }
+.chan-tile strong { color: var(--ink); }
+.chan-tile span { color: var(--azure); font-weight: 700; }
+
+.hbar-meta span:first-child { color: var(--ink); font-weight: 600; }
+.hbar-meta span:last-child { color: var(--azure-deep); font-weight: 700; }
+
+.vba-form label { color: var(--ink-2); }
+.vba-calc-preview {
+  background: #ECF7FB;
+  border: 1px solid rgba(14, 148, 178, 0.26);
+  color: var(--ink);
+}
+.vba-calc-preview b { color: var(--azure); }
+
+.vba-console {
+  background: #F1F7FC;
+  border: 1px solid rgba(10, 97, 201, 0.20);
+  color: var(--azure-deep);
+}
+
+.rep-row {
+  background: #F5FAFD;
+  border: 1px solid rgba(10, 97, 201, 0.12);
+}
+.rep-row b { color: var(--ink); }
+.rep-row small { color: var(--muted); }
+.rep-row em { color: var(--azure); font-weight: 700; }
+
+.dleg-row {
+  background: #F5FAFD;
+  border: 1px solid rgba(10, 97, 201, 0.10);
+  color: var(--ink);
+}
+.gbox {
+  background: #F4F9FD;
+  border: 1px solid rgba(10, 97, 201, 0.14);
+}
+.gbox strong { color: var(--ink); }
+.gbox span { color: var(--muted); }
+
+.rmat-name { color: var(--ink); font-weight: 600; }
+.rmat-stat { color: var(--azure-deep); font-weight: 700; }
+
+.tmap-cell b { color: var(--ink) !important; }
+.tmap-cell span { color: var(--ink-2) !important; }
+
+.analytics-own li { color: var(--ink-2); }
+.analytics-own svg { color: var(--emerald); }
+
+.akpi {
+  background: #F3F9FD;
+  border: 1px solid rgba(10, 97, 201, 0.16);
+}
+.akpi b { color: var(--azure); }
+.akpi span { color: var(--muted); }
+.abar span { color: var(--ink); font-weight: 600; }
+.abar em { color: var(--azure-deep); font-weight: 700; }
+
+.search-wrap,
+.search-wrap--dark {
+  background: #FFFFFF;
+  border: 1.5px solid rgba(10, 97, 201, 0.22);
+  color: var(--ink);
+}
+.search-wrap input,
+.search-wrap--dark input {
+  color: var(--ink);
+}
+
+.creator-chip {
+  background: #F5FAFD;
+  border: 1px solid rgba(10, 97, 201, 0.14);
+}
+.creator-chip b { color: var(--ink); }
+.creator-chip span { color: var(--muted); }
+
+/* ==========================================================================
+   9. DAYLIGHT CINEMA CARDS, MUSIC BANNER, CONTACT, FOOTER & LIGHTBOX
+   ========================================================================== */
+.tl-logo-box {
+  background: #EEF6FC;
+  border: 1px solid rgba(10, 97, 201, 0.18);
+}
+.tl-logo-monogram { color: var(--azure); }
+
+.proj-img,
+.pstage-frame,
+.pstage-inner {
+  background: #DCECF7;
+}
+
+.proj-badge,
+.pstage-badge {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(10, 97, 201, 0.24);
+  color: var(--azure-deep);
+}
+
+.play-orb {
+  background: linear-gradient(135deg, var(--azure), var(--lagoon-bright));
+  color: #FFFFFF;
+  box-shadow: 0 12px 28px rgba(10, 97, 201, 0.45);
+}
+
+.music-banner {
+  background: linear-gradient(135deg, #E8F5FC 0%, #EFEFFC 52%, #FDF2F7 100%);
+  border: 1.5px solid rgba(14, 148, 178, 0.30);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+}
+.music-banner h3 { color: var(--ink); }
+.music-banner p { color: var(--muted); }
+
+.contact-info-card {
+  background: linear-gradient(150deg, #EAF5FC 0%, #EEF2FC 55%, #E6F6FA 100%);
+  border: 1.5px solid rgba(14, 148, 178, 0.30);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+}
+.contact-info-card h3 { color: var(--ink); }
+.contact-info-card p { color: var(--muted); }
+
+.crow {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(10, 97, 201, 0.16);
+  color: var(--ink);
+}
+.crow:hover {
+  background: #FFFFFF;
+  border-color: var(--azure);
+}
+.crow small { color: var(--lagoon); font-weight: 700; }
+.crow .text-gold { color: var(--emerald); }
+.crow svg { color: var(--azure); }
+
+/* Luminous MNC Footer */
+.site-footer {
+  background: linear-gradient(180deg, #EAF4FB 0%, #E0EEF8 100%);
+  color: var(--muted);
+  border-top: 1.5px solid rgba(10, 97, 201, 0.18);
+}
+
+.footer-top {
+  border-bottom: 1px solid rgba(10, 97, 201, 0.14);
+}
+.footer-top p { color: var(--muted); }
+.footer-col h4 { color: var(--azure-deep); }
+.footer-col a { color: var(--ink-2); }
+.footer-col a:hover { color: var(--azure); }
+.footer-bottom { color: var(--muted); }
+
+/* Daylight Frosted Modal, Toast & Mobile Nav */
+.modal-backdrop {
+  background: rgba(7, 40, 82, 0.42);
+  backdrop-filter: blur(10px);
+}
+.modal-card {
+  background: #FFFFFF;
+  color: var(--ink);
+  border: 2px solid rgba(14, 148, 178, 0.32);
+  box-shadow: 0 32px 80px rgba(7, 40, 82, 0.28);
+}
+.modal-head {
+  background: #F1F8FC;
+  border-bottom: 1px solid rgba(10, 97, 201, 0.14);
+}
+.modal-cat { color: var(--lagoon); font-weight: 700; }
+.modal-head h3 { color: var(--ink); }
+.modal-close {
+  background: #FFFFFF;
+  border: 1px solid rgba(10, 97, 201, 0.20);
+  color: var(--ink);
+}
+.modal-close:hover {
+  background: var(--azure);
+  color: #FFFFFF;
+}
+.modal-media-frame {
+  background: #EEF6FB;
+  border: 1px solid rgba(10, 97, 201, 0.14);
+}
+.proj-modal-top {
+  background: #F3F9FD;
+  border: 1px solid rgba(10, 97, 201, 0.15);
+}
+.proj-modal-top p { color: var(--ink-2); }
+.modal-stage .media-tile {
+  background: #F8FCFE;
+  border-color: rgba(10, 97, 201, 0.14);
+}
+.modal-stage .tile-cap { color: var(--ink); }
+.modal-stage .tile-sub { color: var(--muted); }
+
+.toast {
+  background: #FFFFFF;
+  border: 1.5px solid var(--azure);
+  color: var(--ink);
+  box-shadow: 0 16px 36px rgba(10, 97, 201, 0.22);
+}
+
+.mobile-menu-btn {
+  background: #EFF7FC;
+  border: 1px solid rgba(10, 97, 201, 0.24);
+}
+.mobile-menu-btn span {
+  background: var(--ink);
+}
+
+.mob-nav-overlay {
+  background: rgba(7, 40, 82, 0.36);
+}
+.mobile-drawer {
+  background: #FFFFFF;
+  color: var(--ink);
+  border-left: 2px solid rgba(14, 148, 178, 0.32);
+}
+.mob-drawer-top,
+.mob-drawer-foot {
+  border-color: rgba(10, 97, 201, 0.14);
+}
+.mob-drawer-close {
+  background: #F0F7FC;
+  color: var(--ink);
+}
+.mob-group-kicker { color: var(--lagoon); font-weight: 700; }
+.mob-nav-row {
+  background: #F4F9FD;
+  border: 1px solid rgba(10, 97, 201, 0.14);
+  color: var(--ink);
+}
+.mob-nav-row.active {
+  background: linear-gradient(135deg, var(--azure), var(--lagoon));
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+/* Gaming Interactive Spotlight Glow on Cards */
+.qlink-card,
+.prod-card,
+.bi-card,
+.tl-card,
+.proj-card,
+.pstage-card,
+.award-card,
+.wportal-card {
+  position: relative;
+  background-image: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(34, 184, 207, 0.11),
+    transparent 65%
+  );
+}
+
+/* Responsive Multi-Page & Mobile Dock Light Overrides */
+@media (max-width: 1220px) {
+  .world-portal-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 1040px) {
+  #storyCanvas .container,
+  .site-footer .container {
+    width: auto;
+    margin-left: 22px;
+    margin-right: 54px;
+  }
+  .scroll-mascot-rail {
+    top: 80px;
+    bottom: 78px;
+    right: 3px;
+    width: 44px;
+  }
+  .scroll-rail-hit {
+    right: 8px;
+    width: 24px;
+  }
+  .scroll-rail-line {
+    width: 6px;
+  }
+  .scroll-mascot-runner {
+    width: 44px;
+  }
+  .runner-sprite {
+    width: 42px;
+  }
+  .runner-speech {
+    display: none !important;
+  }
+  .mobile-bottom-dock {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border-top: 1.5px solid rgba(10, 97, 201, 0.20) !important;
+    box-shadow: 0 -8px 24px rgba(7, 40, 82, 0.08);
+  }
+  .mob-dock-item {
+    color: var(--muted) !important;
+  }
+  .mob-dock-item.active {
+    color: var(--azure) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  #storyCanvas .container,
+  .site-footer .container {
+    width: auto;
+    margin-left: 14px;
+    margin-right: 42px;
+  }
+  .scroll-mascot-rail {
+    top: 78px;
+    bottom: 74px;
+    right: 2px;
+    width: 36px;
+  }
+  .scroll-rail-hit {
+    right: 4px;
+    width: 24px;
+  }
+  .scroll-rail-line {
+    width: 5px;
+  }
+  .scroll-mascot-runner {
+    width: 36px;
+  }
+  .runner-sprite {
+    width: 34px;
+  }
+  .cinema-topbar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .hero-actions {
+    grid-template-columns: 1fr !important;
+  }
+  .hero-actions .btn:first-child {
+    grid-column: span 1 !important;
+  }
+  .hero-actions .btn {
+    width: 100%;
+    min-width: 0;
+  }
+  .cinema-tag {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .world-portal-hub {
+    padding: 18px;
+  }
+  .world-portal-grid {
+    grid-template-columns: 1fr;
+  }
+  .tt-angle-presets {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .tt-figure-wrap {
+    width: 196px;
+    height: 268px;
+  }
+  .stepper-inner {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+}

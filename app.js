@@ -11,7 +11,6 @@
   const fmtInt = (n) => Math.round(Number(n) || 0).toLocaleString('en-US');
   const fmtBDT = (n) => {
     const v = Number(n) || 0;
-    if (v >= 1e7) return '৳' + (v / 1e6).toFixed(2) + 'M';
     if (v >= 1e6) return '৳' + (v / 1e6).toFixed(2) + 'M';
     if (v >= 1e3) return '৳' + (v / 1e3).toFixed(1) + 'K';
     return '৳' + Math.round(v).toLocaleString('en-US');
@@ -20,7 +19,7 @@
   if ($('#yr')) $('#yr').textContent = new Date().getFullYear();
 
   /* ==========================================================================
-     0. PERMANENT HOST OVERLAY SUPPRESSION & FAST BOOT CURTAIN
+     0. PERMANENT HOST OVERLAY SUPPRESSION, BOOT CURTAIN & REVEAL CHOREOGRAPHY
      ========================================================================== */
   const purgeHostBadge = () => {
     $$('#nl-badge-frame, #nl-hud-frame, iframe[title="Powered by Netlify"]').forEach((el) => el.remove());
@@ -30,9 +29,25 @@
 
   const curtain = $('#bootCurtain');
   const dismissCurtain = () => curtain && curtain.classList.add('done');
-  setTimeout(dismissCurtain, 820);
+  setTimeout(dismissCurtain, 760);
   curtain?.addEventListener('click', dismissCurtain);
   addEventListener('scroll', dismissCurtain, { once: true, passive: true });
+
+  if ('IntersectionObserver' in window) {
+    document.documentElement.classList.add('js-anim');
+    const revObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add('in-view');
+            revObs.unobserve(en.target);
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+    $$('.reveal-up').forEach((el) => revObs.observe(el));
+  }
 
   function showToast(msg) {
     const wrap = $('#toastWrap');
@@ -46,18 +61,288 @@
   }
 
   /* ==========================================================================
-     1. TOP PROGRESS LASER, SMOOTH CHAPTER JUMP & SCROLL-SPY (ZERO SCROLL-HIJACK)
+     1. MULTI-PAGE PORTAL ENGINE, TRUE DRAGGABLE MASCOT SCROLLBAR & GLOBAL VFX
      ========================================================================== */
   const prog = $('#topProgress');
-  addEventListener(
-    'scroll',
-    () => {
-      const h = document.documentElement;
-      const max = Math.max(1, h.scrollHeight - h.clientHeight);
-      if (prog) prog.style.width = ((scrollY / max) * 100).toFixed(2) + '%';
-    },
-    { passive: true }
-  );
+  const mascotRail = $('#scrollMascotRail');
+  const railHit = $('#scrollRailHit');
+  const mascotBtn = $('#scrollMascotBtn');
+  const railFill = $('#scrollRailFill');
+  const runnerSpeech = $('#runnerSpeech');
+  const warpFlash = $('#portalWarpFlash');
+
+  const PAGES = [
+    { id: 'overview', file: 'index.html', num: '01', short: 'Overview', title: 'OVERVIEW & 6 FEATURED LINKS', palette: ['#0A61C9', '#22B8CF', '#D83F87'] },
+    { id: 'mascot', file: 'mascot.html', num: '02', short: '360° Mascot & AI', title: '360° MASCOT & ASK ISAYAT AI', palette: ['#22B8CF', '#5B46C8', '#EC4899'] },
+    { id: 'apps', file: 'projects.html', num: '03', short: 'Story & Live Apps', title: '5-ACT STORY, FISHMINGO & MOJANKO', palette: ['#0E94B2', '#10B981', '#0A61C9'] },
+    { id: 'analytics', file: 'analytics.html', num: '04', short: 'BI Analytics Hub', title: 'LIVE POWER BI & EXCEL VBA HUB', palette: ['#0A61C9', '#5B46C8', '#D83F87'] },
+    { id: 'career', file: 'experience.html', num: '05', short: 'Career & Cinema', title: 'CAREER, CINEMA, PIANO & 346 WORKS', palette: ['#D83F87', '#0A61C9', '#0E94B2'] },
+    { id: 'cv', file: 'cv.html', num: '06', short: 'Visual CV & Contact', title: 'UPDATED CV, TROPHIES & RECRUITER DESK', palette: ['#0D9488', '#0A61C9', '#22B8CF'] }
+  ];
+
+  const SECTION_TO_PAGE = {
+    home: 'overview',
+    quicklinks: 'overview',
+    'mascot-ai': 'mascot',
+    story: 'apps',
+    products: 'apps',
+    dashboards: 'analytics',
+    experience: 'career',
+    studio: 'career',
+    credentials: 'cv',
+    contact: 'cv'
+  };
+
+  let multipageMode = true;
+  let activePageId = 'overview';
+  let lastScrollY = window.scrollY || 0;
+  let scrollStopTimer = null;
+  let isDraggingScrollbar = false;
+  let dragThumbOffsetY = 0;
+  const vfxWaves = [];
+
+  function spawnVfxWave(x, y) {
+    vfxWaves.push({ x, y, r: 8, alpha: 0.55 });
+  }
+
+  function resolveInitialPage() {
+    if (window.__INITIAL_PAGE__ && PAGES.some((p) => p.id === window.__INITIAL_PAGE__)) {
+      return window.__INITIAL_PAGE__;
+    }
+    const params = new URLSearchParams(location.search);
+    const qp = params.get('page');
+    if (qp === 'all') {
+      multipageMode = false;
+      return 'overview';
+    }
+    if (qp && PAGES.some((p) => p.id === qp)) return qp;
+    const pathFile = (location.pathname.split('/').pop() || '').toLowerCase();
+    const byFile = PAGES.find((p) => p.file === pathFile);
+    if (byFile) return byFile.id;
+    const hashId = (location.hash || '').replace(/^#/, '');
+    if (hashId && SECTION_TO_PAGE[hashId]) return SECTION_TO_PAGE[hashId];
+    return 'overview';
+  }
+
+  function syncStepperAndNav() {
+    document.body.classList.toggle('multipage-mode', multipageMode);
+    document.body.dataset.activePage = activePageId;
+
+    const idx = Math.max(0, PAGES.findIndex((p) => p.id === activePageId));
+    const cur = PAGES[idx] || PAGES[0];
+    const prev = PAGES[(idx - 1 + PAGES.length) % PAGES.length];
+    const next = PAGES[(idx + 1) % PAGES.length];
+
+    $$('[data-page-link]').forEach((el) => {
+      el.classList.toggle('active', el.dataset.pageLink === activePageId);
+    });
+
+    if ($('#stepperIndicator')) {
+      $('#stepperIndicator').textContent = `PAGE ${cur.num} / 06 · ${cur.title}`;
+    }
+    if ($('#prevPageLabel')) $('#prevPageLabel').textContent = `Prev: ${prev.short}`;
+    if ($('#nextPageLabel')) $('#nextPageLabel').textContent = `Next: ${next.short}`;
+    if ($('#prevPageBtn')) $('#prevPageBtn').dataset.targetPage = prev.id;
+    if ($('#nextPageBtn')) $('#nextPageBtn').dataset.targetPage = next.id;
+
+    if ($('#viewModeLabel')) {
+      $('#viewModeLabel').textContent = multipageMode ? `PAGE ${cur.num}/06 · MULTI` : 'ALL PAGES VIEW';
+    }
+    if ($('#mobViewModeBtn')) {
+      $('#mobViewModeBtn').innerHTML = multipageMode
+        ? '<span>⇄ Switch to All-Pages Continuous Scroll</span><span>✦</span>'
+        : '<span>⇄ Switch to 6-Page Interactive Portal</span><span>✦</span>';
+    }
+  }
+
+  function switchPage(pageId, opts = {}) {
+    if (!PAGES.some((p) => p.id === pageId)) pageId = 'overview';
+    const changed = activePageId !== pageId;
+    activePageId = pageId;
+    syncStepperAndNav();
+
+    if (changed && warpFlash && !opts.silent) {
+      warpFlash.classList.add('active');
+      spawnVfxWave(window.innerWidth * 0.5, window.innerHeight * 0.35);
+      setTimeout(() => warpFlash.classList.remove('active'), 260);
+    }
+
+    // Reveal animations inside newly displayed page immediately
+    $$(`.chapter-sec[data-page="${pageId}"] .reveal-up`).forEach((el) => el.classList.add('in-view'));
+
+    if (!opts.keepScroll) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    if (!opts.skipHistory && history.pushState && location.protocol.startsWith('http')) {
+      const targetObj = PAGES.find((p) => p.id === pageId) || PAGES[0];
+      const baseDir = location.pathname.replace(/[^/]*$/, '');
+      const nextUrl = baseDir + (targetObj.id === 'overview' ? '' : targetObj.file) + (opts.hash ? '#' + opts.hash : '');
+      try {
+        history.pushState({ page: pageId }, '', nextUrl);
+      } catch (_) {}
+    }
+
+    setTimeout(updateScrollTelemetry, 40);
+  }
+
+  addEventListener('popstate', (e) => {
+    const p = e.state?.page || resolveInitialPage();
+    switchPage(p, { skipHistory: true, silent: true });
+  });
+
+  $('#prevPageBtn')?.addEventListener('click', () => {
+    switchPage($('#prevPageBtn').dataset.targetPage || 'overview');
+  });
+  $('#nextPageBtn')?.addEventListener('click', () => {
+    switchPage($('#nextPageBtn').dataset.targetPage || 'mascot');
+  });
+
+  function toggleViewMode() {
+    multipageMode = !multipageMode;
+    if (!multipageMode) {
+      $$('.reveal-up').forEach((el) => el.classList.add('in-view'));
+    }
+    syncStepperAndNav();
+    showToast(multipageMode ? 'Switched to 6-Page Interactive Portal Mode' : 'Showing All 6 Pages on One Continuous Canvas');
+    setTimeout(updateScrollTelemetry, 50);
+  }
+
+  $('#viewModeToggleBtn')?.addEventListener('click', toggleViewMode);
+  $('#mobViewModeBtn')?.addEventListener('click', () => {
+    toggleMobileDrawer(false);
+    toggleViewMode();
+  });
+
+  /* ---------------- TRUE DRAGGABLE & CLICKABLE MASCOT SCROLLBAR ---------------- */
+  function getScrollMetrics() {
+    const h = document.documentElement;
+    const maxScroll = Math.max(1, h.scrollHeight - window.innerHeight);
+    const railRect = mascotRail ? mascotRail.getBoundingClientRect() : { top: 84, height: 500 };
+    const btnH = mascotBtn ? mascotBtn.offsetHeight || 78 : 78;
+    const travel = Math.max(1, railRect.height - btnH);
+    return { maxScroll, railRect, btnH, travel };
+  }
+
+  function scrollToRatio(ratio, smooth = false) {
+    const clamped = Math.max(0, Math.min(1, ratio));
+    const { maxScroll } = getScrollMetrics();
+    window.scrollTo({ top: clamped * maxScroll, behavior: smooth ? 'smooth' : 'auto' });
+  }
+
+  function updateScrollTelemetry() {
+    const curY = window.scrollY || 0;
+    const { maxScroll, travel } = getScrollMetrics();
+    const ratio = Math.max(0, Math.min(1, curY / maxScroll));
+    const pctNum = Math.round(ratio * 100);
+    const pct = (ratio * 100).toFixed(1);
+
+    if (prog) prog.style.width = pct + '%';
+    if (railFill) railFill.style.height = pct + '%';
+
+    if (mascotRail && mascotBtn) {
+      mascotBtn.style.setProperty('--runner-y', (ratio * travel).toFixed(1) + 'px');
+      mascotBtn.setAttribute('aria-valuenow', String(pctNum));
+
+      const delta = curY - lastScrollY;
+      const curPageObj = PAGES.find((p) => p.id === activePageId) || PAGES[0];
+      if (Math.abs(delta) > 1) {
+        const goingDown = delta > 0;
+        mascotBtn.classList.add('is-running');
+        mascotBtn.classList.toggle('dir-down', goingDown);
+        mascotBtn.classList.toggle('dir-up', !goingDown);
+        if (runnerSpeech) {
+          runnerSpeech.textContent = `${goingDown ? '▼' : '▲'} ${pctNum}% · ${curPageObj.short}`;
+        }
+        clearTimeout(scrollStopTimer);
+        scrollStopTimer = setTimeout(() => {
+          if (!isDraggingScrollbar) mascotBtn.classList.remove('is-running');
+        }, 220);
+      } else if (runnerSpeech && !isDraggingScrollbar) {
+        runnerSpeech.textContent = `${pctNum}% · ${curPageObj.short}`;
+      }
+    }
+    lastScrollY = curY;
+  }
+
+  addEventListener('scroll', updateScrollTelemetry, { passive: true });
+  addEventListener('resize', updateScrollTelemetry, { passive: true });
+
+  // Dragging Mascot Thumb Directly like a Native Scrollbar Thumb!
+  mascotBtn?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    isDraggingScrollbar = true;
+    mascotRail?.classList.add('is-dragging');
+    mascotBtn.classList.add('is-running');
+    const btnRect = mascotBtn.getBoundingClientRect();
+    dragThumbOffsetY = e.clientY - btnRect.top;
+    mascotBtn.setPointerCapture?.(e.pointerId);
+  });
+
+  mascotBtn?.addEventListener('pointermove', (e) => {
+    if (!isDraggingScrollbar) return;
+    const { railRect, travel } = getScrollMetrics();
+    const desiredTop = e.clientY - railRect.top - dragThumbOffsetY;
+    scrollToRatio(desiredTop / travel, false);
+  });
+
+  const stopMascotScrollbarDrag = () => {
+    if (!isDraggingScrollbar) return;
+    isDraggingScrollbar = false;
+    mascotRail?.classList.remove('is-dragging');
+    mascotBtn?.classList.remove('is-running');
+    updateScrollTelemetry();
+  };
+  mascotBtn?.addEventListener('pointerup', stopMascotScrollbarDrag);
+  mascotBtn?.addEventListener('pointercancel', stopMascotScrollbarDrag);
+
+  // Double-click mascot thumb -> Warp to 360° AI Studio
+  mascotBtn?.addEventListener('dblclick', () => {
+    switchPage('mascot');
+    showToast('Welcome to Isayat’s 360° Mascot & AI Studio!');
+  });
+
+  // Keyboard accessible custom scrollbar slider
+  mascotBtn?.addEventListener('keydown', (e) => {
+    const step = window.innerHeight * 0.18;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+      e.preventDefault();
+      window.scrollBy({ top: e.key === 'PageDown' ? step * 3 : step, behavior: 'smooth' });
+    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      window.scrollBy({ top: -(e.key === 'PageUp' ? step * 3 : step), behavior: 'smooth' });
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      scrollToRatio(0, true);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      scrollToRatio(1, true);
+    }
+  });
+
+  // Click or Drag Anywhere on the Scrollbar Track (#scrollRailHit)
+  let trackDragging = false;
+  railHit?.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    trackDragging = true;
+    mascotRail?.classList.add('is-dragging');
+    railHit.setPointerCapture?.(e.pointerId);
+    const { railRect, btnH, travel } = getScrollMetrics();
+    scrollToRatio((e.clientY - railRect.top - btnH * 0.5) / travel, false);
+  });
+  railHit?.addEventListener('pointermove', (e) => {
+    if (!trackDragging) return;
+    const { railRect, btnH, travel } = getScrollMetrics();
+    scrollToRatio((e.clientY - railRect.top - btnH * 0.5) / travel, false);
+  });
+  const endTrackDrag = () => {
+    if (!trackDragging) return;
+    trackDragging = false;
+    mascotRail?.classList.remove('is-dragging');
+  };
+  railHit?.addEventListener('pointerup', endTrackDrag);
+  railHit?.addEventListener('pointercancel', endTrackDrag);
 
   const overlay = $('#mobileNavOverlay');
   const drawer = $('#mobileDrawer');
@@ -70,14 +355,28 @@
   $('#mobileDrawerCloseBtn')?.addEventListener('click', () => toggleMobileDrawer(false));
   overlay?.addEventListener('click', () => toggleMobileDrawer(false));
 
-  function highlightNav(ch) {
-    $$('.nav-link[data-goto]').forEach((a) => a.classList.toggle('active', a.dataset.goto === ch));
-    $$('.rail-node[data-goto]').forEach((a) => a.classList.toggle('active', a.dataset.goto === ch));
-    $$('.mob-nav-row[data-goto]').forEach((a) => a.classList.toggle('active', a.dataset.goto === ch));
-    $$('.mob-dock-item[data-goto]').forEach((a) => a.classList.toggle('active', a.dataset.goto === ch));
-  }
-
+  // Intercept Multi-Page Links & Cross-Page Section Links seamlessly
   document.addEventListener('click', (e) => {
+    if (!e.target.closest('button, a, input, select, textarea')) {
+      spawnVfxWave(e.clientX, e.clientY);
+    }
+
+    const pageLink = e.target.closest('[data-page-link]');
+    if (pageLink && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      toggleMobileDrawer(false);
+      if (!multipageMode) {
+        const pId = pageLink.dataset.pageLink;
+        const firstSec = $(`.chapter-sec[data-page="${pId}"]`);
+        activePageId = pId;
+        syncStepperAndNav();
+        firstSec?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        switchPage(pageLink.dataset.pageLink);
+      }
+      return;
+    }
+
     const link = e.target.closest('[data-goto]');
     if (!link) return;
     const id = link.dataset.goto;
@@ -85,33 +384,42 @@
     if (!target) return;
     e.preventDefault();
     toggleMobileDrawer(false);
-    highlightNav(id);
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (history.replaceState) history.replaceState(null, '', '#' + id);
+    const destPage = SECTION_TO_PAGE[id] || target.dataset.page || activePageId;
+    if (multipageMode && destPage !== activePageId) {
+      switchPage(destPage, { keepScroll: true, hash: id });
+      requestAnimationFrame(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    } else {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   });
 
-  if ('IntersectionObserver' in window) {
-    const secObs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting && en.target.dataset.chapter) {
-            highlightNav(en.target.dataset.chapter);
-          }
-        });
-      },
-      { rootMargin: '-32% 0px -55% 0px', threshold: 0 }
-    );
-    $$('.chapter-sec').forEach((sec) => secObs.observe(sec));
-  }
+  // Boot into resolved initial page
+  activePageId = resolveInitialPage();
+  syncStepperAndNav();
+  $$(`.chapter-sec[data-page="${activePageId}"] .reveal-up`).forEach((el) => el.classList.add('in-view'));
+  setTimeout(updateScrollTelemetry, 100);
 
-  /* Subtle 3D Specular Card Tilt on Desktop */
+  // Magnetic 3D Tilt + Cursor Spotlight Tracking across Cards
   if (matchMedia('(pointer: fine)').matches) {
+    document.addEventListener(
+      'mousemove',
+      (e) => {
+        const card = e.target.closest('.qlink-card, .prod-card, .bi-card, .tl-card, .proj-card, .pstage-card, .award-card, .wportal-card');
+        if (card) {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px');
+          card.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px');
+        }
+      },
+      { passive: true }
+    );
+
     $$('.tilt-card').forEach((card) => {
       card.addEventListener('mousemove', (e) => {
         const r = card.getBoundingClientRect();
         const px = (e.clientX - r.left) / r.width - 0.5;
         const py = (e.clientY - r.top) / r.height - 0.5;
-        card.style.transform = `perspective(1100px) rotateY(${(px * 4.5).toFixed(2)}deg) rotateX(${(-py * 4.5).toFixed(2)}deg)`;
+        card.style.transform = `perspective(1100px) rotateY(${(px * 4).toFixed(2)}deg) rotateX(${(-py * 4).toFixed(2)}deg)`;
       });
       card.addEventListener('mouseleave', () => {
         card.style.transform = '';
@@ -120,81 +428,194 @@
   }
 
   /* ==========================================================================
-     2. HERO NEURAL TELEMETRY CANVAS + UNOBSTRUCTED 8-SCENE CINEMA VIEWPORT
+     2. GLOBAL INTERACTIVE GAMING & MNC BACKGROUND VFX CANVAS (#worldVfxCanvas)
      ========================================================================== */
-  const fxCanvas = $('#heroFxCanvas');
-  let heroVisible = true;
-  if (fxCanvas && fxCanvas.getContext) {
-    const ctx = fxCanvas.getContext('2d');
-    let w = 0, h = 0;
-    const mouse = { x: -999, y: -999 };
-    const nodes = Array.from({ length: 42 }, (_, i) => ({
-      x: Math.random() * 1400,
-      y: Math.random() * 760,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: (Math.random() - 0.5) * 0.45,
-      r: 1.6 + (i % 3) * 0.8,
-      crimson: i % 4 === 0
+  const worldCanvas = $('#worldVfxCanvas');
+  if (worldCanvas && worldCanvas.getContext) {
+    const wctx = worldCanvas.getContext('2d');
+    let vw = 0, vh = 0, tick = 0;
+    const ptr = { x: -999, y: -999 };
+
+    const particles = Array.from({ length: 46 }, (_, i) => ({
+      x: Math.random() * 1440,
+      y: Math.random() * 900,
+      vx: (Math.random() - 0.5) * 0.48,
+      vy: (Math.random() - 0.5) * 0.48,
+      r: 2 + (i % 4) * 0.85,
+      kind: i % 5, // 0..2 dots, 3 rotating diamond shard, 4 gaming hex crystal
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.024,
+      cIdx: i % 3
     }));
 
-    const resizeFx = () => {
-      const rect = fxCanvas.parentElement.getBoundingClientRect();
-      w = fxCanvas.width = Math.max(320, Math.floor(rect.width));
-      h = fxCanvas.height = Math.max(420, Math.floor(rect.height));
+    const resizeWorld = () => {
+      vw = worldCanvas.width = Math.max(320, document.documentElement.clientWidth || window.innerWidth);
+      vh = worldCanvas.height = Math.max(480, window.innerHeight);
     };
-    resizeFx();
-    addEventListener('resize', resizeFx, { passive: true });
-    fxCanvas.parentElement.addEventListener('mousemove', (e) => {
-      const r = fxCanvas.getBoundingClientRect();
-      mouse.x = e.clientX - r.left;
-      mouse.y = e.clientY - r.top;
-    }, { passive: true });
+    resizeWorld();
+    addEventListener('resize', resizeWorld, { passive: true });
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(resizeWorld).observe(document.documentElement);
+    }
+    addEventListener(
+      'mousemove',
+      (e) => {
+        ptr.x = e.clientX;
+        ptr.y = e.clientY;
+      },
+      { passive: true }
+    );
+    addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches[0]) {
+          ptr.x = e.touches[0].clientX;
+          ptr.y = e.touches[0].clientY;
+        }
+      },
+      { passive: true }
+    );
 
-    const drawFx = () => {
-      if (heroVisible) {
-        ctx.clearRect(0, 0, w, h);
-        for (let i = 0; i < nodes.length; i++) {
-          const a = nodes[i];
-          a.x += a.vx;
-          a.y += a.vy;
-          if (a.x < 0 || a.x > w) a.vx *= -1;
-          if (a.y < 0 || a.y > h) a.vy *= -1;
+    function hexToRgba(hex, a) {
+      const n = parseInt(hex.replace('#', ''), 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+    }
 
-          for (let j = i + 1; j < nodes.length; j++) {
-            const b = nodes[j];
-            const dx = a.x - b.x, dy = a.y - b.y;
-            const d2 = dx * dx + dy * dy;
-            if (d2 < 21000) {
-              const alpha = (1 - d2 / 21000) * 0.22;
-              ctx.strokeStyle = a.crimson ? `rgba(225,29,72,${alpha})` : `rgba(56,189,248,${alpha})`;
-              ctx.lineWidth = 1;
-              ctx.beginPath();
-              ctx.moveTo(a.x, a.y);
-              ctx.lineTo(b.x, b.y);
-              ctx.stroke();
+    function drawPolygon(ctx, cx, cy, rad, sides, rot) {
+      ctx.beginPath();
+      for (let k = 0; k < sides; k++) {
+        const ang = rot + (k * Math.PI * 2) / sides;
+        const px = cx + Math.cos(ang) * rad;
+        const py = cy + Math.sin(ang) * rad;
+        if (k === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    }
+
+    const renderWorldVfx = () => {
+      tick += 0.012;
+      wctx.clearRect(0, 0, vw, vh);
+      const pal = (PAGES.find((p) => p.id === activePageId) || PAGES[0]).palette;
+
+      // 1. Soft breathing colorful MNC aurora clouds behind every page
+      const orbs = [
+        { x: vw * (0.18 + Math.sin(tick * 0.7) * 0.08), y: vh * (0.24 + Math.cos(tick * 0.5) * 0.08), r: Math.max(vw, vh) * 0.34, col: pal[0] },
+        { x: vw * (0.82 + Math.cos(tick * 0.6) * 0.07), y: vh * (0.30 + Math.sin(tick * 0.8) * 0.09), r: Math.max(vw, vh) * 0.30, col: pal[1] },
+        { x: vw * (0.52 + Math.sin(tick * 0.5) * 0.10), y: vh * (0.78 + Math.cos(tick * 0.7) * 0.07), r: Math.max(vw, vh) * 0.28, col: pal[2] }
+      ];
+      for (const o of orbs) {
+        const g = wctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+        g.addColorStop(0, hexToRgba(o.col, 0.13));
+        g.addColorStop(1, hexToRgba(o.col, 0));
+        wctx.fillStyle = g;
+        wctx.fillRect(0, 0, vw, vh);
+      }
+
+      // 2. Cursor-illuminated gaming hexagonal HUD cells near pointer
+      if (ptr.x > 0 && ptr.y > 0) {
+        const hexSize = 34;
+        const stepX = hexSize * 1.75;
+        const stepY = hexSize * 1.52;
+        const c0 = Math.max(0, Math.floor((ptr.x - 170) / stepX));
+        const c1 = Math.min(Math.ceil(vw / stepX), Math.ceil((ptr.x + 170) / stepX));
+        const r0 = Math.max(0, Math.floor((ptr.y - 170) / stepY));
+        const r1 = Math.min(Math.ceil(vh / stepY), Math.ceil((ptr.y + 170) / stepY));
+        for (let r = r0; r <= r1; r++) {
+          for (let c = c0; c <= c1; c++) {
+            const hx = c * stepX + (r % 2 ? stepX * 0.5 : 0);
+            const hy = r * stepY;
+            const dist = Math.hypot(hx - ptr.x, hy - ptr.y);
+            if (dist < 165) {
+              const al = (1 - dist / 165) * 0.20;
+              wctx.strokeStyle = hexToRgba(pal[1], al);
+              wctx.lineWidth = 1.1;
+              drawPolygon(wctx, hx, hy, hexSize * 0.52, 6, Math.PI / 6);
+              wctx.stroke();
             }
           }
-
-          const mdx = a.x - mouse.x, mdy = a.y - mouse.y;
-          const md2 = mdx * mdx + mdy * mdy;
-          if (md2 < 32000) {
-            ctx.strokeStyle = 'rgba(56,189,248,0.34)';
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(mouse.x, mouse.y);
-            ctx.stroke();
-          }
-
-          ctx.fillStyle = a.crimson ? '#FB7185' : '#38BDF8';
-          ctx.beginPath();
-          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-          ctx.fill();
         }
       }
-      requestAnimationFrame(drawFx);
+
+      // 3. Interactive Constellation Filaments & Floating 3D Gaming Shards
+      for (let i = 0; i < particles.length; i++) {
+        const a = particles[i];
+        a.x += a.vx;
+        a.y += a.vy;
+        a.rot += a.vrot;
+        if (a.x < -20) a.x = vw + 20;
+        if (a.x > vw + 20) a.x = -20;
+        if (a.y < -20) a.y = vh + 20;
+        if (a.y > vh + 20) a.y = -20;
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const b = particles[j];
+          const dx = a.x - b.x, dy = a.y - b.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 21000) {
+            wctx.strokeStyle = hexToRgba(pal[a.cIdx], (1 - d2 / 21000) * 0.16);
+            wctx.lineWidth = 1;
+            wctx.beginPath();
+            wctx.moveTo(a.x, a.y);
+            wctx.lineTo(b.x, b.y);
+            wctx.stroke();
+          }
+        }
+
+        const mdx = a.x - ptr.x, mdy = a.y - ptr.y;
+        const md2 = mdx * mdx + mdy * mdy;
+        if (md2 < 29000) {
+          wctx.strokeStyle = hexToRgba(pal[2], (1 - md2 / 29000) * 0.30);
+          wctx.lineWidth = 1.2;
+          wctx.beginPath();
+          wctx.moveTo(a.x, a.y);
+          wctx.lineTo(ptr.x, ptr.y);
+          wctx.stroke();
+        }
+
+        const col = pal[a.cIdx];
+        if (a.kind === 3) {
+          wctx.strokeStyle = hexToRgba(col, 0.42);
+          wctx.fillStyle = hexToRgba(col, 0.12);
+          wctx.lineWidth = 1.3;
+          drawPolygon(wctx, a.x, a.y, a.r * 3.1, 4, a.rot);
+          wctx.fill();
+          wctx.stroke();
+        } else if (a.kind === 4) {
+          wctx.strokeStyle = hexToRgba(col, 0.38);
+          wctx.lineWidth = 1.3;
+          drawPolygon(wctx, a.x, a.y, a.r * 2.8, 6, a.rot);
+          wctx.stroke();
+        } else {
+          wctx.fillStyle = hexToRgba(col, 0.48);
+          wctx.beginPath();
+          wctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          wctx.fill();
+        }
+      }
+
+      // 4. Click & Portal Warp Holographic Shockwave Rings
+      for (let k = vfxWaves.length - 1; k >= 0; k--) {
+        const wv = vfxWaves[k];
+        wv.r += 7.5;
+        wv.alpha *= 0.93;
+        if (wv.alpha < 0.02) {
+          vfxWaves.splice(k, 1);
+          continue;
+        }
+        wctx.strokeStyle = hexToRgba(pal[1], wv.alpha);
+        wctx.lineWidth = 2;
+        wctx.beginPath();
+        wctx.arc(wv.x, wv.y, wv.r, 0, Math.PI * 2);
+        wctx.stroke();
+      }
+
+      requestAnimationFrame(renderWorldVfx);
     };
-    requestAnimationFrame(drawFx);
+    requestAnimationFrame(renderWorldVfx);
   }
+
+  let heroVisible = true;
 
   const SLIDES = [
     {
@@ -374,7 +795,331 @@
   restartHeroTimer();
 
   /* ==========================================================================
-     3. CHAPTER 02 · AUTOMATIC 5-ACT SCROLLYTELLING BIOGRAPHY & RADAR
+     3. CHAPTER 03 · 360° RETINA DUAL-BUFFER MASCOT TURNTABLE & "ASK ISAYAT AI"
+     ========================================================================== */
+  const ttStage = $('#turntableStage');
+  const ttImgA = $('#ttMascotImgA');
+  const ttImgB = $('#ttMascotImgB');
+  const ttWrap = $('#ttFigureWrap');
+  const ttReadout = $('#ttAngleReadout');
+  const ttSlider = $('#ttAngleSlider');
+  const ttAutoBtn = $('#ttAutoSpinBtn');
+  const ttRealBtn = $('#ttRealPhotoBtn');
+  const ttSats = $$('.tt-sat');
+
+  let ttAngle = 0;
+  let ttAutoSpin = true;
+  let ttRealMode = false;
+  let ttInView = false;
+  let draggingTT = false;
+  let dragStartX = 0;
+  let dragStartAngle = 0;
+  let activeFrontLayer = 'A';
+  let currentLoadedSrc = 'assets/mascot/mascot-0.png';
+
+  // Preload all Retina 360 sprites for zero-flicker rotation
+  [
+    'assets/mascot/mascot-0.png',
+    'assets/mascot/mascot-90.png',
+    'assets/mascot/mascot-180.png',
+    'assets/mascot/mascot-270.png',
+    'assets/brand/ihk-suit-cutout.png',
+    'assets/brand/ihk-champion-cutout.png'
+  ].forEach((u) => {
+    const im = new Image();
+    im.src = u;
+  });
+
+  function getMascotFrameForAngle(deg) {
+    const a = ((deg % 360) + 360) % 360;
+    if (ttRealMode) {
+      if (a >= 95 && a <= 265) {
+        return { src: 'assets/brand/ihk-champion-cutout.png', label: 'REAL PHOTO · TVC CHAMPION', tiltY: ((a - 180) / 85) * 9 };
+      }
+      const signed = a > 180 ? a - 360 : a;
+      return { src: 'assets/brand/ihk-suit-cutout.png', label: 'REAL PHOTO · EXECUTIVE SUIT', tiltY: (signed / 95) * 9 };
+    }
+
+    // 4 consistent spine-locked standing angles (0°, 90°, 180°, 270°) — zero jumpiness!
+    if (a < 45 || a >= 315) {
+      const signed = a >= 315 ? a - 360 : a;
+      return { src: 'assets/mascot/mascot-0.png', label: '0° FRONT · BI ANALYTICS LAPTOP', tiltY: (signed / 45) * 9 };
+    }
+    if (a >= 45 && a < 135) {
+      return { src: 'assets/mascot/mascot-90.png', label: '90° RIGHT · ANALYTICS & BANNER PACK', tiltY: ((a - 90) / 45) * 9 };
+    }
+    if (a >= 135 && a < 225) {
+      return { src: 'assets/mascot/mascot-180.png', label: '180° BACK · EXECUTIVE GEAR PACK', tiltY: ((a - 180) / 45) * 9 };
+    }
+    return { src: 'assets/mascot/mascot-270.png', label: '270° LEFT · LIVE DATA & PACK', tiltY: ((a - 270) / 45) * 9 };
+  }
+
+  function crossfadeTurntableSprite(nextSrc) {
+    if (nextSrc === currentLoadedSrc) return;
+    currentLoadedSrc = nextSrc;
+    if (!ttImgA || !ttImgB) return;
+    const incoming = activeFrontLayer === 'A' ? ttImgB : ttImgA;
+    const outgoing = activeFrontLayer === 'A' ? ttImgA : ttImgB;
+    incoming.src = nextSrc;
+    incoming.classList.add('is-front');
+    outgoing.classList.remove('is-front');
+    activeFrontLayer = activeFrontLayer === 'A' ? 'B' : 'A';
+  }
+
+  function renderTurntable(deg) {
+    ttAngle = ((Math.round(deg) % 360) + 360) % 360;
+    if (ttSlider) ttSlider.value = String(ttAngle);
+    const frame = getMascotFrameForAngle(ttAngle);
+
+    crossfadeTurntableSprite(frame.src);
+
+    if (ttWrap) {
+      ttWrap.style.transform = `perspective(1100px) rotateY(${frame.tiltY.toFixed(1)}deg)`;
+    }
+    if (ttReadout) {
+      ttReadout.textContent = `${ttAngle}° · ${frame.label}`;
+    }
+
+    $$('.tt-preset').forEach((b) => {
+      const target = Number(b.dataset.ang) || 0;
+      const diff = Math.min(Math.abs(ttAngle - target), 360 - Math.abs(ttAngle - target));
+      b.classList.toggle('on', diff <= 44);
+    });
+
+    // Position 4 orbiting 3D capability satellites cleanly around podium perimeter
+    const stageW = ttStage?.clientWidth || 420;
+    const rx = Math.min(182, stageW * 0.36);
+    const ry = 76;
+    ttSats.forEach((sat, idx) => {
+      const rad = ((ttAngle + idx * 90) * Math.PI) / 180;
+      const x = Math.sin(rad) * rx;
+      const z = Math.cos(rad);
+      const y = z * ry + 26;
+      const sc = 0.84 + (z + 1) * 0.10;
+      sat.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${sc.toFixed(2)})`;
+      sat.style.zIndex = z >= 0 ? '5' : '2';
+      sat.style.opacity = (0.62 + (z + 1) * 0.19).toFixed(2);
+    });
+  }
+
+  // Drag / Touch 360 Rotation
+  ttStage?.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.tt-sat')) return;
+    draggingTT = true;
+    ttAutoSpin = false;
+    ttAutoBtn?.classList.remove('on');
+    dragStartX = e.clientX;
+    dragStartAngle = ttAngle;
+    ttStage.setPointerCapture?.(e.pointerId);
+  });
+
+  ttStage?.addEventListener('pointermove', (e) => {
+    if (!draggingTT) return;
+    const dx = e.clientX - dragStartX;
+    renderTurntable(dragStartAngle + dx * 0.85);
+  });
+
+  const endTTDrag = () => { draggingTT = false; };
+  ttStage?.addEventListener('pointerup', endTTDrag);
+  ttStage?.addEventListener('pointercancel', endTTDrag);
+
+  ttSlider?.addEventListener('input', () => {
+    ttAutoSpin = false;
+    ttAutoBtn?.classList.remove('on');
+    renderTurntable(Number(ttSlider.value) || 0);
+  });
+
+  $$('.tt-preset').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ttAutoSpin = false;
+      ttAutoBtn?.classList.remove('on');
+      renderTurntable(Number(btn.dataset.ang) || 0);
+    });
+  });
+
+  ttAutoBtn?.addEventListener('click', () => {
+    ttAutoSpin = !ttAutoSpin;
+    ttAutoBtn.classList.toggle('on', ttAutoSpin);
+  });
+
+  ttRealBtn?.addEventListener('click', () => {
+    ttRealMode = !ttRealMode;
+    ttRealBtn.classList.toggle('on', ttRealMode);
+    renderTurntable(ttAngle);
+  });
+
+  if ($('#mascot-ai') && 'IntersectionObserver' in window) {
+    new IntersectionObserver(
+      (entries) => {
+        ttInView = entries[0]?.isIntersecting ?? false;
+      },
+      { threshold: 0.08 }
+    ).observe($('#mascot-ai'));
+  }
+
+  setInterval(() => {
+    const pageHasMascot = !multipageMode ? ttInView : activePageId === 'mascot';
+    if (ttAutoSpin && pageHasMascot && !draggingTT) {
+      renderTurntable(ttAngle + 1.5);
+    }
+  }, 55);
+
+  renderTurntable(0);
+
+  /* ---------------- STRICT "ASK ISAYAT ONLY" PERSONAL AI ENGINE ---------------- */
+  const aiMessages = $('#aiMessages');
+  const aiForm = $('#aiChatForm');
+  const aiInput = $('#aiChatInput');
+
+  const OFF_TOPIC_PATTERNS = [
+    /\b(weather|temperature|forecast|rain tomorrow)\b/i,
+    /\b(capital of|president of|prime minister of|world cup|fifa|cricket score|bitcoin|crypto price|stock price)\b/i,
+    /\b(recipe for|how to cook|biryani|pizza|pasta)\b/i,
+    /\b(write a poem about|write python code|bubble sort|leetcode|fibonacci|solve this equation|integral of|derivative of)\b/i,
+    /\b(joke|tell me a story about dragons|horoscope|astrology)\b/i
+  ];
+
+  const ISAYAT_SIGNALS = [
+    /\b(isayat|hossain|khan|ihk|you|your|him|his|he|candidate|profile|portfolio|resume|cv)\b/i,
+    /\b(unilever|bizlearners|nestle|nestlé|nesconnect|nescafe|perfetti|pvm|elevate|smc|tvc|nurture|wanderlust|blitzsol|shopze|cliqmart|peopleaxis|hishab|nilavro)\b/i,
+    /\b(fishmingo|sadman|admin|mojanko|game|ecommerce|e-commerce|dashboard|power bi|pbix|excel|vba|xlsm|sql|tableau|rstudio|ga4|aiad|prompt)\b/i,
+    /\b(aiub|shaheen|jashore|education|degree|major|graduation|dean|gpa|cgpa|award|trophy|bizcomps|cert|license|course|google|yamaha)\b/i,
+    /\b(piano|keyboard|music|cacophony|obak|interstellar|apac|concert|kristy|folk fest|design|video|reel|poster|canva|capcut|drive|creator|influencer)\b/i,
+    /\b(contact|email|phone|whatsapp|number|linkedin|instagram|facebook|hire|recruit|intern|role|location|dhaka|reference|istiaq|armanur|pathao|h&m)\b/i,
+    /\b(hi|hello|hey|salaam|assalamu|who are|introduce|about|summary|skill|strength|experience|work|project|link)\b/i
+  ];
+
+  function answerAboutIsayatOnly(rawQ) {
+    const q = String(rawQ || '').trim();
+    const ql = q.toLowerCase();
+
+    const hasIsayatSignal = ISAYAT_SIGNALS.some((rx) => rx.test(ql));
+    const hasOffTopic = OFF_TOPIC_PATTERNS.some((rx) => rx.test(ql)) && !/\b(isayat|ihk|your|his)\b/i.test(ql);
+
+    if (hasOffTopic || !hasIsayatSignal) {
+      return {
+        angle: 0,
+        html: `I’m strictly <strong>Isayat Hossain Khan’s</strong> personal AI concierge — I only answer questions about <strong>Isayat (IHK)</strong>! Try asking me about his <strong>Unilever / FMCG e-Commerce fit</strong>, <strong>self-built Power BI &amp; Excel VBA dashboards</strong>, <strong>FishMingo Storefront &amp; Admin login</strong>, <strong>Mojanko game</strong>, <strong>Nestlé &amp; Perfetti Van Melle activations</strong>, or <strong>Yamaha grand piano music</strong>.`
+      };
+    }
+
+    // Privacy check for GPA / CGPA
+    if (/\b(gpa|cgpa|grade point)\b/i.test(ql)) {
+      return {
+        angle: 0,
+        html: `Isayat keeps individual GPA/CGPA figures private publicly, while his academic excellence is verified through the <strong>AIUB Dean’s Award 2026</strong> and placing <strong>National Runner-Up in BizComps A-Z 2024</strong>. He is completing his <strong>BBA Double-Major in Marketing &amp; Business Analytics at AIUB</strong> (Expected Aug 2027).`
+      };
+    }
+
+    // Unilever BIZlearners / Why Hire / FMCG e-Commerce Fit
+    if (/\b(unilever|bizlearners|why hire|fit|fmcg|strength|recruit)\b/i.test(ql)) {
+      return {
+        angle: 45,
+        html: `<strong>Why Isayat fits Unilever BIZlearners (e-Commerce Analytics &amp; Activation) &amp; MNC roles:</strong><br>• <strong>Real e-Commerce &amp; Activation ROI:</strong> Onboarded <code>35+</code> vendors at ShopZe/Blitzsol, achieved <code>98%</code> SQA accuracy, <code>92%</code> engagement, <code>90%</code> custom Eid TTL conversion, <code>100%</code> Reunion XXV stall sell-out, plus <code>+83%</code> views &amp; <code>20%</code> lead conversion at Wanderlust.<br>• <strong>Live e-Commerce Engineering:</strong> Built &amp; deployed <a href="https://fishmingo.fishmingo.workers.dev/" target="_blank" rel="noopener">FishMingo Storefront</a> &amp; its <a href="https://fishmingo.fishmingo.workers.dev/admin" target="_blank" rel="noopener">Admin ERP</a>.<br>• <strong>Omnichannel BI Analytics:</strong> Built a <code>15,368</code>-row Bangladesh 8-Division &amp; 5-Channel (incl. e-Commerce) Excel VBA dashboard and a <code>1,480</code>-employee Power BI DAX model.<br>• <strong>FMCG Campus Leadership:</strong> Nestlé Bangladesh YOUth Influencer, Perfetti Van Melle Elevate 2.0 Ambassador &amp; AIUB × SMC TVC Champion.`
+      };
+    }
+
+    // FishMingo / Admin Credentials / Mojanko / AIAD Apps
+    if (/\b(fishmingo|sadman|12345678|admin|erp|mojanko|game|app|platform|aiad)\b/i.test(ql)) {
+      return {
+        angle: 90,
+        html: `Using <strong>LLM-Driven Development (AIAD)</strong>, Isayat shipped three live web systems:<br>1. <strong>FishMingo eCommerce Storefront:</strong> <a href="https://fishmingo.fishmingo.workers.dev/" target="_blank" rel="noopener">fishmingo.fishmingo.workers.dev ↗</a> (48+ SKUs, batch QR lab-test traceability).<br>2. <strong>FishMingo Admin ERP:</strong> <a href="https://fishmingo.fishmingo.workers.dev/admin" target="_blank" rel="noopener">fishmingo.fishmingo.workers.dev/admin ↗</a> — Demo Username: <code>Sadman</code> | Password: <code>12345678</code>.<br>3. <strong>Mojanko (মজাঙ্ক) Educational Game:</strong> <a href="https://mojanko.surge.sh/" target="_blank" rel="noopener">mojanko.surge.sh ↗</a> (120+ HTML5 mini-games unlocked by adaptive math puzzles).`
+      };
+    }
+
+    // Dashboards / BI / Power BI / Excel VBA / SQL
+    if (/\b(dashboard|power bi|pbix|excel|vba|xlsm|sql|tableau|rstudio|analytics|bi|data)\b/i.test(ql)) {
+      return {
+        angle: 0,
+        html: `Isayat’s <strong>Business Analytics &amp; BI</strong> stack covers <strong>Power BI, SQL, Tableau, R/RStudio, Excel VBA &amp; Power Query, and GA4</strong>:<br>• <strong>eCommerce &amp; Sales Dashboard (Excel VBA):</strong> <code>15,368</code> rows across 8 Bangladesh Divisions, 5 Channels (incl. e-Commerce <code>+48.3%</code> lift) &amp; automated VBA data-entry macro.<br>• <strong>HR Workforce &amp; Attrition Dashboard (Power BI):</strong> <code>1,480</code> employees × <code>38</code> columns with 6 DAX measures.<br>• Access all raw files in his <a href="https://drive.google.com/drive/folders/1MI-71p4xwqNktI3s9Xor7rL42ej6hfh-?usp=sharing" target="_blank" rel="noopener">Dashboards Google Drive Folder ↗</a> or cross-filter them live in the <a href="#dashboards" data-goto="dashboards">BI Command Center ↓</a>!`
+      };
+    }
+
+    // Nestlé / Perfetti Van Melle / SMC TVC
+    if (/\b(nestle|nestlé|nesconnect|nescafe|perfetti|pvm|elevate|smc|tvc|nurture)\b/i.test(ql)) {
+      return {
+        angle: 45,
+        html: `<strong>FMCG Brand Activation &amp; IMC Track Record:</strong><br>• <strong>Nestlé Bangladesh PLC (YOUth Influencer, 10/2025–12/2026):</strong> Proposed &amp; organized <em>NesConnect</em> at AIUB, brought Nestlé to <em>AIUB Job Fair 2026</em>, and co-hosted <em>Nescafé Make Your World</em> with Asiatic EXP.<br>• <strong>Perfetti Van Melle Bangladesh (Elevate 2.0, 08/2025–09/2026):</strong> Conceptualized, pitched, organized &amp; designed 17 brand visuals + 5 reels/podcast for <em>“Unwrap Your Career With Perfetti Van Melle”</em>.<br>• <strong>SMC Safety Kit (1st Place Champion):</strong> Led Team Nurture to win Champion of the AIUB FBA TVC Production Competition with a 4-channel rural/digital IMC plan and self-directed commercial film.`
+      };
+    }
+
+    // Employment / Work History / Nilavro / Blitzsol / Wanderlust
+    if (/\b(experience|work|job|employ|nilavro|blitzsol|shopze|wanderlust|career)\b/i.test(ql)) {
+      return {
+        angle: 270,
+        html: `<strong>Isayat’s Part-Time Employment History:</strong><br>1. <strong>Wanderlust Trails Travels Ltd</strong> (Sales &amp; Marketing Executive, <code>03/2026–Present</code>): Boosted social views <code>+83%</code>, engagement <code>+53.2%</code>, and generated 25 leads at a <code>20%</code> conversion rate across 127 reels &amp; posters.<br>2. <strong>Blitzsol Ltd</strong> (Project Coordinator, <code>10/2024–06/2025</code>): Managed ShopZe, CliqMart, PeopleAxis &amp; Hishab BOI — onboarded <code>35</code> vendors, <code>98%</code> SQA accuracy, <code>92%</code> engagement, <code>87%</code> Ramadan packaging, <code>100%</code> Reunion XXV sell-out &amp; Motsho investor pitch deck.<br>3. <strong>Nilavro — The Event Planner</strong> (Executive, Sales &amp; Marketing, <code>12/2022–06/2023</code>): Client relationship management, territory sales goal tracking, and event business development.`
+      };
+    }
+
+    // Piano / Music / Yamaha / APAC / Creative / Design / Video
+    if (/\b(piano|keyboard|music|yamaha|cacophony|obak|interstellar|apac|concert|design|video|reel|creative|canva|capcut|drive)\b/i.test(ql)) {
+      return {
+        angle: 180,
+        html: `<strong>Creative Production &amp; Concert Piano:</strong><br>• <strong>346+ Designs &amp; Commercial Reels:</strong> Created in Canva &amp; CapCut across Nestlé, PVM, SMC, ShopZe &amp; Wanderlust — browse the <a href="https://drive.google.com/drive/folders/1hYnoJ_pH4JJcyNvAEEBF7hX1WmLRiJAZ" target="_blank" rel="noopener">Master Creative Google Drive ↗</a>.<br>• <strong>Yamaha-Trained Pianist:</strong> Completed the Professional Course in Piano at <strong>Yamaha Music Bangladesh</strong> and serves as <strong>Music Executive of AIUB Performing Arts Club</strong> (<code>30+</code> concerts, <code>200+</code> recruits, <strong>Champion of Kristy Music Fest 2025 &amp; BUP Folk Fest 2024</strong>). Press play on <em>Obak Bhalobasha</em> or <em>Interstellar</em> in the <a href="#studio" data-goto="studio">Cinema &amp; Piano Stage ↓</a>!`
+      };
+    }
+
+    // Contact / References / Location / Links
+    if (/\b(contact|email|phone|whatsapp|number|linkedin|reach|hire|reference|istiaq|armanur|pathao|h&m|link)\b/i.test(ql)) {
+      return {
+        angle: 0,
+        html: `<strong>Direct Contact &amp; Executive References (Dhaka, Bangladesh):</strong><br>• <strong>Email:</strong> <a href="mailto:isayathossaink@gmail.com">isayathossaink@gmail.com</a><br>• <strong>Phone / WhatsApp:</strong> <a href="tel:+8801792044170">+880 1792-044170</a><br>• <strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/isayathossaink/" target="_blank" rel="noopener">linkedin.com/in/isayathossaink ↗</a><br>• <strong>Portfolio:</strong> <a href="https://isayat-ihk.netlify.app/" target="_blank" rel="noopener">isayat-ihk.netlify.app ↗</a><br>• <strong>References:</strong> MD Istiaq Hossain Khan (<em>Global Talent Management &amp; Performance Partner, H&amp;M</em>) &amp; Mohammad Ali Armanur Rahman (<em>Head of Fintech &amp; Pathao Pay, Pathao</em>).`
+      };
+    }
+
+    // Default comprehensive executive overview about Isayat
+    return {
+      angle: 0,
+      html: `<strong>Isayat Hossain Khan (IHK)</strong> is a Dhaka-based <strong>BBA Double-Major in Marketing &amp; Business Analytics at AIUB</strong> (Expected Aug 2027 · Dean’s Award 2026). He combines:<br>• <strong>Brand &amp; e-Commerce Growth:</strong> Wanderlust Trails (<code>+83%</code> views), Blitzsol/ShopZe (<code>35+</code> vendors, <code>92%</code> engagement, <code>100%</code> booth sell-out), Nilavro, Nestlé YOUth Influencer &amp; Perfetti Van Melle Elevate 2.0.<br>• <strong>BI &amp; AIAD Engineering:</strong> Self-built Power BI &amp; Excel VBA dashboards, <a href="https://fishmingo.fishmingo.workers.dev/" target="_blank" rel="noopener">FishMingo e-Commerce + ERP</a>, and <a href="https://mojanko.surge.sh/" target="_blank" rel="noopener">Mojanko (120+ games)</a>.<br>• <strong>Creative &amp; Stage Mastery:</strong> AIUB TVC Champion, 346+ designs/reels, and Yamaha-certified concert pianist.`
+    };
+  }
+
+  function submitAiQuestion(qText) {
+    const clean = String(qText || '').trim();
+    if (!clean || !aiMessages) return;
+
+    const uDiv = document.createElement('div');
+    uDiv.className = 'aimsg aimsg--user';
+    uDiv.innerHTML = `<div class="aimsg-bubble">${esc(clean)}</div>`;
+    aiMessages.appendChild(uDiv);
+    aiMessages.scrollTop = aiMessages.scrollHeight;
+
+    const res = answerAboutIsayatOnly(clean);
+    ttAutoSpin = false;
+    ttAutoBtn?.classList.remove('on');
+    renderTurntable(res.angle);
+    ttWrap?.classList.remove('is-speaking');
+    void ttWrap?.offsetWidth;
+    ttWrap?.classList.add('is-speaking');
+
+    setTimeout(() => {
+      const bDiv = document.createElement('div');
+      bDiv.className = 'aimsg aimsg--bot';
+      bDiv.innerHTML = `<div class="aimsg-bubble">${res.html}</div>`;
+      aiMessages.appendChild(bDiv);
+      aiMessages.scrollTop = aiMessages.scrollHeight;
+    }, 180);
+  }
+
+  aiForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = aiInput.value;
+    aiInput.value = '';
+    submitAiQuestion(val);
+  });
+
+  $$('#aiPromptChips .aichip').forEach((chip) => {
+    chip.addEventListener('click', () => submitAiQuestion(chip.dataset.q));
+  });
+
+  ttSats.forEach((sat) => {
+    sat.addEventListener('click', () => {
+      if (sat.dataset.ask) submitAiQuestion(sat.dataset.ask);
+    });
+  });
+
+  /* ==========================================================================
+     4. CHAPTER 04 · AUTOMATIC 5-ACT SCROLLYTELLING BIOGRAPHY & RADAR
      ========================================================================== */
   const STORY_ACTS = [
     {
@@ -384,7 +1129,6 @@
       title: 'Where Commercial Instinct Meets Quantitative Rigor',
       quote: 'BBA Double-Major in Marketing & Business Analytics at AIUB (Expected Aug 2027) after B.A.F Shaheen College Jashore.',
       img: 'assets/pro/pro_01.jpg',
-      // [BRAND, e-COM, BI DATA, AIAD, MEDIA] values 0..1
       radar: [0.86, 0.76, 0.94, 0.78, 0.84]
     },
     {
@@ -425,7 +1169,6 @@
     }
   ];
 
-  // Radar geometry: center (110, 108), max radius 84 at angles -90, -18, 54, 126, 198 deg
   const RADAR_ANGLES = [-90, -18, 54, 126, 198].map((d) => (d * Math.PI) / 180);
   function computeRadarPoints(vals) {
     return vals
@@ -480,7 +1223,7 @@
   setStoryAct(0);
 
   /* ==========================================================================
-     4. CHAPTER 03 · LIVE BUILT PLATFORMS & GAME ARCADE SANDBOX
+     5. CHAPTER 05 · LIVE BUILT PLATFORMS & GAME ARCADE SANDBOX
      ========================================================================== */
   const SANDBOX_APPS = {
     mojanko: {
@@ -532,7 +1275,7 @@
             <h4>${esc(cfg.title)}</h4>
             <p>${esc(cfg.desc)}</p>
             <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
-              <button type="button" class="btn btn-crimson" id="sandboxLaunchNowBtn">
+              <button type="button" class="btn btn-bronze" id="sandboxLaunchNowBtn">
                 ${icon('play')}<span>Launch Live Interactive App</span>
               </button>
               <a href="${esc(cfg.url)}" target="_blank" rel="noopener" class="btn btn-glass">
@@ -554,24 +1297,27 @@
   $$('.js-sandbox-trigger').forEach((btn) => {
     btn.addEventListener('click', () => {
       const appKey = btn.dataset.app;
+      if (multipageMode && activePageId !== 'apps') {
+        switchPage('apps', { keepScroll: true, hash: 'products' });
+      }
       selectSandboxApp(appKey, true);
-      $('#liveAppSandbox')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      requestAnimationFrame(() => $('#liveAppSandbox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
     });
   });
 
-  /* Copy Credential Buttons (Sadman / 12345678) */
   document.addEventListener('click', (e) => {
     const cbtn = e.target.closest('.cred-copy-btn');
     if (!cbtn) return;
     const txt = cbtn.dataset.copy;
-    const lbl = cbtn.dataset.label || 'Credential';
-    navigator.clipboard?.writeText(txt).then(() => {
-      showToast(`Copied ${lbl}: ${txt}`);
-    }).catch(() => {});
+    const lbl = cbtn.dataset.label || 'Value';
+    navigator.clipboard
+      ?.writeText(txt)
+      .then(() => showToast(`Copied ${lbl}: ${txt}`))
+      .catch(() => {});
   });
 
   /* ==========================================================================
-     5. CHAPTER 04 · EXECUTIVE BI & E-COMMERCE ANALYTICS COMMAND CENTER
+     6. CHAPTER 06 · EXECUTIVE BI & E-COMMERCE ANALYTICS COMMAND CENTER
      ========================================================================== */
   $$('#biSuiteTabs .biswitch').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -581,12 +1327,11 @@
     });
   });
 
-  /* ---------------- 5A. EXCEL VBA OMNICHANNEL & E-COMMERCE SALES BI ---------------- */
+  /* ---------------- 6A. EXCEL VBA OMNICHANNEL & E-COMMERCE SALES BI ---------------- */
   const S = BI.sales;
   if (S) {
     const salesState = { year: 'all', chan: 'all', div: 'all', simRows: [] };
 
-    // Stylized 8-Division Map of Bangladesh Polygons (320 x 390 viewBox)
     const BD_POLYGONS = [
       { name: 'Rangpur', lx: 84, ly: 66, d: 'M42,24 L118,18 L134,76 L112,110 L56,106 L30,66 Z' },
       { name: 'Rajshahi', lx: 78, ly: 158, d: 'M32,114 L114,112 L130,168 L108,204 L38,194 L20,152 Z' },
@@ -598,7 +1343,6 @@
       { name: 'Chittagong', lx: 252, ly: 278, d: 'M224,188 L286,182 L302,268 L294,376 L252,368 L226,294 L200,256 Z' }
     ];
 
-    // Populate Slicers
     const ySlicer = $('#salesYearSlicer');
     ySlicer.innerHTML =
       `<button type="button" class="spill on" data-y="all">All (2023–26)</button>` +
@@ -614,7 +1358,6 @@
       `<option value="all">All 8 Divisions</option>` +
       S.divisions.map((d, i) => `<option value="${i}">${esc(d)}</option>`).join('');
 
-    // Populate VBA Form Selects
     $('#vbaYear').innerHTML = S.years.map((y, i) => `<option value="${i}" ${y === 2026 ? 'selected' : ''}>${y}</option>`).join('');
     $('#vbaMonth').innerHTML = S.months.map((m, i) => `<option value="${i}">${m}</option>`).join('');
     $('#vbaDiv').innerHTML = S.divisions.map((d, i) => `<option value="${i}">${esc(d)}</option>`).join('');
@@ -660,20 +1403,14 @@
       const chanTotals = S.channels.map(() => ({ u: 0, net: 0, prof: 0 }));
       const monthTotals = S.months.map(() => ({ net: 0, prof: 0 }));
       const repMap = new Map();
-
       const ecomIdx = S.channels.indexOf('E-Commerce');
 
-      // Base ydcp + simulated rows
       const allYdcp = S.ydcp.concat(salesState.simRows.map((r) => [r.yi, r.di, r.ci, r.pi, r.u, r.net, r.prof]));
       for (let i = 0; i < allYdcp.length; i++) {
         const [yi, di, ci, pi, u, net, prof] = allYdcp[i];
         if (fy !== null && yi !== fy) continue;
 
-        // Track division map (ignoring div filter so user sees comparative map, or highlighting selected)
-        if (fc === null || ci === fc) {
-          divTotals[di] += net;
-        }
-        // Track channel mix for active year + division
+        if (fc === null || ci === fc) divTotals[di] += net;
         if (fd === null || di === fd) {
           chanTotals[ci].u += u;
           chanTotals[ci].net += net;
@@ -681,7 +1418,6 @@
           allChanNet += net;
           if (ci === ecomIdx) ecomNet += net;
         }
-
         if ((fd === null || di === fd) && (fc === null || ci === fc)) {
           totUnits += u;
           totNet += net;
@@ -692,7 +1428,6 @@
         }
       }
 
-      // Monthly curve
       const allYdcm = S.ydcm.concat(salesState.simRows.map((r) => [r.yi, r.di, r.ci, r.mi, r.u, r.net, r.prof]));
       for (let i = 0; i < allYdcm.length; i++) {
         const [yi, di, ci, mi, , net, prof] = allYdcm[i];
@@ -702,7 +1437,6 @@
         }
       }
 
-      // Salesperson leaderboard
       const allReps = S.reps.concat(salesState.simRows.map((r) => [r.yi, r.di, r.ci, r.rep, r.u, r.net, r.prof]));
       for (let i = 0; i < allReps.length; i++) {
         const [yi, di, ci, rep, u, net, prof] = allReps[i];
@@ -718,16 +1452,14 @@
       const marginPct = totNet > 0 ? ((totProf / totNet) * 100).toFixed(1) : '0.0';
       const ecomShare = allChanNet > 0 ? ((ecomNet / allChanNet) * 100).toFixed(1) : '0.0';
 
-      // Render 5 KPIs
       $('#salesKpiStrip').innerHTML = `
         <div class="bikpi"><small>Net Sales Revenue</small><strong>${fmtBDT(totNet)}</strong><em>${fmtInt(S.totalTransactions + salesState.simRows.length)} Modeled Rows</em></div>
-        <div class="bikpi bikpi--crimson"><small>Gross Profit</small><strong>${fmtBDT(totProf)}</strong><em>${marginPct}% Gross Margin</em></div>
+        <div class="bikpi bikpi--bronze"><small>Gross Profit</small><strong>${fmtBDT(totProf)}</strong><em>${marginPct}% Gross Margin</em></div>
         <div class="bikpi"><small>Total Units Sold</small><strong>${fmtInt(totUnits)}</strong><em>8 FMCG Product Lines</em></div>
-        <div class="bikpi bikpi--crimson"><small>e-Commerce Revenue</small><strong>${fmtBDT(ecomNet)}</strong><em>${ecomShare}% Omnichannel Share</em></div>
+        <div class="bikpi bikpi--bronze"><small>e-Commerce Revenue</small><strong>${fmtBDT(ecomNet)}</strong><em>${ecomShare}% Omnichannel Share</em></div>
         <div class="bikpi"><small>e-Commerce YoY Lift</small><strong>+48.3%</strong><em>৳4.50M ('23) → ৳6.68M ('26)</em></div>
       `;
 
-      // Render Interactive 8-Division Bangladesh SVG Map + Bars
       const maxDiv = Math.max(1, ...divTotals);
       $('#bdMapSvg').innerHTML = BD_POLYGONS.map((poly) => {
         const di = S.divisions.indexOf(poly.name);
@@ -735,13 +1467,13 @@
         const ratio = val / maxDiv;
         const isSelected = fd === di;
         const fill = isSelected
-          ? '#E11D48'
-          : `rgba(29, 99, 255, ${(0.28 + ratio * 0.68).toFixed(2)})`;
+          ? '#D83F87'
+          : `rgba(14, 148, 178, ${(0.18 + ratio * 0.62).toFixed(2)})`;
         return `
           <g class="bd-div-node ${isSelected ? 'active' : ''}" data-di="${di}">
             <path d="${poly.d}" fill="${fill}"><title>${poly.name}: ${fmtBDT(val)}</title></path>
             <text x="${poly.lx}" y="${poly.ly}" text-anchor="middle">${poly.name}</text>
-            <text x="${poly.lx}" y="${poly.ly + 12}" text-anchor="middle" style="fill:#BAE6FD;font-size:8.5px">${fmtBDT(val)}</text>
+            <text x="${poly.lx}" y="${poly.ly + 12}" text-anchor="middle" style="fill:${isSelected ? '#FFFFFF' : '#072852'};font-size:8.5px;font-weight:700">${fmtBDT(val)}</text>
           </g>`;
       }).join('');
 
@@ -758,18 +1490,11 @@
         )
         .join('');
 
-      // Render 12-Month Dual SVG Area Chart
       const maxM = Math.max(1, ...monthTotals.map((m) => m.net));
       const W = 520, H = 170, padL = 14, padR = 14, padT = 16, padB = 26;
       const plotW = W - padL - padR, plotH = H - padT - padB;
-      const ptsNet = monthTotals.map((m, i) => [
-        padL + (i / 11) * plotW,
-        padT + plotH - (m.net / maxM) * plotH
-      ]);
-      const ptsProf = monthTotals.map((m, i) => [
-        padL + (i / 11) * plotW,
-        padT + plotH - (m.prof / maxM) * plotH
-      ]);
+      const ptsNet = monthTotals.map((m, i) => [padL + (i / 11) * plotW, padT + plotH - (m.net / maxM) * plotH]);
+      const ptsProf = monthTotals.map((m, i) => [padL + (i / 11) * plotW, padT + plotH - (m.prof / maxM) * plotH]);
       const linePath = (pts) => pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
       const areaNet = `${linePath(ptsNet)} L${(padL + plotW).toFixed(1)},${padT + plotH} L${padL},${padT + plotH} Z`;
       const areaProf = `${linePath(ptsProf)} L${(padL + plotW).toFixed(1)},${padT + plotH} L${padL},${padT + plotH} Z`;
@@ -778,30 +1503,29 @@
         <svg viewBox="0 0 ${W} ${H}" aria-label="Monthly Net Sales and Gross Profit Chart">
           <defs>
             <linearGradient id="mNetG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45"/>
-              <stop offset="100%" stop-color="#1D63FF" stop-opacity="0.02"/>
+              <stop offset="0%" stop-color="#0A61C9" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#22B8CF" stop-opacity="0.02"/>
             </linearGradient>
             <linearGradient id="mProfG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#E11D48" stop-opacity="0.45"/>
-              <stop offset="100%" stop-color="#E11D48" stop-opacity="0.02"/>
+              <stop offset="0%" stop-color="#D83F87" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#D83F87" stop-opacity="0.02"/>
             </linearGradient>
           </defs>
           <path d="${areaNet}" fill="url(#mNetG)"/>
-          <path d="${linePath(ptsNet)}" fill="none" stroke="#38BDF8" stroke-width="2.5"/>
+          <path d="${linePath(ptsNet)}" fill="none" stroke="#0A61C9" stroke-width="2.6"/>
           <path d="${areaProf}" fill="url(#mProfG)"/>
-          <path d="${linePath(ptsProf)}" fill="none" stroke="#FB7185" stroke-width="2.2"/>
+          <path d="${linePath(ptsProf)}" fill="none" stroke="#D83F87" stroke-width="2.3"/>
           ${ptsNet
             .map(
               (p, i) => `
-            <circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" fill="#FFFFFF" stroke="#1D63FF" stroke-width="1.8">
+            <circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4" fill="#FFFFFF" stroke="#0A61C9" stroke-width="2">
               <title>${S.months[i]}: Net ${fmtBDT(monthTotals[i].net)} | Profit ${fmtBDT(monthTotals[i].prof)}</title>
             </circle>
-            <text x="${p[0].toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="9.5">${S.months[i]}</text>`
+            <text x="${p[0].toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#3F5B78" font-family="JetBrains Mono" font-size="9.5" font-weight="600">${S.months[i]}</text>`
             )
             .join('')}
         </svg>`;
 
-      // Render 5-Channel Route-to-Market Mix
       $('#salesChannelChart').innerHTML = S.channels
         .map((name, ci) => {
           const c = chanTotals[ci];
@@ -815,7 +1539,6 @@
         })
         .join('');
 
-      // Render 8 FMCG Product Categories
       const sortedProds = S.products
         .map((name, pi) => ({ name, ...prodTotals[pi] }))
         .sort((a, b) => b.net - a.net);
@@ -831,7 +1554,6 @@
         })
         .join('');
 
-      // Render Top 6 Territory Salespersons
       const topReps = Array.from(repMap.values())
         .sort((a, b) => b.net - a.net)
         .slice(0, 6);
@@ -848,15 +1570,11 @@
 
     ySlicer.addEventListener('click', (e) => {
       const b = e.target.closest('.spill');
-      if (!b) return;
-      salesState.year = b.dataset.y;
-      renderSalesBI();
+      if (b) { salesState.year = b.dataset.y; renderSalesBI(); }
     });
     cSlicer.addEventListener('click', (e) => {
       const b = e.target.closest('.spill');
-      if (!b) return;
-      salesState.chan = b.dataset.c;
-      renderSalesBI();
+      if (b) { salesState.chan = b.dataset.c; renderSalesBI(); }
     });
     dSelect.addEventListener('change', () => {
       salesState.div = dSelect.value;
@@ -890,7 +1608,6 @@
       renderSalesBI();
     });
 
-    // Live VBA Macro Simulator Submit
     $('#vbaSimForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const yi = Number($('#vbaYear').value) || 0;
@@ -921,11 +1638,11 @@
     renderSalesBI();
   }
 
-  /* ---------------- 5B. POWER BI HR WORKFORCE & ATTRITION (.PBIX) ---------------- */
+  /* ---------------- 6B. POWER BI HR WORKFORCE & ATTRITION (.PBIX) ---------------- */
   const H = BI.hr;
   if (H) {
     const hrState = { dept: 'all', age: 'all', ot: 'all' };
-    const PALETTE = ['#1D63FF', '#E11D48', '#38BDF8', '#8B5CF6', '#10B981', '#6366F1', '#EC4899'];
+    const PALETTE = ['#0A61C9', '#0E94B2', '#D83F87', '#5B46C8', '#0D9488', '#38BDF8', '#EC4899'];
 
     const deptSlicer = $('#hrDeptSlicer');
     deptSlicer.innerHTML =
@@ -951,7 +1668,6 @@
       $$('.spill', ageSlicer).forEach((b) => b.classList.toggle('on', b.dataset.a === String(hrState.age)));
       $$('.spill', otSlicer).forEach((b) => b.classList.toggle('on', b.dataset.o === String(hrState.ot)));
 
-      // Row tuple: [0:dept, 1:ageGroup, 2:gender, 3:overTime, 4:jobRole, 5:jobSat, 6:incBinK, 7:totExp, 8:age, 9:yrsCo, 10:attr, 11:income]
       let tot = 0, attr = 0, sumAge = 0, sumTenure = 0;
       const deptCounts = H.depts.map(() => ({ tot: 0, attr: 0 }));
       const genderCounts = H.genders.map(() => ({ tot: 0, attr: 0 }));
@@ -987,7 +1703,6 @@
 
         deptCounts[r[0]].tot++;
         if (isA) deptCounts[r[0]].attr++;
-
         genderCounts[r[2]].tot++;
         if (isA) genderCounts[r[2]].attr++;
 
@@ -1018,17 +1733,15 @@
       const avgAge = tot > 0 ? (sumAge / tot).toFixed(1) : '0.0';
       const avgTen = tot > 0 ? (sumTenure / tot).toFixed(1) : '0.0';
 
-      // 6 DAX KPI Cards
       $('#hrKpiStrip').innerHTML = `
         <div class="bikpi"><small>Total Employees</small><strong>${fmtInt(tot)}</strong><em>DAX COUNTROWS</em></div>
         <div class="bikpi"><small>Active Workforce</small><strong>${fmtInt(activeEmp)}</strong><em>Retention ${(100 - Number(attrPct)).toFixed(1)}%</em></div>
-        <div class="bikpi bikpi--crimson"><small>Attrition Count</small><strong>${fmtInt(attr)}</strong><em>Separated Staff</em></div>
-        <div class="bikpi bikpi--crimson"><small>Attrition Rate</small><strong>${attrPct}%</strong><em>DAX DIVIDE Measure</em></div>
+        <div class="bikpi bikpi--bronze"><small>Attrition Count</small><strong>${fmtInt(attr)}</strong><em>Separated Staff</em></div>
+        <div class="bikpi bikpi--bronze"><small>Attrition Rate</small><strong>${attrPct}%</strong><em>DAX DIVIDE Measure</em></div>
         <div class="bikpi"><small>Average Age</small><strong>${avgAge}</strong><em>Years Old</em></div>
         <div class="bikpi"><small>Avg. Tenure</small><strong>${avgTen} yr</strong><em>Years at Company</em></div>
       `;
 
-      // Visual 01: Attrition by Department SVG Donut
       const totalAttrSafe = Math.max(1, attr);
       let cum = 0;
       const R = 52, C = 2 * Math.PI * R;
@@ -1043,10 +1756,10 @@
 
       $('#hrDeptDonut').innerHTML = `
         <svg viewBox="0 0 140 140">
-          <circle cx="70" cy="70" r="${R}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="18"/>
+          <circle cx="70" cy="70" r="${R}" fill="none" stroke="rgba(10,97,201,0.10)" stroke-width="18"/>
           ${attr > 0 ? arcs : ''}
-          <text x="70" y="67" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="16" font-weight="700">${attr}</text>
-          <text x="70" y="83" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="9">ATTRITION</text>
+          <text x="70" y="67" text-anchor="middle" fill="#072852" font-family="JetBrains Mono" font-size="16" font-weight="800">${attr}</text>
+          <text x="70" y="83" text-anchor="middle" fill="#0E94B2" font-family="JetBrains Mono" font-size="9" font-weight="700">ATTRITION</text>
         </svg>
         <div class="donut-legend">
           ${H.depts
@@ -1060,7 +1773,6 @@
             .join('')}
         </div>`;
 
-      // Visual 02: Salary Bins Column Chart
       const maxSal = Math.max(1, ...salBins.map((b) => b.attr));
       $('#hrSalaryChart').innerHTML = `
         <svg viewBox="0 0 340 170">
@@ -1074,47 +1786,44 @@
                 <rect x="${x}" y="${y.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="6" fill="url(#salG)">
                   <title>${b.label}: ${b.attr} Attrition / ${b.tot} Staff</title>
                 </rect>
-                <text x="${x + bw / 2}" y="${(y - 6).toFixed(1)}" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono" font-size="10" font-weight="700">${b.attr}</text>
-                <text x="${x + bw / 2}" y="156" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="9.5">${b.label}</text>`;
+                <text x="${x + bw / 2}" y="${(y - 6).toFixed(1)}" text-anchor="middle" fill="#072852" font-family="JetBrains Mono" font-size="10" font-weight="800">${b.attr}</text>
+                <text x="${x + bw / 2}" y="156" text-anchor="middle" fill="#3F5B78" font-family="JetBrains Mono" font-size="9.5" font-weight="600">${b.label}</text>`;
             })
             .join('')}
           <defs>
             <linearGradient id="salG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#38BDF8"/>
-              <stop offset="100%" stop-color="#1D63FF"/>
+              <stop offset="0%" stop-color="#22B8CF"/>
+              <stop offset="100%" stop-color="#0A61C9"/>
             </linearGradient>
           </defs>
         </svg>`;
 
-      // Visual 03: Experience Area Curve
       const maxExp = Math.max(1, ...expBuckets.map((e) => e.attr));
       const ePts = expBuckets.map((e, i) => [24 + (i / 5) * 292, 118 - (e.attr / maxExp) * 90]);
       const eLine = ePts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
       $('#hrExpChart').innerHTML = `
         <svg viewBox="0 0 340 142">
-          <path d="${eLine} L316,118 L24,118 Z" fill="rgba(225,29,72,0.24)"/>
-          <path d="${eLine}" fill="none" stroke="#FB7185" stroke-width="2.5"/>
+          <path d="${eLine} L316,118 L24,118 Z" fill="rgba(14,148,178,0.18)"/>
+          <path d="${eLine}" fill="none" stroke="#0A61C9" stroke-width="2.6"/>
           ${ePts
             .map(
               (p, i) => `
-            <circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="#FFFFFF" stroke="#E11D48" stroke-width="2"/>
-            <text x="${p[0].toFixed(1)}" y="${(p[1] - 7).toFixed(1)}" text-anchor="middle" fill="#FFE4E6" font-family="JetBrains Mono" font-size="9.5">${expBuckets[i].attr}</text>
-            <text x="${p[0].toFixed(1)}" y="135" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="9.5">${expBuckets[i].label}</text>`
+            <circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.6" fill="#FFFFFF" stroke="#D83F87" stroke-width="2.2"/>
+            <text x="${p[0].toFixed(1)}" y="${(p[1] - 7).toFixed(1)}" text-anchor="middle" fill="#072852" font-family="JetBrains Mono" font-size="9.5" font-weight="700">${expBuckets[i].attr}</text>
+            <text x="${p[0].toFixed(1)}" y="135" text-anchor="middle" fill="#3F5B78" font-family="JetBrains Mono" font-size="9.5" font-weight="600">${expBuckets[i].label}</text>`
             )
             .join('')}
         </svg>`;
 
-      // Visual 04: Gender Split
       $('#hrGenderSplit').innerHTML = H.genders
         .map((g, idx) => {
           const gc = genderCounts[idx];
           const rate = gc.tot > 0 ? ((gc.attr / gc.tot) * 100).toFixed(1) : '0.0';
-          return `<div class="gbox"><strong>${gc.attr} <small style="font-size:12px;color:#7DD3FC">(${rate}%)</small></strong><span>${esc(g)} · ${gc.tot} Total</span></div>`;
+          return `<div class="gbox"><strong>${gc.attr} <small style="font-size:12px;color:#D83F87">(${rate}%)</small></strong><span>${esc(g)} · ${gc.tot} Total</span></div>`;
         })
         .join('');
 
-      // Visual 05: Job Role x Satisfaction (1..4)
-      const SAT_COLS = ['#E11D48', '#8B5CF6', '#38BDF8', '#10B981'];
+      const SAT_COLS = ['#D83F87', '#7C69EF', '#0E94B2', '#0D9488'];
       $('#hrRoleMatrix').innerHTML = H.jobRoles
         .map((role, idx) => ({ role, ...roleSat[idx] }))
         .filter((r) => r.tot > 0)
@@ -1136,14 +1845,13 @@
         })
         .join('');
 
-      // Visual 06: Department Headcount Treemap
       $('#hrTreemap').innerHTML = H.depts
         .map((d, idx) => ({ d, idx, ...deptCounts[idx] }))
         .sort((a, b) => b.tot - a.tot)
         .map((c) => {
           const col = PALETTE[c.idx % PALETTE.length];
           return `
-            <div class="tmap-cell" data-di="${c.idx}" style="background:linear-gradient(145deg, ${col}38, rgba(15,25,48,0.9));border-color:${col}88">
+            <div class="tmap-cell" data-di="${c.idx}" style="background:linear-gradient(145deg, ${col}1F, ${col}0D);border-color:${col}55">
               <b>${esc(c.d)}</b>
               <span>${c.tot} Staff · ${c.attr} Attr.</span>
             </div>`;
@@ -1185,7 +1893,7 @@
     renderHrBI();
   }
 
-  /* ---------------- 5C. CAMPAIGN ACTIVATION ROI & 73-CREATOR MATRIX ---------------- */
+  /* ---------------- 6C. CAMPAIGN ACTIVATION ROI & 73-CREATOR MATRIX ---------------- */
   const IMPACT_DATA = [
     {
       key: 'Blitzsol & ShopZe e-Commerce',
@@ -1291,7 +1999,7 @@
   renderCreators();
 
   /* ==========================================================================
-     6. CHAPTER 05 · COMPLETE CAREER LEDGER (INCL. NILAVRO!) & CAMPAIGNS
+     7. CHAPTER 07 · COMPLETE CAREER LEDGER (INCL. NILAVRO) & CAMPAIGNS
      ========================================================================== */
   const ROLES = [
     {
@@ -1424,10 +2132,9 @@
   });
   renderRoles('all');
 
-  /* Modal System (Clean Aspect-Ratio Padding for Images, Native MP4s & Drive Videos!) */
+  /* Modal Lightbox */
   const modal = $('#modal');
   function openModal(title, cat, html) {
-    // Pause any inline playing videos so audio never clashes
     $$('.pstage-video').forEach((v) => v.pause());
     $('#mTitle').textContent = title;
     $('#mCat').textContent = cat || '';
@@ -1467,8 +2174,8 @@
                <iframe class="modal-drive-iframe" src="${esc(url)}" allow="autoplay; fullscreen" allowfullscreen></iframe>
              </div>
              <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-               <span style="font-size:13px;color:#94A3B8;">Streaming from Google Drive Archive · Full HD</span>
-               <a class="btn btn-sapphire btn-sm" href="${esc(it.driveViewUrl || url)}" target="_blank" rel="noopener">Open in Google Drive ↗</a>
+               <span style="font-size:13px;color:#3F5B78;">Streaming from Google Drive Archive · Full HD</span>
+               <a class="btn btn-bronze btn-sm" href="${esc(it.driveViewUrl || url)}" target="_blank" rel="noopener">Open in Google Drive ↗</a>
              </div>`
           : '<p>Video preview unavailable.</p>'
       );
@@ -1479,7 +2186,7 @@
         `<div class="modal-media-frame">
            <img class="big" src="${esc(it.src)}" alt="${esc(cleanTitle(it.title))}" />
          </div>
-         ${it.desc ? `<p style="margin-top:14px;text-align:center;color:#CBD5E1;font-size:14px;">${esc(cleanTitle(it.desc))}</p>` : ''}`
+         ${it.desc ? `<p style="margin-top:14px;text-align:center;color:#3F5B78;font-size:14px;">${esc(cleanTitle(it.desc))}</p>` : ''}`
       );
     }
   }
@@ -1501,7 +2208,6 @@
     return btn;
   }
 
-  /* Flagship Campaigns */
   const camps = D.campaigns || [];
   const pGrid = $('#projectsGrid');
   if (pGrid) {
@@ -1534,7 +2240,7 @@
         `<div class="proj-modal-top">
            <div>
              <p>${esc(c.fullStory)}</p>
-             <div class="proj-tags" style="margin-top:14px;">${(c.kpis || []).map((k) => `<span style="background:rgba(255,255,255,0.08);color:#E2E8F0">${esc(k)}</span>`).join('')}</div>
+             <div class="proj-tags" style="margin-top:14px;">${(c.kpis || []).map((k) => `<span style="background:#EAF5FC;color:#072852">${esc(k)}</span>`).join('')}</div>
            </div>
            <img src="${esc(c.cover)}" alt="${esc(c.title)}" />
          </div>
@@ -1546,7 +2252,7 @@
   }
 
   /* ==========================================================================
-     7. CHAPTER 06 · DIRECT-PLAY NATIVE CINEMA & GRAND PIANO STAGE (WITH AUDIO!)
+     8. CHAPTER 08 · DIRECT-PLAY CINEMA, PIANO STAGE & 346-WORK STUDIO VAULT
      ========================================================================== */
   const PLAYABLE_FILMS = [
     {
@@ -1636,12 +2342,12 @@
     if (!pStageGrid) return;
     const list = PLAYABLE_FILMS.filter((f) => filter === 'all' || f.cat === filter);
     pStageGrid.innerHTML = list
-      .map((f, idx) => {
+      .map((f) => {
         const realIdx = PLAYABLE_FILMS.indexOf(f);
         return `
         <article class="pstage-card" data-fidx="${realIdx}">
           <div class="pstage-frame">
-            <span class="pstage-badge ${f.cat === 'piano' ? 'pstage-badge--piano' : ''}">
+            <span class="pstage-badge">
               ${icon(f.cat === 'piano' ? 'music' : 'vol')}<span>${esc(f.badge)}</span>
             </span>
             <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -1658,7 +2364,7 @@
             <h4>${esc(f.title)}</h4>
             <p>${esc(f.desc)}</p>
             <div class="pstage-foot">
-              <button type="button" class="btn btn-sapphire btn-xs js-inline-play">${icon('play')}<span>Play Inline</span></button>
+              <button type="button" class="btn btn-aegean btn-xs js-inline-play">${icon('play')}<span>Play Inline</span></button>
               <button type="button" class="btn btn-glass btn-xs js-cinema-expand">${icon('eye')}<span>Cinema</span></button>
             </div>
           </div>
@@ -1666,7 +2372,6 @@
       })
       .join('');
 
-    // Wire video events
     $$('.pstage-card', pStageGrid).forEach((card) => {
       const vid = $('.pstage-video', card);
       const inlineBtn = $('.js-inline-play', card);
@@ -1721,9 +2426,6 @@
   });
   renderPlayableStage('all');
 
-  /* ==========================================================================
-     8. 346-WORK CREATIVE STUDIO VAULT & LINKEDIN / MUSIC JOURNAL
-     ========================================================================== */
   const STUDIO_CATS = [
     ['highlights', 'Featured Highlights', (i) => i.tabs.includes('favourites') || i.tabs.includes('pro')],
     ['videos', 'Video Editing & Reels', (i) => i.type === 'video'],
@@ -1779,7 +2481,6 @@
     renderStudio(true);
   }
 
-  /* Map Journal Piano Reels directly to Local Playable MP4s too! */
   const JOURNAL_LOCAL_VIDEO = {
     '1156137205721806': 'assets/music/piano-obak-bhalobasha.mp4',
     '409122741486264': 'assets/music/piano-interstellar.mp4',
@@ -1797,7 +2498,7 @@
           const imgStyle = x.img && x.img.includes('piano-')
             ? 'object-position:50% 78%'
             : x.img && x.img.includes('li_cert')
-            ? 'object-fit:contain;background:#070D1B;padding:6px'
+            ? 'object-fit:contain;background:#EEF6FC;padding:6px'
             : '';
           return `
           <button type="button" class="jcard" data-idx="${idx}">
@@ -1842,8 +2543,8 @@
            <div>
              <p style="line-height:1.75;">${esc(x.body)}</p>
              <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">
-               ${isMojankoPost ? `<a class="btn btn-sapphire btn-sm" href="https://mojanko.surge.sh/" target="_blank" rel="noopener"><span>Play Mojanko Live</span>${icon('ext')}</a>` : ''}
-               <a class="btn btn-crimson btn-sm" href="${esc(x.url)}" target="_blank" rel="noopener">
+               ${isMojankoPost ? `<a class="btn btn-aegean btn-sm" href="https://mojanko.surge.sh/" target="_blank" rel="noopener"><span>Play Mojanko Live</span>${icon('ext')}</a>` : ''}
+               <a class="btn btn-bronze btn-sm" href="${esc(x.url)}" target="_blank" rel="noopener">
                  <span>${esc(x.urlLabel || 'Open Original Post')}</span>${icon('ext')}
                </a>
              </div>
@@ -1861,7 +2562,7 @@
   }
 
   /* ==========================================================================
-     9. CHAPTER 07 · CREDENTIALS, TROPHIES, 20 COURSES & UPDATED VISUAL CV
+     9. CHAPTER 09 · CREDENTIALS, TROPHIES, 20 COURSES & CONTACT DESK
      ========================================================================== */
   const AWARDS = [
     ['assets/pro/pro_06.jpg', 'Champion — TVC Production Competition', 'AIUB Faculty of Business Administration · Summer 2025–26', '1st Place Champion', false],
@@ -1918,11 +2619,11 @@
     openModal(
       'Isayat Hossain Khan — Updated One-Page Executive Resume',
       'Synchronized Visual CV · Marketing, Business Analytics & AIAD',
-      `<div class="modal-media-frame" style="background:#F8FAFC">
+      `<div class="modal-media-frame" style="background:#FAF8F3">
          <img class="big" src="assets/brand/Isayat_Hossain_Khan_Resume.jpg" alt="Isayat Hossain Khan Updated Resume" />
        </div>
        <div style="text-align:center;margin-top:18px;">
-         <a href="assets/brand/Isayat_Hossain_Khan_Resume.pdf" download class="btn btn-crimson">
+         <a href="assets/brand/Isayat_Hossain_Khan_Resume.pdf" download class="btn btn-bronze">
            ${icon('down')}<span>Download Updated CV (PDF)</span>
          </a>
        </div>`
@@ -1932,9 +2633,6 @@
   $('#cvThumbBtn')?.addEventListener('click', openCvModal);
   $('#heroPreviewCvBtn')?.addEventListener('click', openCvModal);
 
-  /* ==========================================================================
-     10. CONTACT DESK & ONE-CLICK EMAIL COPY
-     ========================================================================== */
   $('#copyEmailBtn')?.addEventListener('click', () => {
     navigator.clipboard
       ?.writeText('isayathossaink@gmail.com')
