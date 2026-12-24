@@ -1600,3 +1600,339 @@ body:not(.multipage-mode) .page-portal-stepper {
     text-align: center;
   }
 }
+
+/* ==========================================================================
+   10. v7.1 FINAL TOUCH-UP: UNOBSTRUCTED VIDEO STAGE, 1:1 DYNAMIC SCROLLBAR,
+       MULTI-COLOR CORPORATE ICONS & CLEAN SCANNABLE TYPOGRAPHY
+   ========================================================================== */
+:root {
+  --amber: #D99B26;
+  --amber-soft: #FEF6E4;
+  --indigo: #4F46E5;
+  --indigo-soft: #EEF2FF;
+  --emerald-rich: #059669;
+  --emerald-soft: #ECFDF5;
+  --rose-soft: #FDF2F8;
+}
+
+/* 10A. Top Nav Vector Icons & Multi-Color Badges */
+.ico-nav {
+  width: 14.5px;
+  height: 14.5px;
+  flex-shrink: 0;
+  color: var(--lagoon);
+  transition: color 0.18s ease;
+}
+.nav-link:hover .ico-nav {
+  color: var(--azure);
+}
+.nav-link.active .ico-nav {
+  color: #FFFFFF;
+}
+.nav-link span {
+  font-family: var(--font-display);
+  font-size: 12.4px;
+  color: inherit;
+}
+
+.rbadge--amber {
+  background: linear-gradient(135deg, #FEF6E4, #FDECC8);
+  border: 1px solid rgba(217, 155, 38, 0.38);
+  color: #925E09;
+}
+.rbadge--amber svg {
+  color: #C48110;
+}
+
+/* Hero KPI Cards with Color-Coded Icons */
+.tele-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.tele-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: #EAF5FC;
+  color: var(--azure);
+}
+.tele-card--emerald .tele-ico { background: var(--emerald-soft); color: var(--emerald-rich); }
+.tele-card--emerald::after { background: linear-gradient(90deg, var(--emerald-rich), #34D399); }
+.tele-card--azure .tele-ico { background: #E8F3FE; color: var(--azure); }
+.tele-card--azure::after { background: linear-gradient(90deg, var(--azure), var(--lagoon-bright)); }
+.tele-card--indigo .tele-ico { background: var(--indigo-soft); color: var(--indigo); }
+.tele-card--indigo::after { background: linear-gradient(90deg, var(--indigo), #818CF8); }
+.tele-card--amber .tele-ico { background: var(--amber-soft); color: #B7791F; }
+.tele-card--amber::after { background: linear-gradient(90deg, var(--amber), #FBBF24); }
+
+/* 6 Quick-Access Cards Distinct Multi-Color Icon Badges */
+.qlink-icon--emerald { background: var(--emerald-soft) !important; color: var(--emerald-rich) !important; border: 1px solid rgba(5, 150, 105, 0.24) !important; }
+.qlink-icon--azure   { background: #E8F3FE !important; color: var(--azure) !important; border: 1px solid rgba(10, 97, 201, 0.24) !important; }
+.qlink-icon--lagoon  { background: #E6F8FB !important; color: var(--lagoon) !important; border: 1px solid rgba(14, 148, 178, 0.26) !important; }
+.qlink-icon--amber   { background: var(--amber-soft) !important; color: #B7791F !important; border: 1px solid rgba(217, 155, 38, 0.34) !important; }
+.qlink-icon--rose    { background: var(--rose-soft) !important; color: var(--rose) !important; border: 1px solid rgba(216, 63, 135, 0.26) !important; }
+.qlink-icon--indigo  { background: var(--indigo-soft) !important; color: var(--indigo) !important; border: 1px solid rgba(79, 70, 229, 0.26) !important; }
+
+/* World Portal Card Icon Headers */
+.wp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wp-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-grid;
+  place-items: center;
+  background: #EAF5FC;
+  color: var(--azure);
+}
+.wportal--lagoon .wp-ico { background: #E6F8FB; color: var(--lagoon); }
+.wportal--iris .wp-ico   { background: var(--indigo-soft); color: var(--indigo); }
+.wportal--rose .wp-ico   { background: var(--rose-soft); color: var(--rose); }
+.wportal--amber::before  { background: linear-gradient(90deg, var(--amber), var(--emerald-rich)); }
+.wportal--amber .wp-lvl  { color: #B7791F; }
+.wportal--amber .wp-ico  { background: var(--amber-soft); color: #B7791F; }
+
+/* Panel & Certification Icons */
+.panel-icon-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.panel-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.panel-ico--azure   { background: #E8F3FE; color: var(--azure); }
+.panel-ico--emerald { background: var(--emerald-soft); color: var(--emerald-rich); }
+
+.course-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.course-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.course-ico--0 { background: #E8F3FE; color: var(--azure); }
+.course-ico--1 { background: var(--emerald-soft); color: var(--emerald-rich); }
+.course-ico--2 { background: var(--indigo-soft); color: var(--indigo); }
+.course-ico--3 { background: var(--amber-soft); color: #B7791F; }
+
+/* 10B. Clean Corporate De-Cluttering (Zero Drowsy Text Walls!) */
+.qlink-card p,
+.prod-body > p,
+.proj-body > p,
+.pstage-body > p,
+.jcard-body > p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.story-act:not(.active) p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tl-org {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tl-org svg {
+  color: var(--azure);
+  width: 15px;
+  height: 15px;
+}
+
+.tl-extra-li {
+  display: none;
+}
+.tl-card.is-expanded .tl-extra-li {
+  display: list-item;
+}
+.tl-expand-btn {
+  margin-top: 8px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #EFF7FC;
+  border: 1px solid rgba(10, 97, 201, 0.20);
+  color: var(--azure);
+  font-family: var(--font-display);
+  font-size: 11.8px;
+  font-weight: 700;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.tl-expand-btn:hover {
+  background: var(--azure);
+  color: #FFFFFF;
+}
+
+/* 10C. 1:1 Instant Zero-Lag Dynamic Mascot Scrollbar */
+.scroll-rail-line {
+  width: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1.5px solid rgba(10, 97, 201, 0.32);
+  box-shadow: inset 0 2px 4px rgba(7, 40, 82, 0.09), 0 4px 14px rgba(10, 97, 201, 0.14);
+}
+.scroll-rail-hit:hover .scroll-rail-line,
+.scroll-mascot-rail.is-scrolling .scroll-rail-line,
+.scroll-mascot-rail.is-dragging .scroll-rail-line {
+  width: 12px;
+  border-color: var(--azure);
+  box-shadow: 0 0 14px rgba(34, 184, 207, 0.45);
+}
+.scroll-rail-fill {
+  background: linear-gradient(180deg, var(--azure) 0%, var(--lagoon-bright) 45%, var(--amber) 75%, var(--rose) 100%);
+  transition: none !important;
+}
+.scroll-rail-ticks {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 3px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.scroll-rail-ticks i {
+  display: block;
+  width: 5px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(10, 97, 201, 0.32);
+}
+.scroll-mascot-runner {
+  transform: translate3d(0, var(--runner-y, 0px), 0) rotate(var(--vel-tilt, 0deg));
+  transition: none !important;
+  will-change: transform;
+}
+
+/* 10D. Full-Clarity Unobstructed Video Modal & Inline Cinema Stage */
+.modal-media-frame--cinema,
+.modal-media-frame--drive {
+  background: #0B1829 !important;
+  border: 1.5px solid rgba(14, 148, 178, 0.35) !important;
+  padding: 10px !important;
+  border-radius: 16px !important;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.modal-native-video {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 70vh;
+  min-height: 280px;
+  margin: 0 auto;
+  border-radius: 12px;
+  background: #050D18;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.modal-drive-iframe {
+  width: 100% !important;
+  aspect-ratio: auto !important;
+  height: min(72vh, 580px) !important;
+  min-height: 450px !important;
+  max-height: 74vh !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: #050D18 !important;
+}
+
+.modal-video-foot {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.pstage-frame {
+  aspect-ratio: 1 / 1.06;
+  padding: 8px;
+  background: #E5F1FA;
+}
+.pstage-inner {
+  background: #0D1F36;
+}
+.pstage-ambient {
+  filter: blur(18px) brightness(0.55) saturate(1.15);
+}
+
+@media (max-width: 1040px) {
+  .scroll-rail-line {
+    width: 7px;
+  }
+  .scroll-rail-ticks {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .scroll-rail-line {
+    width: 6px;
+  }
+  .modal-backdrop {
+    padding: 8px !important;
+  }
+  .modal-card {
+    max-height: 93vh !important;
+    border-radius: 18px !important;
+  }
+  .modal-head {
+    padding: 12px 14px !important;
+  }
+  .modal-head h3 {
+    font-size: 15px !important;
+  }
+  .modal-stage {
+    padding: 10px !important;
+  }
+  .modal-media-frame--cinema,
+  .modal-media-frame--drive {
+    padding: 6px !important;
+    border-radius: 12px !important;
+  }
+  .modal-native-video {
+    width: 100%;
+    max-height: 66vh;
+    min-height: 260px;
+  }
+  .modal-drive-iframe {
+    height: min(65vh, 500px) !important;
+    min-height: 370px !important;
+  }
+}

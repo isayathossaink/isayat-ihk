@@ -214,7 +214,8 @@
     toggleViewMode();
   });
 
-  /* ---------------- TRUE DRAGGABLE & CLICKABLE MASCOT SCROLLBAR ---------------- */
+  /* ---------------- HIGH-PRECISION 1:1 DYNAMIC MASCOT SCROLLBAR ---------------- */
+  let rafScrollPending = false;
   function getScrollMetrics() {
     const h = document.documentElement;
     const maxScroll = Math.max(1, h.scrollHeight - window.innerHeight);
@@ -225,30 +226,36 @@
   }
 
   function scrollToRatio(ratio, smooth = false) {
-    const clamped = Math.max(0, Math.min(1, ratio));
+    let clamped = Math.max(0, Math.min(1, ratio));
+    if (clamped < 0.025) clamped = 0;
+    if (clamped > 0.975) clamped = 1;
     const { maxScroll } = getScrollMetrics();
     window.scrollTo({ top: clamped * maxScroll, behavior: smooth ? 'smooth' : 'auto' });
   }
 
-  function updateScrollTelemetry() {
+  function applyScrollFrame() {
+    rafScrollPending = false;
     const curY = window.scrollY || 0;
     const { maxScroll, travel } = getScrollMetrics();
     const ratio = Math.max(0, Math.min(1, curY / maxScroll));
     const pctNum = Math.round(ratio * 100);
-    const pct = (ratio * 100).toFixed(1);
+    const pct = (ratio * 100).toFixed(2);
 
     if (prog) prog.style.width = pct + '%';
     if (railFill) railFill.style.height = pct + '%';
 
     if (mascotRail && mascotBtn) {
-      mascotBtn.style.setProperty('--runner-y', (ratio * travel).toFixed(1) + 'px');
+      mascotBtn.style.setProperty('--runner-y', (ratio * travel).toFixed(2) + 'px');
       mascotBtn.setAttribute('aria-valuenow', String(pctNum));
 
       const delta = curY - lastScrollY;
       const curPageObj = PAGES.find((p) => p.id === activePageId) || PAGES[0];
-      if (Math.abs(delta) > 1) {
+      if (Math.abs(delta) > 0.5) {
         const goingDown = delta > 0;
+        const velTilt = Math.max(-10, Math.min(10, delta * 0.18));
+        mascotBtn.style.setProperty('--vel-tilt', velTilt.toFixed(1) + 'deg');
         mascotBtn.classList.add('is-running');
+        mascotRail.classList.add('is-scrolling');
         mascotBtn.classList.toggle('dir-down', goingDown);
         mascotBtn.classList.toggle('dir-up', !goingDown);
         if (runnerSpeech) {
@@ -256,8 +263,10 @@
         }
         clearTimeout(scrollStopTimer);
         scrollStopTimer = setTimeout(() => {
+          mascotBtn.style.setProperty('--vel-tilt', '0deg');
+          mascotRail.classList.remove('is-scrolling');
           if (!isDraggingScrollbar) mascotBtn.classList.remove('is-running');
-        }, 220);
+        }, 160);
       } else if (runnerSpeech && !isDraggingScrollbar) {
         runnerSpeech.textContent = `${pctNum}% · ${curPageObj.short}`;
       }
@@ -265,8 +274,28 @@
     lastScrollY = curY;
   }
 
+  function updateScrollTelemetry() {
+    if (isDraggingScrollbar) {
+      applyScrollFrame();
+      return;
+    }
+    if (!rafScrollPending) {
+      rafScrollPending = true;
+      requestAnimationFrame(applyScrollFrame);
+    }
+  }
+
   addEventListener('scroll', updateScrollTelemetry, { passive: true });
   addEventListener('resize', updateScrollTelemetry, { passive: true });
+
+  // Forward wheel events smoothly if cursor hovers directly over the scrollbar rail
+  mascotRail?.addEventListener(
+    'wheel',
+    (e) => {
+      window.scrollBy({ top: e.deltaY, behavior: 'auto' });
+    },
+    { passive: true }
+  );
 
   // Dragging Mascot Thumb Directly like a Native Scrollbar Thumb!
   mascotBtn?.addEventListener('pointerdown', (e) => {
@@ -2106,23 +2135,43 @@
     if (!expList) return;
     const items = ROLES.filter((r) => filter === 'all' || r.cat === filter);
     expList.innerHTML = items
-      .map(
-        (r) => `
+      .map((r) => {
+        const primaryPt = r.pts[0] || '';
+        const extraPts = r.pts.slice(1);
+        return `
       <article class="tl-card">
         <div class="tl-logo-box">
           ${r.logo ? `<img src="${esc(r.logo)}" alt="${esc(r.org)}" loading="lazy" />` : `<span class="tl-logo-monogram">${esc(r.org.slice(0, 2))}</span>`}
         </div>
         <div class="tl-content">
           <div class="tl-top">
-            <strong class="tl-org">${esc(r.org)}</strong>
+            <strong class="tl-org">${icon(r.cat === 'work' ? 'brief' : 'spark')}<span>${esc(r.org)}</span></strong>
             <span class="tl-period ${r.cat === 'work' ? 'tl-period--crimson' : ''}">${esc(r.when)}</span>
           </div>
           <h3>${esc(r.role)}</h3>
-          <ul>${r.pts.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+          <ul class="tl-bullets">
+            <li>${esc(primaryPt)}</li>
+            ${extraPts.map((p) => `<li class="tl-extra-li">${esc(p)}</li>`).join('')}
+          </ul>
+          ${
+            extraPts.length
+              ? `<button type="button" class="tl-expand-btn" data-count="${extraPts.length}">+ ${extraPts.length} more achievement${extraPts.length > 1 ? 's' : ''} ▾</button>`
+              : ''
+          }
         </div>
-      </article>`
-      )
+      </article>`;
+      })
       .join('');
+
+    $$('.tl-expand-btn', expList).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const card = btn.closest('.tl-card');
+        const open = card.classList.toggle('is-expanded');
+        const cnt = btn.dataset.count;
+        btn.textContent = open ? 'Show compact summary ▴' : `+ ${cnt} more achievement${cnt > 1 ? 's' : ''} ▾`;
+        setTimeout(updateScrollTelemetry, 40);
+      });
+    });
   }
   $$('#expTabs .fpill').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2153,14 +2202,68 @@
 
   const cleanTitle = (t) => String(t || '').replace(/\s*[—-]\s*Original file:.*$/i, '');
 
+  // Direct Native MP4 Lookup Table (instant HTML5 video playback without Drive iframe clutter!)
+  const REPO_CDN = 'https://isayathossaink.github.io/isayat-ihk/';
+  const DIRECT_MP4_FILES = {
+    'AQMe3PJq_1yPdXejDc0rxjIk1nnUIxRkfQRDJ-eCWs89Vp2pAoNfzcGvt3fG_aiwKyirjB0SBddO5Lfo3S3X6X0FrGdsxGHVM5JkS2QRb-Pn5Q.mp4': 'assets/drive/favourites/Copy of AQMe3PJq_1yPdXejDc0rxjIk1nnUIxRkfQRDJ-eCWs89Vp2pAoNfzcGvt3fG_aiwKyirjB0SBddO5Lfo3S3X6X0FrGdsxGHVM5JkS2QRb-Pn5Q.mp4',
+    'AQMKf9eqLvROUNezPxCO5ks_1xKxl5weIRzawA3AKdeYMOMI3nC1oUfICiMJ5js5pdoy1BljgrcfoSXYP3JIgmg.mp4': 'assets/drive/shopze/AQMKf9eqLvROUNezPxCO5ks_1xKxl5weIRzawA3AKdeYMOMI3nC1oUfICiMJ5js5pdoy1BljgrcfoSXYP3JIgmg.mp4',
+    'AQMp26o1dFX55Ab6aCYabwyU03PEjoRD6KwPZRsTq8sGRrLkVf7BaOGhPKzvbrUsAOwnC_X-8x-mv35hUUfoiQxADpVvOtW2BMwvGeD-IOsgTg.mp4': 'assets/drive/shopze/AQMp26o1dFX55Ab6aCYabwyU03PEjoRD6KwPZRsTq8sGRrLkVf7BaOGhPKzvbrUsAOwnC_X-8x-mv35hUUfoiQxADpVvOtW2BMwvGeD-IOsgTg.mp4',
+    'AQMTPqQaSfhhktOB-w5-Tqq4JL2uQy_s3f5u6QhGyEqqheguxADW0emOAVO_iHHLlwretVNGWQm30Ng0lzOumx16.mp4': 'assets/drive/shopze/AQMTPqQaSfhhktOB-w5-Tqq4JL2uQy_s3f5u6QhGyEqqheguxADW0emOAVO_iHHLlwretVNGWQm30Ng0lzOumx16.mp4',
+    'AQN-dNz6TSZnMNN4nZAmu4Jrjim7rYBQsbyB72Qyy_RGV8-YlZX9NMbCsXFSs85NPwImONIUm3-pWt3sQj_NngC3.mp4': 'assets/drive/shopze/AQN-dNz6TSZnMNN4nZAmu4Jrjim7rYBQsbyB72Qyy_RGV8-YlZX9NMbCsXFSs85NPwImONIUm3-pWt3sQj_NngC3.mp4',
+    'AQN7JT-M9ixQunFr6ZyQnVMC_bvbdZ19w1bgelRiQ_p9f9j6gKPAhDH-7GPre02Hqb5IuoUSFq88sfvORZX9lAWLSdPcslgLyEW2eY3dIlCdmg.mp4': 'assets/drive/shopze/AQN7JT-M9ixQunFr6ZyQnVMC_bvbdZ19w1bgelRiQ_p9f9j6gKPAhDH-7GPre02Hqb5IuoUSFq88sfvORZX9lAWLSdPcslgLyEW2eY3dIlCdmg.mp4',
+    'AQN9PDcQ7Oc01ZDannFQQkSPxTlk-hfq8HQhdxsjh79pSCHMTtI7D5XMZJ7Sby8O6EAX9E8ztAyCePk9pHmADlc.mp4': 'assets/drive/shopze/AQN9PDcQ7Oc01ZDannFQQkSPxTlk-hfq8HQhdxsjh79pSCHMTtI7D5XMZJ7Sby8O6EAX9E8ztAyCePk9pHmADlc.mp4',
+    'AQNc5kehadhrH6vX2Dvyp4w901FNh8gf8zQWr8637YvFgNjSl680Vp6KW-ye8hNJy2A9-PqJ7tEGt7UrbDJcPjO8.mp4': 'assets/drive/shopze/AQNc5kehadhrH6vX2Dvyp4w901FNh8gf8zQWr8637YvFgNjSl680Vp6KW-ye8hNJy2A9-PqJ7tEGt7UrbDJcPjO8.mp4',
+    'AQNVjJHhOEjBxLWOjVH03EaOij1_q_62e0xDcTl_U6ZmmNc_No0S7NdLgpLrDE5wf6YYKGCw3hbl_kV_3Uiyulk.mp4': 'assets/drive/shopze/AQNVjJHhOEjBxLWOjVH03EaOij1_q_62e0xDcTl_U6ZmmNc_No0S7NdLgpLrDE5wf6YYKGCw3hbl_kV_3Uiyulk.mp4',
+    'AQO-vl5o82l_UM13ZETqZNTSrN8nnHo4rU4vmDXvMBjo-k1J1hdCpfFpeywnRtROSjIe5nJjIL16S04ru4Y7IkU2r2vACJK3XLF_G4XbhBYNSw.mp4': 'assets/drive/shopze/AQO-vl5o82l_UM13ZETqZNTSrN8nnHo4rU4vmDXvMBjo-k1J1hdCpfFpeywnRtROSjIe5nJjIL16S04ru4Y7IkU2r2vACJK3XLF_G4XbhBYNSw.mp4',
+    'AQOjZENWUiNJyYjyy9KktWZ6NLNbg1zQ710oCD4YYPssty2tjxHO81xSzl3Uqo_SizT7GmJOzYzlc5x_Vj5JEAhTcGp6C0q0u1lZ8CQG6gSMOw.mp4': 'assets/drive/shopze/AQOjZENWUiNJyYjyy9KktWZ6NLNbg1zQ710oCD4YYPssty2tjxHO81xSzl3Uqo_SizT7GmJOzYzlc5x_Vj5JEAhTcGp6C0q0u1lZ8CQG6gSMOw.mp4',
+    'AQOwRSCBB0Jr1t0gD5ZoKandgSNWtTZfuMscikk-x05P_97INHXY_wJYSfQHIzQlZOIH-NtOv6H7TPkJCY-O6-8R.mp4': 'assets/drive/shopze/AQOwRSCBB0Jr1t0gD5ZoKandgSNWtTZfuMscikk-x05P_97INHXY_wJYSfQHIzQlZOIH-NtOv6H7TPkJCY-O6-8R.mp4',
+    'AQOZ4P_WdbJFqmCPlvRRBHIGFpLH09VO-_nBI7JA96udSZPNy3ktSKnDDfqhkYm86tRVNAxRIyGsjT9mpObxE_-p.mp4': 'assets/drive/shopze/AQOZ4P_WdbJFqmCPlvRRBHIGFpLH09VO-_nBI7JA96udSZPNy3ktSKnDDfqhkYm86tRVNAxRIyGsjT9mpObxE_-p.mp4',
+    'AQP4-uKFY_GAVxVb-ZEDnLmMfKS41UvGOZ9dlLU31QAC2fz-3hMML_oon034luwCcQBYjwGegitLOwdEZpvKY4nN.mp4': 'assets/drive/shopze/AQP4-uKFY_GAVxVb-ZEDnLmMfKS41UvGOZ9dlLU31QAC2fz-3hMML_oon034luwCcQBYjwGegitLOwdEZpvKY4nN.mp4',
+    'AQPCFqO3FzKfK_c2yqSj8aSXNtfp3WrEjEKwKuRloDWgBLiR8U7iQP1Cmx6q3hmYcO3UiPnQM0TgC4hqGbUt6Og.mp4': 'assets/drive/shopze/AQPCFqO3FzKfK_c2yqSj8aSXNtfp3WrEjEKwKuRloDWgBLiR8U7iQP1Cmx6q3hmYcO3UiPnQM0TgC4hqGbUt6Og.mp4',
+    'AQPiX0Jm5JcwgqoKrG64O07XwGzLbUW7WDNs2d_d4Rc2AztBnbXWDYHSEMTFmb-lGZnMH9dwb9H0qemGEb-WUwWC.mp4': 'assets/drive/shopze/AQPiX0Jm5JcwgqoKrG64O07XwGzLbUW7WDNs2d_d4Rc2AztBnbXWDYHSEMTFmb-lGZnMH9dwb9H0qemGEb-WUwWC.mp4',
+    'AQPvL4lwDLXioFH0J46cnmaYKlLpxu_uPtv8xexzJR7PEafZlhIccx2C5LNqmg1H_yBghnAvWePZ8LuBu-Mn_o3W.mp4': 'assets/drive/shopze/AQPvL4lwDLXioFH0J46cnmaYKlLpxu_uPtv8xexzJR7PEafZlhIccx2C5LNqmg1H_yBghnAvWePZ8LuBu-Mn_o3W.mp4',
+    'AQPXf1dWp63b5HbHBN5PQTLh3MmYT5Iq-F2C-CsxDpHSO3KfKWrMEHK9IrR_zpjfwuS0tOZepP4k4reHvdRIQZzv.mp4': 'assets/drive/shopze/AQPXf1dWp63b5HbHBN5PQTLh3MmYT5Iq-F2C-CsxDpHSO3KfKWrMEHK9IrR_zpjfwuS0tOZepP4k4reHvdRIQZzv.mp4'
+  };
+
+  function resolveDirectMp4(it) {
+    if (it.localVideo) return it.localVideo;
+    const desc = String(it.desc || '');
+    const title = String(it.title || '');
+    if (desc.includes('Original file:')) {
+      const orig = desc.split('Original file:').pop().trim();
+      const bare = orig.replace(/^Copy of\s+/i, '').trim();
+      if (DIRECT_MP4_FILES[orig]) return DIRECT_MP4_FILES[orig];
+      if (DIRECT_MP4_FILES[bare]) return DIRECT_MP4_FILES[bare];
+    }
+    if (/PVM Podcast/i.test(title + desc)) return 'assets/videos/pvm-podcast.mp4';
+    if (/PVM reel/i.test(title + desc)) return 'assets/videos/pvm-elevate-reel.mp4';
+    if (/SMC SAFETY KIT TVC/i.test(title + desc)) return 'assets/hero/smc-clip.mp4';
+    return null;
+  }
+
   function openMediaItem(it) {
-    if (it.localVideo) {
+    const directMp4 = resolveDirectMp4(it);
+    if (directMp4) {
+      const encodedRel = directMp4.split('/').map((seg) => encodeURIComponent(seg)).join('/');
+      const cdnUrl = REPO_CDN + encodedRel;
+      const driveLink = it.driveViewUrl || it.drivePreviewUrl || '';
       openModal(
         cleanTitle(it.title),
         it.category,
-        `<div class="modal-media-frame">
-           <video src="${esc(it.localVideo)}" poster="${esc(it.poster || it.thumb || '')}" controls autoplay playsinline></video>
-         </div>`
+        `<div class="modal-media-frame modal-media-frame--cinema">
+           <video class="modal-native-video" poster="${esc(it.poster || it.thumb || '')}" controls autoplay playsinline preload="auto">
+             <source src="${esc(encodedRel)}" type="video/mp4" />
+             <source src="${esc(cdnUrl)}" type="video/mp4" />
+           </video>
+         </div>
+         ${
+           driveLink
+             ? `<div class="modal-video-foot">
+                  <span>Instant HD Playback · Native Video &amp; Audio</span>
+                  <a class="btn btn-bronze btn-xs" href="${esc(driveLink)}" target="_blank" rel="noopener"><span>Open in Google Drive</span>${icon('ext')}</a>
+                </div>`
+             : ''
+         }`
       );
       return;
     }
@@ -2170,12 +2273,12 @@
         cleanTitle(it.title),
         it.category,
         url
-          ? `<div class="modal-media-frame">
+          ? `<div class="modal-media-frame modal-media-frame--drive">
                <iframe class="modal-drive-iframe" src="${esc(url)}" allow="autoplay; fullscreen" allowfullscreen></iframe>
              </div>
-             <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-               <span style="font-size:13px;color:#3F5B78;">Streaming from Google Drive Archive · Full HD</span>
-               <a class="btn btn-bronze btn-sm" href="${esc(it.driveViewUrl || url)}" target="_blank" rel="noopener">Open in Google Drive ↗</a>
+             <div class="modal-video-foot">
+               <span>Full-Viewport Cinema Stream · Google Drive HD</span>
+               <a class="btn btn-bronze btn-xs" href="${esc(it.driveViewUrl || url)}" target="_blank" rel="noopener"><span>Open in Google Drive</span>${icon('ext')}</a>
              </div>`
           : '<p>Video preview unavailable.</p>'
       );
@@ -2604,9 +2707,12 @@
   if (cGrid) {
     cGrid.innerHTML = (D.courses || [])
       .map(
-        (c) => `
+        (c, i) => `
       <div class="course-card">
-        <b>${esc(c.name)}</b>
+        <div class="course-head">
+          <span class="course-ico course-ico--${i % 4}">${icon('shield')}</span>
+          <b>${esc(c.name)}</b>
+        </div>
         <span>${esc(c.issuer || '')}</span>
         <em>${esc(c.date || '')}${c.credentialId ? ' · ID ' + esc(c.credentialId) : ''}</em>
         ${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">Verify Credential ↗</a>` : ''}

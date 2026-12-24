@@ -180,12 +180,12 @@
       </a>
 
       <nav class="main-nav" aria-label="Portfolio Multi-Page Worlds">
-        <a href="index.html" data-page-link="overview" class="nav-link active"><span>01</span>Overview</a>
-        <a href="mascot.html" data-page-link="mascot" class="nav-link"><span>02</span>360° AI</a>
-        <a href="projects.html" data-page-link="apps" class="nav-link"><span>03</span>Story &amp; Apps</a>
-        <a href="analytics.html" data-page-link="analytics" class="nav-link"><span>04</span>BI Hub</a>
-        <a href="experience.html" data-page-link="career" class="nav-link"><span>05</span>Career &amp; Cinema</a>
-        <a href="cv.html" data-page-link="cv" class="nav-link"><span>06</span>Visual CV</a>
+        <a href="index.html" data-page-link="overview" class="nav-link active"><svg class="ico-nav"><use href="#i-home"/></svg><span>Overview</span></a>
+        <a href="mascot.html" data-page-link="mascot" class="nav-link"><svg class="ico-nav"><use href="#i-bot"/></svg><span>360° AI</span></a>
+        <a href="projects.html" data-page-link="apps" class="nav-link"><svg class="ico-nav"><use href="#i-layers"/></svg><span>Story &amp; Apps</span></a>
+        <a href="analytics.html" data-page-link="analytics" class="nav-link"><svg class="ico-nav"><use href="#i-chart"/></svg><span>BI Hub</span></a>
+        <a href="experience.html" data-page-link="career" class="nav-link"><svg class="ico-nav"><use href="#i-film"/></svg><span>Career &amp; Cinema</span></a>
+        <a href="cv.html" data-page-link="cv" class="nav-link"><svg class="ico-nav"><use href="#i-award"/></svg><span>Visual CV</span></a>
       </nav>
 
       <div class="header-actions">
@@ -205,13 +205,14 @@
 
   <!-- ==================== TRUE DRAGGABLE & CLICKABLE MASCOT SCROLLBAR ==================== -->
   <aside class="scroll-mascot-rail" id="scrollMascotRail" aria-label="Interactive Custom Mascot Scrollbar">
-    <div class="scroll-rail-hit" id="scrollRailHit" title="Click or drag anywhere on track to scroll">
+    <div class="scroll-rail-hit" id="scrollRailHit" title="Click or drag anywhere on track to scroll instantly">
+      <div class="scroll-rail-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="scroll-rail-line">
         <div class="scroll-rail-fill" id="scrollRailFill"></div>
       </div>
     </div>
-    <div class="scroll-mascot-runner" id="scrollMascotBtn" role="slider" tabindex="0" aria-label="Drag Isayat Mascot Up or Down to Scroll Page" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Drag up or down to scroll page! Double-click to open 360° AI Studio">
-      <span class="runner-speech" id="runnerSpeech">0% · Drag Scroll</span>
+    <div class="scroll-mascot-runner" id="scrollMascotBtn" role="slider" tabindex="0" aria-label="Drag Isayat Mascot Up or Down to Scroll Page" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Drag up or down to scroll! Double-click to open 360° AI Studio">
+      <span class="runner-speech" id="runnerSpeech">0% · Scroll</span>
       <span class="runner-speedlines" aria-hidden="true"><i></i><i></i><i></i></span>
       <img src="assets/mascot/mascot-runner.png" alt="Isayat Mascot Scrollbar Thumb" class="runner-sprite" draggable="false" />
     </div>
@@ -281,13 +282,13 @@
           </h1>
 
           <p class="hero-lead">
-            Bridging <strong>FMCG brand activation</strong>, <strong>omnichannel &amp; e-commerce analytics</strong>, <strong>Power BI / Excel VBA automation</strong>, and <strong>LLM-Driven Development (AIAD)</strong> — turning raw market data into high-converting campaigns, live digital products, and commercial cinema in Bangladesh.
+            Turning <strong>FMCG brand activation</strong>, <strong>e-commerce analytics</strong>, and <strong>Power BI / Excel VBA automation</strong> into measurable commercial growth and shipped AI-assisted platforms in Bangladesh.
           </p>
 
           <div class="hero-role-badges">
             <span class="rbadge rbadge--bronze"><svg class="ico"><use href="#i-spark"/></svg>Nestlé Bangladesh · YOUth Influencer</span>
             <span class="rbadge rbadge--aegean"><svg class="ico"><use href="#i-award"/></svg>Perfetti Van Melle · Elevate 2.0</span>
-            <span class="rbadge rbadge--navy"><svg class="ico"><use href="#i-trophy"/></svg>SMC Safety Kit · TVC Champion</span>
+            <span class="rbadge rbadge--amber"><svg class="ico"><use href="#i-trophy"/></svg>SMC Safety Kit · TVC Champion</span>
           </div>
 
           <div class="hero-actions">
@@ -303,20 +304,20 @@
           </div>
 
           <div class="hero-telemetry-grid">
-            <div class="tele-card">
-              <strong>+83%</strong>
+            <div class="tele-card tele-card--emerald">
+              <div class="tele-head"><span class="tele-ico"><svg class="ico"><use href="#i-trend"/></svg></span><strong>+83%</strong></div>
               <span>Social Views Lift · Wanderlust</span>
             </div>
-            <div class="tele-card">
-              <strong>92%</strong>
+            <div class="tele-card tele-card--azure">
+              <div class="tele-head"><span class="tele-ico"><svg class="ico"><use href="#i-spark"/></svg></span><strong>92%</strong></div>
               <span>Brand Engagement · ShopZe</span>
             </div>
-            <div class="tele-card">
-              <strong>35+</strong>
+            <div class="tele-card tele-card--indigo">
+              <div class="tele-head"><span class="tele-ico"><svg class="ico"><use href="#i-cart"/></svg></span><strong>35+</strong></div>
               <span>e-Commerce Vendors Onboarded</span>
             </div>
-            <div class="tele-card">
-              <strong>15,368</strong>
+            <div class="tele-card tele-card--amber">
+              <div class="tele-head"><span class="tele-ico"><svg class="ico"><use href="#i-chart"/></svg></span><strong>15,368</strong></div>
               <span>Modeled FMCG Sales Rows</span>
             </div>
           </div>
@@ -401,11 +402,11 @@
           <!-- 1. eCommerce & Sales Dashboard (Self-Built, Dummy Data) -->
           <article class="qlink-card reveal-up">
             <div class="qlink-top">
-              <span class="qlink-icon qlink-icon--aegean"><svg class="ico-lg"><use href="#i-chart"/></svg></span>
+              <span class="qlink-icon qlink-icon--emerald"><svg class="ico-lg"><use href="#i-chart"/></svg></span>
               <span class="qlink-num">01 · BI &amp; ANALYTICS</span>
             </div>
             <h3>eCommerce &amp; Sales Dashboard <small>(Self-Built, Dummy Data)</small></h3>
-            <p>Complete self-built Excel VBA automated sales &amp; e-commerce dashboard workbook and Power BI `.pbix` models hosted on Google Drive.</p>
+            <p>Self-built Excel VBA sales automation workbook &amp; Power BI `.pbix` dashboards on Google Drive.</p>
             <div class="qlink-url-pill">drive.google.com · Self-Built BI Folder</div>
             <div class="qlink-actions">
               <a href="https://drive.google.com/drive/folders/1MI-71p4xwqNktI3s9Xor7rL42ej6hfh-?usp=sharing" target="_blank" rel="noopener" class="btn btn-bronze btn-sm">
@@ -420,11 +421,11 @@
           <!-- 2. Portfolio Website -->
           <article class="qlink-card reveal-up">
             <div class="qlink-top">
-              <span class="qlink-icon qlink-icon--bronze"><svg class="ico-lg"><use href="#i-globe"/></svg></span>
+              <span class="qlink-icon qlink-icon--azure"><svg class="ico-lg"><use href="#i-globe"/></svg></span>
               <span class="qlink-num">02 · OFFICIAL URL</span>
             </div>
             <h3>Portfolio Website <small>(Primary Live Production)</small></h3>
-            <p>Permanent public portfolio, interactive visual CV, live BI command center, and 360° AI concierge of Isayat Hossain Khan (`IHK`).</p>
+            <p>Official multi-page portfolio, visual CV, BI command center &amp; 360° AI concierge (`IHK`).</p>
             <div class="qlink-url-pill">https://isayat-ihk.netlify.app/</div>
             <div class="qlink-actions">
               <a href="https://isayat-ihk.netlify.app/" target="_blank" rel="noopener" class="btn btn-aegean btn-sm">
@@ -439,11 +440,11 @@
           <!-- 3. FishMingo eCommerce Platform -->
           <article class="qlink-card reveal-up">
             <div class="qlink-top">
-              <span class="qlink-icon qlink-icon--aegean"><svg class="ico-lg"><use href="#i-cart"/></svg></span>
+              <span class="qlink-icon qlink-icon--lagoon"><svg class="ico-lg"><use href="#i-cart"/></svg></span>
               <span class="qlink-num">03 · LIVE STOREFRONT</span>
             </div>
             <h3>FishMingo eCommerce Platform <small>(AI-Assisted Development)</small></h3>
-            <p>Production seafood e-commerce storefront featuring 48+ SKUs, batch QR lab-test traceability, export cinema, and live cart checkout.</p>
+            <p>Live seafood e-commerce storefront with 48+ SKUs, QR lab traceability &amp; cart checkout.</p>
             <div class="qlink-url-pill">https://fishmingo.fishmingo.workers.dev/</div>
             <div class="qlink-actions">
               <a href="https://fishmingo.fishmingo.workers.dev/" target="_blank" rel="noopener" class="btn btn-bronze btn-sm">
@@ -458,11 +459,11 @@
           <!-- 4. FishMingo Admin Panel (With Username: Sadman / Password: 12345678) -->
           <article class="qlink-card qlink-card--highlight reveal-up">
             <div class="qlink-top">
-              <span class="qlink-icon qlink-icon--bronze"><svg class="ico-lg"><use href="#i-key"/></svg></span>
+              <span class="qlink-icon qlink-icon--amber"><svg class="ico-lg"><use href="#i-key"/></svg></span>
               <span class="qlink-num">04 · MERCHANT ERP + DEMO LOGIN</span>
             </div>
             <h3>FishMingo Admin Panel <small>(AI-Assisted Development)</small></h3>
-            <p>Live backoffice ERP for catalog pricing, stock control, QR certificates &amp; orders. Authorized demo login:</p>
+            <p>Merchant ERP for catalog pricing, stock &amp; order control. Authorized demo login:</p>
             <div class="qlink-creds">
               <div class="qcred-pill">
                 <span>User: <code>Sadman</code></span>
@@ -486,11 +487,11 @@
           <!-- 5. Designs, Reels & Activation Creatives (Google Drive) -->
           <article class="qlink-card reveal-up">
             <div class="qlink-top">
-              <span class="qlink-icon qlink-icon--aegean"><svg class="ico-lg"><use href="#i-film"/></svg></span>
+              <span class="qlink-icon qlink-icon--rose"><svg class="ico-lg"><use href="#i-film"/></svg></span>
               <span class="qlink-num">05 · MASTER CREATIVE DRIVE</span>
             </div>
             <h3>Designs, Reels &amp; Activation Creatives <small>(Google Drive)</small></h3>
-            <p>Full master archive of 346+ brand posters, X-banners, commercial reels, podcasts, and TVC productions for Nestlé, PVM, SMC, ShopZe &amp; Wanderlust.</p>
+            <p>346+ brand posters, X-banners, commercial reels &amp; TVC productions across FMCG brands.</p>
             <div class="qlink-url-pill">drive.google.com · 346+ Creatives Archive</div>
             <div class="qlink-actions">
               <a href="https://drive.google.com/drive/folders/1hYnoJ_pH4JJcyNvAEEBF7hX1WmLRiJAZ" target="_blank" rel="noopener" class="btn btn-aegean btn-sm">
@@ -505,11 +506,11 @@
           <!-- 6. Mojanko Educational Game -->
           <article class="qlink-card reveal-up">
             <div class="qlink-top">
-              <span class="qlink-icon qlink-icon--bronze"><svg class="ico-lg"><use href="#i-gamepad"/></svg></span>
+              <span class="qlink-icon qlink-icon--indigo"><svg class="ico-lg"><use href="#i-gamepad"/></svg></span>
               <span class="qlink-num">06 · EDTECH WEB ARCADE</span>
             </div>
             <h3>Mojanko Educational Game <small>(AI-Assisted Development)</small></h3>
-            <p>120+ playable mini-games gated by adaptive arithmetic puzzles — turning children’s screen time into active learning (`মজাঙ্ক`).</p>
+            <p>120+ HTML5 mini-games unlocked by adaptive math puzzles (`মজাঙ্ক`).</p>
             <div class="qlink-url-pill">https://mojanko.surge.sh/</div>
             <div class="qlink-actions">
               <a href="https://mojanko.surge.sh/" target="_blank" rel="noopener" class="btn btn-bronze btn-sm">
@@ -525,35 +526,35 @@
         <!-- Interactive 6-Page World Portal Launcher (Gaming + MNC Multi-Page Hub) -->
         <div class="world-portal-hub">
           <div class="wph-head">
-            <span class="eyebrow"><span class="eyebrow-dot"></span>INTERACTIVE MULTI-PAGE NAVIGATION</span>
-            <h3>Jump into any <span>Portfolio World</span>.</h3>
-            <p>Explore dedicated light-themed interactive pages — or switch to continuous scroll anytime from the header.</p>
+            <span class="eyebrow"><span class="eyebrow-dot"></span>INTERACTIVE MULTI-PAGE DIRECTORY</span>
+            <h3>Explore All <span>6 Portfolio Pages</span>.</h3>
+            <p>Focused, clutter-free executive pages — click any module below to open.</p>
           </div>
           <div class="world-portal-grid">
             <a href="mascot.html" data-page-link="mascot" class="wportal-card wportal--azure">
-              <span class="wp-lvl">PAGE 02 · INTERACTIVE</span>
-              <strong>360° Mascot &amp; Ask Isayat AI</strong>
-              <span>Spin my HD 3D mascot 360° &amp; interview my personal AI concierge →</span>
+              <div class="wp-top"><span class="wp-ico"><svg class="ico"><use href="#i-bot"/></svg></span><span class="wp-lvl">PAGE 02</span></div>
+              <strong>360° Mascot &amp; AI</strong>
+              <span>Rotate HD mascot 360° &amp; interview AI →</span>
             </a>
             <a href="projects.html" data-page-link="apps" class="wportal-card wportal--lagoon">
-              <span class="wp-lvl">PAGE 03 · LIVE APPS</span>
-              <strong>5-Act Story, FishMingo &amp; Mojanko</strong>
-              <span>Interactive biography radar + live playable apps &amp; Admin ERP →</span>
+              <div class="wp-top"><span class="wp-ico"><svg class="ico"><use href="#i-gamepad"/></svg></span><span class="wp-lvl">PAGE 03</span></div>
+              <strong>Story &amp; Live Apps</strong>
+              <span>5-Act Radar, FishMingo &amp; Mojanko →</span>
             </a>
             <a href="analytics.html" data-page-link="analytics" class="wportal-card wportal--iris">
-              <span class="wp-lvl">PAGE 04 · BI STUDIO</span>
-              <strong>Power BI &amp; Excel VBA Command Hub</strong>
-              <span>15,368-row sales cube, live VBA macro simulator &amp; 1,480-staff DAX →</span>
+              <div class="wp-top"><span class="wp-ico"><svg class="ico"><use href="#i-chart"/></svg></span><span class="wp-lvl">PAGE 04</span></div>
+              <strong>Power BI &amp; VBA Hub</strong>
+              <span>15,368 sales rows &amp; 1,480 HR DAX →</span>
             </a>
             <a href="experience.html" data-page-link="career" class="wportal-card wportal--rose">
-              <span class="wp-lvl">PAGE 05 · CAREER &amp; STAGE</span>
-              <strong>FMCG Career, Reels &amp; Grand Piano</strong>
-              <span>Nestlé, PVM, Blitzsol, Nilavro, Wanderlust, 8 films &amp; 346 works →</span>
+              <div class="wp-top"><span class="wp-ico"><svg class="ico"><use href="#i-film"/></svg></span><span class="wp-lvl">PAGE 05</span></div>
+              <strong>Career &amp; Cinema</strong>
+              <span>FMCG roles, reels, piano &amp; 346 works →</span>
             </a>
-            <a href="cv.html" data-page-link="cv" class="wportal-card wportal--emerald">
-              <span class="wp-lvl">PAGE 06 · CREDENTIALS</span>
-              <strong>Visual CV, Trophies &amp; Recruiter Desk</strong>
-              <span>Updated 1-page resume, 20 licenses, crests &amp; direct interview desk →</span>
+            <a href="cv.html" data-page-link="cv" class="wportal-card wportal--amber">
+              <div class="wp-top"><span class="wp-ico"><svg class="ico"><use href="#i-trophy"/></svg></span><span class="wp-lvl">PAGE 06</span></div>
+              <strong>Visual CV &amp; Awards</strong>
+              <span>1-page CV, 20 licenses &amp; contact →</span>
             </a>
           </div>
         </div>
@@ -1384,7 +1385,7 @@
         <!-- Academic Background & Executive References -->
         <div class="edu-refs-split" style="margin-top:48px;">
           <div class="info-panel">
-            <h3>Academic Background</h3>
+            <h3 class="panel-icon-title"><span class="panel-ico panel-ico--azure"><svg class="ico"><use href="#i-award"/></svg></span>Academic Background</h3>
             <div class="edu-item">
               <img src="assets/prev/edu-aiub.jpg" alt="AIUB" class="edu-logo" loading="lazy" />
               <div><b>American International University-Bangladesh (AIUB)</b><span>BBA · Double-Major in Marketing &amp; Business Analytics</span></div>
@@ -1403,7 +1404,7 @@
           </div>
 
           <div class="info-panel">
-            <h3>Executive References</h3>
+            <h3 class="panel-icon-title"><span class="panel-ico panel-ico--emerald"><svg class="ico"><use href="#i-shield"/></svg></span>Executive References</h3>
             <div class="ref-item">
               <b>MD Istiaq Hossain Khan</b>
               <span>Global Talent Management &amp; Performance Partner · H&amp;M</span>
