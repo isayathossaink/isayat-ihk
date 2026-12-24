@@ -1978,18 +1978,10 @@ body:not(.multipage-mode) .page-portal-stepper {
   flex-wrap: wrap;
 }
 
-.pstudio-live-tag {
+.pstudio-ctl-group {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: var(--emerald-soft);
-  border: 1px solid rgba(5, 150, 105, 0.28);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--emerald-rich);
+  gap: 6px;
 }
 
 .pstudio-diorama {
@@ -1999,8 +1991,9 @@ body:not(.multipage-mode) .page-portal-stepper {
   border-radius: 16px;
   overflow: hidden;
   background: #F4F9FC;
-  border: 1.5px solid rgba(10, 97, 201, 0.16);
+  border: 1.5px solid rgba(10, 97, 201, 0.18);
   box-shadow: inset 0 0 24px rgba(10, 97, 201, 0.05);
+  user-select: none;
 }
 
 .pstudio-diorama > img {
@@ -2008,113 +2001,247 @@ body:not(.multipage-mode) .page-portal-stepper {
   height: 100%;
   object-fit: cover;
   display: block;
-}
-
-/* Live Rising Bubbles & Shimmer Over the Cichlid Fish Tank */
-.aquarium-fx {
-  position: absolute;
-  left: 31%;
-  top: 28%;
-  width: 12%;
-  height: 16%;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.aquarium-fx i {
-  position: absolute;
-  bottom: 0;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 0 6px rgba(34, 184, 207, 0.9);
-  animation: cichlidBubble 2.6s ease-in infinite;
-}
-.aquarium-fx i:nth-child(1) { left: 18%; animation-delay: 0s; }
-.aquarium-fx i:nth-child(2) { left: 38%; width: 4px; height: 4px; animation-delay: 0.7s; }
-.aquarium-fx i:nth-child(3) { left: 58%; animation-delay: 1.3s; }
-.aquarium-fx i:nth-child(4) { left: 76%; width: 4px; height: 4px; animation-delay: 1.9s; }
-.aquarium-fx i:nth-child(5) { left: 48%; width: 6px; height: 6px; animation-delay: 0.4s; }
-
-@keyframes cichlidBubble {
-  0%   { transform: translateY(0) scale(0.7); opacity: 0; }
-  25%  { opacity: 0.95; }
-  100% { transform: translateY(-48px) scale(1.15); opacity: 0; }
-}
-
-/* 7 Interactive Glowing Hotspot Pins */
-.ps-pin {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 2px solid var(--azure);
-  box-shadow: 0 6px 16px rgba(7, 40, 82, 0.24);
-  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-}
-
-.ps-pin:hover,
-.ps-pin.active {
-  transform: translate(-50%, -50%) scale(1.12);
-  background: linear-gradient(135deg, var(--azure), var(--lagoon));
-  border-color: #FFFFFF;
-  z-index: 6;
-}
-
-.ps-pin-pulse {
-  position: absolute;
-  inset: -5px;
-  border-radius: 999px;
-  border: 2px solid var(--lagoon-bright);
-  opacity: 0;
-  animation: pinPulse 2.2s ease-out infinite;
   pointer-events: none;
 }
 
-@keyframes pinPulse {
-  0%   { transform: scale(0.88); opacity: 0.8; }
-  100% { transform: scale(1.45); opacity: 0; }
+/* 60fps Pro Cartoon Animation & Object Glow Canvas */
+.studio-cartoon-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
 }
 
-.ps-pin-num {
-  width: 20px;
-  height: 20px;
+/* Dynamic Walking & Action-Animated 3D Cartoon Actor */
+.studio-actor-wrap {
+  position: absolute;
+  width: 19.5%;
+  max-width: 158px;
+  min-width: 68px;
+  transform: translate(-50%, -88%) scale(var(--actor-scale, 0.92));
+  transform-origin: 50% 92%;
+  z-index: 5;
+  pointer-events: none;
+  transition:
+    left 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.36s ease;
+  will-change: left, top, transform;
+}
+
+.studio-actor-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 3%;
+  width: 56%;
+  height: 12%;
+  transform: translateX(-50%);
   border-radius: 50%;
-  background: var(--azure);
-  color: #FFFFFF;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 800;
-  display: grid;
-  place-items: center;
+  background: radial-gradient(ellipse at center, rgba(15, 38, 68, 0.34) 0%, rgba(15, 38, 68, 0) 74%);
+  pointer-events: none;
 }
 
-.ps-pin.active .ps-pin-num,
-.ps-pin:hover .ps-pin-num {
-  background: #FFFFFF;
-  color: var(--azure-deep);
+.studio-actor-flip {
+  width: 100%;
+  transition: transform 0.22s ease;
 }
 
-.ps-pin-tip {
+.studio-actor-flip.is-flipped {
+  transform: scaleX(-1);
+}
+
+.studio-actor-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transform-origin: 50% 92%;
+  filter: drop-shadow(0 10px 16px rgba(10, 48, 96, 0.22));
+}
+
+/* Floating Micro Action Speech Tag Above Actor */
+.studio-actor-bubble {
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  transform: translate(-50%, -100%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1.5px solid rgba(10, 97, 201, 0.30);
+  box-shadow: 0 6px 16px rgba(7, 40, 82, 0.16);
   font-family: var(--font-display);
   font-size: 10.5px;
   font-weight: 800;
-  color: var(--ink);
-  padding-right: 7px;
+  color: var(--azure-deep);
   white-space: nowrap;
-  display: none;
+  z-index: 7;
+  animation: actorBubbleFloat 2.2s ease-in-out infinite;
 }
 
-.ps-pin.active .ps-pin-tip,
-.ps-pin:hover .ps-pin-tip {
-  display: inline;
+@keyframes actorBubbleFloat {
+  0%, 100% { transform: translate(-50%, -100%) translateY(0); }
+  50%      { transform: translate(-50%, -100%) translateY(-4px); }
+}
+
+/* Walking Cycle Stride Bounce + 7 Station-Specific Pro Cartoon Action Loops */
+.studio-actor-wrap.is-walking .studio-actor-img {
+  animation: cartoonWalkStride 0.22s ease-in-out infinite alternate !important;
+}
+
+@keyframes cartoonWalkStride {
+  0%   { transform: translateY(0) rotate(-4.5deg) scaleY(0.98); }
+  100% { transform: translateY(-9%) rotate(4.5deg) scaleY(1.03); }
+}
+
+.studio-actor-wrap.act-aquarium:not(.is-walking) .studio-actor-img {
+  animation: actFeedFishes 1.35s ease-in-out infinite;
+}
+@keyframes actFeedFishes {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35%      { transform: translateY(-3%) rotate(2.6deg); }
+  55%      { transform: translateY(-2%) rotate(0.8deg); }
+  75%      { transform: translateY(-3.5%) rotate(3deg); }
+}
+
+.studio-actor-wrap.act-piano:not(.is-walking) .studio-actor-img {
+  animation: actPianoSway 0.85s ease-in-out infinite alternate;
+}
+@keyframes actPianoSway {
+  0%   { transform: translateY(0) rotate(-2.8deg) scaleY(0.99); }
+  50%  { transform: translateY(-3.5%) rotate(0deg) scaleY(1.02); }
+  100% { transform: translateY(-1%) rotate(2.8deg) scaleY(0.99); }
+}
+
+.studio-actor-wrap.act-guitar:not(.is-walking) .studio-actor-img {
+  animation: actGuitarGroove 0.68s cubic-bezier(0.36, 0, 0.66, 1) infinite alternate;
+}
+@keyframes actGuitarGroove {
+  0%   { transform: translateY(0) rotate(-3.5deg) scale(1); }
+  100% { transform: translateY(-4.5%) rotate(3.2deg) scale(1.025); }
+}
+
+.studio-actor-wrap.act-camera:not(.is-walking) .studio-actor-img {
+  animation: actCameraShoot 2.1s ease-in-out infinite;
+}
+@keyframes actCameraShoot {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  38%      { transform: translateY(-2%) rotate(-1.6deg) scale(1.015); }
+  46%      { transform: translateY(0.5%) rotate(0.6deg) scale(0.99); }
+  78%      { transform: translateY(-1.5%) rotate(1.4deg) scale(1.01); }
+}
+
+.studio-actor-wrap.act-whiteboard:not(.is-walking) .studio-actor-img {
+  animation: actBrainstorm 1.15s ease-in-out infinite alternate;
+}
+@keyframes actBrainstorm {
+  0%   { transform: translateY(0) rotate(-2.2deg); }
+  55%  { transform: translateY(-4%) rotate(2.5deg) scale(1.02); }
+  100% { transform: translateY(-1.5%) rotate(-1deg); }
+}
+
+.studio-actor-wrap.act-editing:not(.is-walking) .studio-actor-img {
+  animation: actVideoEdit 0.76s ease-in-out infinite alternate;
+}
+@keyframes actVideoEdit {
+  0%   { transform: translateY(0) rotate(-1.5deg) scaleY(0.99); }
+  100% { transform: translateY(-3%) rotate(1.8deg) scaleY(1.02); }
+}
+
+.studio-actor-wrap.act-bidesk:not(.is-walking) .studio-actor-img {
+  animation: actBiPresent 1.45s ease-in-out infinite alternate;
+}
+@keyframes actBiPresent {
+  0%   { transform: translateY(0) rotate(-1.6deg); }
+  100% { transform: translateY(-3.5%) rotate(2.2deg) scale(1.02); }
+}
+
+/* 7 Unobstructed Full-Object Interactive Hitboxes (ZERO Number Badges Hiding Furniture!) */
+.ps-zone {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  background: transparent;
+  border: 1.5px dashed transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ps-zone:hover,
+.ps-zone:focus-visible {
+  background: rgba(34, 184, 207, 0.08);
+  border-color: rgba(10, 97, 201, 0.48);
+  box-shadow: 0 0 18px rgba(34, 184, 207, 0.28);
+  outline: none;
+}
+
+.ps-zone.active {
+  border-color: rgba(14, 148, 178, 0.36);
+}
+
+.ps-zone-cue {
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  transform: translate(-50%, -100%) scale(0.92);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--azure), var(--lagoon));
   color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(10, 97, 201, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+@media (hover: hover) {
+  .ps-zone:hover .ps-zone-cue {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+  }
+}
+
+/* Non-Obstructing Tap Instruction Ribbon at Bottom-Left of Room */
+.pstudio-tap-hint {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(10, 97, 201, 0.22);
+  font-family: var(--font-display);
+  font-size: 10.8px;
+  font-weight: 700;
+  color: var(--azure-deep);
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(7, 40, 82, 0.10);
+  transition: opacity 0.35s ease;
+}
+
+.pstudio-tap-hint.is-dimmed {
+  opacity: 0.72;
+}
+
+.tap-finger {
+  display: inline-block;
+  animation: tapFingerBounce 1.2s ease-in-out infinite;
+}
+
+@keyframes tapFingerBounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-3px) scale(1.12); }
 }
 
 .pstudio-pills {
@@ -2287,18 +2414,18 @@ body:not(.multipage-mode) .page-portal-stepper {
   100% { background-position: 0% 50%; }
 }
 
-/* Compact Popover Window */
+/* Compact Thinking AI Manager Popover Window */
 .ihk-ai-popover {
   pointer-events: none;
-  width: 348px;
-  max-width: calc(100vw - 68px);
-  height: 438px;
-  max-height: calc(100vh - 150px);
+  width: 372px;
+  max-width: calc(100vw - 64px);
+  height: 476px;
+  max-height: calc(100vh - 140px);
   margin-bottom: 10px;
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(20px);
-  border: 1.5px solid rgba(14, 148, 178, 0.32);
+  border: 1.5px solid rgba(14, 148, 178, 0.34);
   box-shadow: 0 24px 60px -12px rgba(7, 40, 82, 0.28);
   display: flex;
   flex-direction: column;
@@ -2308,6 +2435,134 @@ body:not(.multipage-mode) .page-portal-stepper {
   transform: translateY(14px) scale(0.92);
   transform-origin: bottom right;
   transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s;
+}
+
+.ihk-ai-brand strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+}
+
+/* Visible Gemini-Style Thinking & Reasoning Box */
+.ai-thought-box {
+  margin-bottom: 7px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #EFF7FD 0%, #F5F2FF 100%);
+  border: 1px solid rgba(10, 97, 201, 0.18);
+  font-size: 11.3px;
+  color: var(--ink-2);
+  overflow: hidden;
+}
+
+.ai-thought-box summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-display);
+  font-size: 11.2px;
+  font-weight: 700;
+  color: var(--azure-deep);
+  user-select: none;
+}
+
+.ai-thought-box summary::-webkit-details-marker {
+  display: none;
+}
+
+.ai-thought-spinner {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid rgba(10, 97, 201, 0.22);
+  border-top-color: var(--azure);
+  animation: aiSpin 0.75s linear infinite;
+  flex-shrink: 0;
+}
+
+.ai-thought-box.is-done .ai-thought-spinner {
+  animation: none;
+  border: none;
+  width: auto;
+  height: auto;
+}
+
+.ai-thought-box.is-done .ai-thought-spinner::before {
+  content: '✦';
+  color: var(--lagoon);
+  font-size: 11px;
+}
+
+@keyframes aiSpin {
+  to { transform: rotate(360deg); }
+}
+
+.ai-thought-steps {
+  padding: 2px 10px 8px 24px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 10.9px;
+  color: var(--muted);
+  border-top: 1px dashed rgba(10, 97, 201, 0.12);
+}
+
+.ai-thought-steps li {
+  list-style: disc;
+  line-height: 1.38;
+}
+
+.ai-thought-steps li.active-step {
+  color: var(--azure-deep);
+  font-weight: 600;
+}
+
+.ihk-ai-messages .aimsg-bubble ul,
+.ihk-ai-messages .aimsg-bubble ol {
+  margin: 5px 0 4px 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ihk-ai-messages .aimsg-bubble li {
+  list-style: disc;
+}
+
+.ihk-ai-messages .aimsg-bubble p {
+  margin: 0 0 6px;
+}
+.ihk-ai-messages .aimsg-bubble p:last-child {
+  margin-bottom: 0;
+}
+
+.ai-stream-caret {
+  display: inline-block;
+  width: 6px;
+  height: 12px;
+  margin-left: 2px;
+  vertical-align: -1px;
+  border-radius: 2px;
+  background: var(--azure);
+  animation: caretBlink 0.7s ease-in-out infinite;
+}
+
+@keyframes caretBlink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.2; }
 }
 
 .ihk-ai-corner.is-open .ihk-ai-popover {
@@ -2334,7 +2589,6 @@ body:not(.multipage-mode) .page-portal-stepper {
 }
 
 .ihk-ai-brand strong {
-  display: block;
   font-family: var(--font-display);
   font-size: 13.5px;
   font-weight: 800;
@@ -2344,7 +2598,7 @@ body:not(.multipage-mode) .page-portal-stepper {
 
 .ihk-ai-brand span {
   display: block;
-  font-size: 10.8px;
+  font-size: 10.6px;
   color: var(--muted);
 }
 
@@ -2404,8 +2658,8 @@ body:not(.multipage-mode) .page-portal-stepper {
 }
 
 .ihk-ai-messages .aimsg-bubble {
-  font-size: 12.6px;
-  line-height: 1.5;
+  font-size: 12.5px;
+  line-height: 1.52;
   padding: 9px 12px;
 }
 
@@ -2426,7 +2680,7 @@ body:not(.multipage-mode) .page-portal-stepper {
   border-radius: 999px;
   background: #F2F8FC;
   border: 1px solid rgba(10, 97, 201, 0.20);
-  font-size: 12.6px;
+  font-size: 12.4px;
   color: var(--ink);
 }
 
@@ -2448,6 +2702,11 @@ body:not(.multipage-mode) .page-portal-stepper {
   box-shadow: 0 6px 14px rgba(10, 97, 201, 0.35);
 }
 
+.ihk-ai-sendbtn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
 @media (max-width: 1220px) {
   .studio-mascot-split {
     grid-template-columns: 1fr;
@@ -2456,33 +2715,57 @@ body:not(.multipage-mode) .page-portal-stepper {
 
 @media (max-width: 1040px) {
   .ihk-ai-corner {
-    right: 52px;
-    bottom: 72px;
+    right: 48px;
+    bottom: 70px;
   }
 }
 
 @media (max-width: 640px) {
   .ihk-ai-corner {
-    right: 44px;
+    right: 36px;
     bottom: 66px;
   }
   .ihk-ai-fab {
-    height: 40px;
-    padding: 0 12px 0 8px;
-    font-size: 12px;
+    height: 38px;
+    padding: 0 11px 0 7px;
+    font-size: 11.5px;
+    gap: 6px;
   }
   .fab-gemini-icon {
-    width: 24px;
-    height: 24px;
+    width: 23px;
+    height: 23px;
   }
   .ihk-ai-popover {
-    width: min(326px, calc(100vw - 56px));
-    height: min(400px, calc(100vh - 156px));
+    width: min(334px, calc(100vw - 48px));
+    height: min(426px, calc(100vh - 148px));
   }
   .pstudio-card {
-    padding: 15px;
+    padding: 14px;
   }
-  .ps-pin-tip {
-    display: none !important;
+  .pstudio-tap-hint {
+    font-size: 9.6px;
+    padding: 3px 8px;
+    left: 6px;
+    bottom: 6px;
+  }
+  .studio-actor-bubble {
+    font-size: 9.2px;
+    padding: 2px 7px;
+    top: -6px;
+  }
+  .pstudio-pills {
+    gap: 5px;
+  }
+  .pspill {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+  /* Guarantee floating corner AI Manager button never overlaps HUD CTA buttons on mobile */
+  .pstudio-hud {
+    padding: 12px 13px;
+  }
+  .pstudio-hud-actions {
+    width: 100%;
+    padding-right: 78px;
   }
 }

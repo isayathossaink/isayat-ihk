@@ -561,82 +561,97 @@
     </section>
 
     <!-- ========================================================================
-         CHAPTER 03 · INTERACTIVE 3D PERSONALITY STUDIO & 360° MASCOT SHOWCASE
+         CHAPTER 03 · INTERACTIVE ANIMATED CARTOON STUDIO & 360° MASCOT SHOWCASE
          ======================================================================== -->
     <section class="section section--blueprint chapter-sec" id="mascot-ai" data-chapter="mascot-ai" data-page="mascot">
       <div class="container">
         <div class="sec-header sec-header--dark">
           <div>
-            <span class="eyebrow eyebrow--dark"><span class="eyebrow-dot"></span>CH.03 // INTERACTIVE 3D PERSONALITY WORKSPACE &amp; 360° AVATAR</span>
-            <h2>Step inside my <span>creative &amp; analytics studio</span>.</h2>
-            <p>Tap any of the 7 interactive stations inside my 3D room — from my Cichlid aquarium, Yamaha keyboard &amp; guitar to my Power BI desk, content whiteboard, cinema camera &amp; video-editing laptop — or spin my mascot 360°.</p>
+            <span class="eyebrow eyebrow--dark"><span class="eyebrow-dot"></span>CH.03 // INTERACTIVE ANIMATED CARTOON STUDIO &amp; STRATEGIC AI MANAGER</span>
+            <h2>Tap any object to watch <span>Isayat in live action</span>.</h2>
+            <p>Click directly on the guitar, Yamaha piano, Cichlid fish tank, cinema camera, strategy whiteboard, editing laptop, or Power BI desk — my animated 3D character walks over and performs live!</p>
           </div>
           <button type="button" class="btn btn-aegean btn-sm js-open-ai-widget">
-            <svg class="ico"><use href="#i-spark"/></svg><span>Open Ask Isayat AI ✦</span>
+            <svg class="ico"><use href="#i-spark"/></svg><span>Interview Isayat’s AI Manager ✦</span>
           </button>
         </div>
 
         <div class="studio-mascot-split">
-          <!-- Left: Interactive 7-Station 3D Personality Studio Diorama -->
+          <!-- Left: Dynamic Interactive Animated Cartoon Studio (Zero Numbers Blocking Objects!) -->
           <div class="pstudio-card" id="personalityStudioCard">
             <div class="pstudio-topbar">
-              <span class="tt-badge"><svg class="ico"><use href="#i-spark"/></svg><span>7 INTERACTIVE PERSONALITY STATIONS · CLICK ANY PIN</span></span>
-              <span class="pstudio-live-tag"><span class="pulse-dot"></span>CICHLID TANK &amp; STUDIO LIVE</span>
+              <span class="tt-badge"><svg class="ico"><use href="#i-spark"/></svg><span>👆 TAP ANY INSTRUMENT, TANK OR DESK TO ANIMATE</span></span>
+              <div class="pstudio-ctl-group">
+                <button type="button" class="tt-btn" id="psAutoTourBtn" title="Auto-play all 7 cartoon actions">▶ Auto-Play</button>
+                <button type="button" class="tt-btn on" id="psSoundBtn" title="Toggle Studio Instrument & Action Sound FX">🔊 SFX</button>
+              </div>
             </div>
 
             <div class="pstudio-diorama" id="pstudioDiorama">
-              <img src="assets/mascot/ihk-personality-studio.jpg" alt="Isayat Hossain Khan 3D Interactive Studio with Piano, Guitar, Cichlid Fish Tank, BI Desk, Whiteboard, Camera and Video Editing Laptop" />
+              <img src="assets/mascot/studio-room-empty.jpg" alt="Isayat Hossain Khan 3D Interactive Cartoon Studio with Acoustic Guitar, Digital Piano, Cichlid Fish Tank, Cinema Camera, Strategy Whiteboard, Video Editing Laptop and Dual-Monitor Power BI Desk" draggable="false" />
 
-              <!-- Live Animated Cichlid Aquarium Bubbles Overlay -->
-              <div class="aquarium-fx" aria-hidden="true">
-                <i></i><i></i><i></i><i></i><i></i>
+              <!-- 60fps Pro Cartoon Animation & Object Aura VFX Canvas (Fishes, Notes, Bulbs, Timeline, BI Bars) -->
+              <canvas id="studioCartoonCanvas" class="studio-cartoon-canvas" aria-hidden="true"></canvas>
+
+              <!-- Dynamic Walking & Performing 3D Cartoon Character -->
+              <div class="studio-actor-wrap act-aquarium" id="studioActorWrap" style="left:31.5%;top:62.5%;">
+                <span class="studio-actor-shadow" aria-hidden="true"></span>
+                <span class="studio-actor-bubble" id="studioActorBubble">🐠 Feeding Cichlids!</span>
+                <div class="studio-actor-flip" id="studioActorFlip">
+                  <img id="studioActorImg" class="studio-actor-img" src="assets/mascot/pose-aquarium.png" alt="Isayat Animated Cartoon Action Character" draggable="false" />
+                </div>
               </div>
 
-              <!-- 7 Precision Interactive Hotspots -->
-              <button type="button" class="ps-pin active" data-st="aquarium" style="left:36.8%;top:36%;" aria-label="Cichlid Fish Tank">
-                <span class="ps-pin-pulse"></span><span class="ps-pin-num">1</span><span class="ps-pin-tip">Cichlid Aquarium</span>
+              <!-- 7 Unobstructed Full-Object Interactive Hitboxes (Zero Number Circles Hiding Art!) -->
+              <button type="button" class="ps-zone" data-st="guitar" style="left:13.8%;top:57.5%;width:11.5%;height:29%;" aria-label="Tap Guitar to see Isayat play acoustic guitar">
+                <span class="ps-zone-cue">🎸 Play Guitar</span>
               </button>
-              <button type="button" class="ps-pin" data-st="piano" style="left:24.5%;top:50%;" aria-label="Yamaha Keyboard & Piano">
-                <span class="ps-pin-pulse"></span><span class="ps-pin-num">2</span><span class="ps-pin-tip">Keyboard / Piano</span>
+              <button type="button" class="ps-zone" data-st="piano" style="left:24.5%;top:50.5%;width:15.5%;height:24%;" aria-label="Tap Piano to see Isayat play keyboard">
+                <span class="ps-zone-cue">🎹 Play Piano</span>
               </button>
-              <button type="button" class="ps-pin" data-st="guitar" style="left:13.8%;top:58%;" aria-label="Acoustic Guitar">
-                <span class="ps-pin-pulse"></span><span class="ps-pin-num">3</span><span class="ps-pin-tip">Stage Guitar</span>
+              <button type="button" class="ps-zone active" data-st="aquarium" style="left:36.8%;top:37.5%;width:15%;height:27%;" aria-label="Tap Cichlid Fish Tank to see Isayat feed his Cichlid fishes">
+                <span class="ps-zone-cue">🐠 Feed Fishes</span>
               </button>
-              <button type="button" class="ps-pin" data-st="camera" style="left:37.5%;top:64%;" aria-label="Cinema Camera & Photography">
-                <span class="ps-pin-pulse"></span><span class="ps-pin-num">4</span><span class="ps-pin-tip">Camera &amp; TVC</span>
+              <button type="button" class="ps-zone" data-st="camera" style="left:37.4%;top:66%;width:12%;height:29%;" aria-label="Tap Cinema Camera to see Isayat shoot TVC">
+                <span class="ps-zone-cue">🎬 Shoot Camera</span>
               </button>
-              <button type="button" class="ps-pin" data-st="whiteboard" style="left:62.2%;top:36%;" aria-label="Standing Content Design Whiteboard">
-                <span class="ps-pin-pulse"></span><span class="ps-pin-num">5</span><span class="ps-pin-tip">Design Whiteboard</span>
+              <button type="button" class="ps-zone" data-st="whiteboard" style="left:62.2%;top:37%;width:15.5%;height:31%;" aria-label="Tap Standing Whiteboard to see Isayat brainstorm">
+                <span class="ps-zone-cue">💡 Brainstorm</span>
               </button>
-              <button type="button" class="ps-pin" data-st="editing" style="left:63.8%;top:67%;" aria-label="Video Editing Laptop">
-                <span class="ps-pin-pulse"></span><span class="ps-pin-num">6</span><span class="ps-pin-tip">Video Editing</span>
+              <button type="button" class="ps-zone" data-st="editing" style="left:63.8%;top:69.5%;width:15.5%;height:25%;" aria-label="Tap Laptop Table to see Isayat edit video reels">
+                <span class="ps-zone-cue">💻 Edit Video</span>
               </button>
-              <button type="button" class="ps-pin" data-st="bidesk" style="left:78.5%;top:48%;" aria-label="BI Analytics Work Table">
-                <span class="ps-pin-pulse"></span><span class="ps-pin-num">7</span><span class="ps-pin-tip">Power BI Desk</span>
+              <button type="button" class="ps-zone" data-st="bidesk" style="left:78.5%;top:50.5%;width:18.5%;height:29%;" aria-label="Tap Dual-Monitor Desk to see Isayat run Power BI analytics">
+                <span class="ps-zone-cue">📊 BI Analytics</span>
               </button>
+
+              <!-- Sleek Non-Obstructing Tap Instruction Ribbon -->
+              <div class="pstudio-tap-hint" id="pstudioTapHint" aria-hidden="true">
+                <span class="tap-finger">👆</span><span>Tap any object inside the room to animate Isayat!</span>
+              </div>
             </div>
 
-            <!-- 7 Quick Station Selector Pills -->
+            <!-- 7 Number-Free Interactive Action Pills -->
             <div class="pstudio-pills" id="pstudioPills">
-              <button type="button" class="pspill on" data-st="aquarium">1 · Cichlid Tank</button>
-              <button type="button" class="pspill" data-st="piano">2 · Piano / Keys</button>
-              <button type="button" class="pspill" data-st="guitar">3 · Guitar</button>
-              <button type="button" class="pspill" data-st="camera">4 · Camera &amp; Photo</button>
-              <button type="button" class="pspill" data-st="whiteboard">5 · Whiteboard IMC</button>
-              <button type="button" class="pspill" data-st="editing">6 · Video Editing</button>
-              <button type="button" class="pspill" data-st="bidesk">7 · BI Work Table</button>
+              <button type="button" class="pspill on" data-st="aquarium">🐠 Feed Fishes</button>
+              <button type="button" class="pspill" data-st="piano">🎹 Play Piano</button>
+              <button type="button" class="pspill" data-st="guitar">🎸 Play Guitar</button>
+              <button type="button" class="pspill" data-st="camera">🎬 Shoot Camera</button>
+              <button type="button" class="pspill" data-st="whiteboard">💡 Brainstorm</button>
+              <button type="button" class="pspill" data-st="editing">💻 Edit Video</button>
+              <button type="button" class="pspill" data-st="bidesk">📊 BI Analytics</button>
             </div>
 
             <!-- Active Station Story HUD -->
             <div class="pstudio-hud" id="pstudioHud">
               <div class="pstudio-hud-copy">
-                <span class="pstudio-hud-kicker" id="psHudKicker">STATION 01 // PERSONAL PASSION &amp; AQUATIC ECOSYSTEM</span>
+                <span class="pstudio-hud-kicker" id="psHudKicker">LIVE ACTION // FEEDING AFRICAN CICHLID AQUARIUM</span>
                 <h3 id="psHudTitle">Vibrant Cichlid Fish Tank — Precision, Patience &amp; Calm Focus</h3>
-                <p id="psHudDesc">Maintaining an active aquarium of colorful African Cichlid fishes brings living color and calm analytical focus to my workspace — and inspired the aquatic craftsmanship behind FishMingo.</p>
+                <p id="psHudDesc">Keeping colorful African Cichlid fishes brings living color and calm analytical focus to my room — and inspired the aquatic craftsmanship behind FishMingo.</p>
               </div>
               <div class="pstudio-hud-actions">
-                <button type="button" class="btn btn-bronze btn-xs" id="psHudAskBtn" data-ask="Tell me about Isayat's Cichlid fish tank, hobbies, and personality studio">
-                  <svg class="ico"><use href="#i-spark"/></svg><span>Ask AI ✦</span>
+                <button type="button" class="btn btn-bronze btn-xs" id="psHudAskBtn" data-ask="How do Isayat's Cichlid fish tank, music, and studio passions reflect his work ethic for our team?">
+                  <svg class="ico"><use href="#i-spark"/></svg><span>Ask AI Manager ✦</span>
                 </button>
                 <a href="#products" data-goto="products" class="btn btn-outline btn-xs" id="psHudGotoBtn">
                   <span id="psHudGotoLbl">Explore FishMingo →</span>
@@ -1603,53 +1618,53 @@
     </div>
   </div>
 
-  <!-- ==================== GEMINI / GRAMMARLY-STYLE FLOATING CORNER AI ASSISTANT ==================== -->
+  <!-- ==================== STRATEGIC AI TALENT MANAGER (THINKING GEMINI CORNER AGENT) ==================== -->
   <div class="ihk-ai-corner" id="ihkAiCorner">
-    <!-- Compact Pop-Up Chat Window (Starts Fresh!) -->
-    <div class="ihk-ai-popover" id="ihkAiPopover" role="dialog" aria-label="Ask Isayat AI Assistant" aria-hidden="true">
+    <!-- Compact Thinking AI Manager Popover -->
+    <div class="ihk-ai-popover" id="ihkAiPopover" role="dialog" aria-label="Isayat's Strategic AI Talent Manager" aria-hidden="true">
       <div class="ihk-ai-pop-head">
         <div class="ihk-ai-brand">
           <span class="gemini-star-badge" aria-hidden="true">
             <svg viewBox="0 0 24 24" class="gemini-star-svg"><path d="M12 1.5C12.7 7.4 16.6 11.3 22.5 12C16.6 12.7 12.7 16.6 12 22.5C11.3 16.6 7.4 12.7 1.5 12C7.4 11.3 11.3 7.4 12 1.5Z"/></svg>
           </span>
           <div>
-            <strong>Ask Isayat AI</strong>
-            <span>Answers anything about Isayat</span>
+            <strong>Isayat’s AI Manager <em class="ai-live-dot" title="Thinking LLM + CV Intelligence Online"></em></strong>
+            <span>Strategic Talent Advisor · CV &amp; Industry AI</span>
           </div>
         </div>
         <div class="ihk-ai-head-btns">
-          <button type="button" class="ihk-ai-iconbtn" id="aiFreshChatBtn" title="Start Fresh Chat">New</button>
-          <button type="button" class="ihk-ai-iconbtn" id="aiMinimizeBtn" aria-label="Minimize AI Chat">
+          <button type="button" class="ihk-ai-iconbtn" id="aiFreshChatBtn" title="Start Fresh Conversation">New</button>
+          <button type="button" class="ihk-ai-iconbtn" id="aiMinimizeBtn" aria-label="Minimize AI Manager">
             <svg class="ico"><use href="#i-close"/></svg>
           </button>
         </div>
       </div>
 
       <div class="ihk-ai-chips" id="aiPromptChips">
-        <button type="button" class="aichip" data-q="Why is Isayat a strong fit for Unilever & FMCG e-Commerce?">FMCG Fit</button>
-        <button type="button" class="aichip" data-q="Tell me about Isayat's Power BI & Excel VBA dashboards">BI &amp; VBA</button>
-        <button type="button" class="aichip" data-q="Tell me about Isayat's Cichlid fishes, piano, guitar & camera hobbies">Studio &amp; Hobbies</button>
-        <button type="button" class="aichip" data-q="How do I access FishMingo, Admin ERP & Mojanko?">Live Apps</button>
-        <button type="button" class="aichip" data-q="How can I contact Isayat?">Contact</button>
+        <button type="button" class="aichip" data-q="Why should I hire Isayat in my brand team?">Hire for Brand Team?</button>
+        <button type="button" class="aichip" data-q="Why should we hire Isayat for e-Commerce Analytics & Activation?">e-Commerce &amp; BI Fit</button>
+        <button type="button" class="aichip" data-q="Analyze Isayat's CV, leadership, and edge over typical fresh graduates">CV &amp; Strategic Edge</button>
+        <button type="button" class="aichip" data-q="Walk me through Isayat's FishMingo ERP, Mojanko & Power BI proof of work">Live Apps &amp; BI</button>
+        <button type="button" class="aichip" data-q="How do Isayat's piano, guitar, Cichlid tank & creative studio shape him as a teammate?">Personality &amp; Music</button>
       </div>
 
       <div class="ihk-ai-messages" id="aiMessages" aria-live="polite"></div>
 
       <form class="ihk-ai-inputbar" id="aiChatForm">
-        <input type="text" id="aiChatInput" placeholder="Ask anything about Isayat…" autocomplete="off" required />
-        <button type="submit" class="ihk-ai-sendbtn" aria-label="Send">
+        <input type="text" id="aiChatInput" placeholder="Ask Isayat’s Manager (e.g. Why hire him for my brand team?)…" autocomplete="off" required />
+        <button type="submit" class="ihk-ai-sendbtn" id="aiSendBtn" aria-label="Send">
           <svg class="ico"><use href="#i-send"/></svg>
         </button>
       </form>
     </div>
 
-    <!-- Small Floating Gemini-Sparkle Orb Button -->
-    <button type="button" class="ihk-ai-fab" id="ihkAiFab" aria-expanded="false" aria-controls="ihkAiPopover" title="Ask Isayat AI — Personal Assistant">
+    <!-- Floating Gemini-Sparkle AI Manager Button -->
+    <button type="button" class="ihk-ai-fab" id="ihkAiFab" aria-expanded="false" aria-controls="ihkAiPopover" title="Ask Isayat’s Strategic AI Talent Manager">
       <span class="fab-aurora-ring" aria-hidden="true"></span>
       <span class="fab-gemini-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" class="gemini-star-svg"><path d="M12 1.5C12.7 7.4 16.6 11.3 22.5 12C16.6 12.7 12.7 16.6 12 22.5C11.3 16.6 7.4 12.7 1.5 12C7.4 11.3 11.3 7.4 12 1.5Z"/></svg>
       </span>
-      <span class="fab-label">Ask Isayat</span>
+      <span class="fab-label">AI Manager</span>
     </button>
   </div>
 

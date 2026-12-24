@@ -1123,70 +1123,286 @@
 
   renderTurntable(0);
 
-  /* ---------------- 7-STATION 3D PERSONALITY STUDIO + GEMINI CORNER AI ---------------- */
+  /* ---------------- DYNAMIC ANIMATED CARTOON STUDIO + STRATEGIC AI TALENT MANAGER ---------------- */
+  const STUDIO_ORDER = ['aquarium', 'piano', 'guitar', 'camera', 'whiteboard', 'editing', 'bidesk'];
   const STUDIO_STATIONS = {
     aquarium: {
-      kicker: 'STATION 01 // PERSONAL PASSION & AQUATIC ECOSYSTEM',
+      sprite: 'assets/mascot/pose-aquarium.png',
+      actorX: 31.5,
+      actorY: 62.5,
+      scale: 0.90,
+      flipX: false,
+      auraX: 36.8,
+      auraY: 48.0,
+      color: '#0EA5E9',
+      bubble: '🐠 Feeding Cichlids!',
+      kicker: 'LIVE ACTION // FEEDING AFRICAN CICHLID AQUARIUM',
       title: 'Vibrant Cichlid Fish Tank — Precision, Patience & Calm Focus',
       desc: 'Keeping colorful African Cichlid fishes brings living color and calm analytical focus to my room — and inspired the aquatic craftsmanship behind FishMingo.',
-      ask: "Tell me about Isayat's Cichlid fish tank, hobbies, and personality studio",
+      ask: "How do Isayat's Cichlid fish tank, music, and studio passions reflect his work ethic for our team?",
       goto: 'products',
       gotoLbl: 'Explore FishMingo →'
     },
     piano: {
-      kicker: 'STATION 02 // YAMAHA CERTIFIED PIANIST & CACOPHONY!',
+      sprite: 'assets/mascot/pose-piano.png',
+      actorX: 25.5,
+      actorY: 67.5,
+      scale: 0.93,
+      flipX: false,
+      auraX: 24.5,
+      auraY: 57.5,
+      color: '#0A61C9',
+      bubble: '🎹 Playing Yamaha Keys!',
+      kicker: 'LIVE ACTION // YAMAHA CERTIFIED PIANIST & CACOPHONY!',
       title: '88-Key Digital Piano & Keyboard — 2× Music Fest Champion',
       desc: 'Trained on the Professional Course in Piano at Yamaha Music Bangladesh; performed Obak Bhalobasha, Interstellar & stage keys across 30+ APAC concerts.',
-      ask: "Tell me about Isayat's piano playing, Yamaha training, and Cacophony music",
+      ask: "Tell me about Isayat's piano playing, Yamaha certification, and stage leadership",
       goto: 'studio',
       gotoLbl: 'Play Piano Videos →'
     },
     guitar: {
-      kicker: 'STATION 03 // AIUB PERFORMING ARTS CLUB (APAC)',
-      title: 'Stage & Acoustic Guitar — Music Executive Leadership',
-      desc: 'Alongside piano & keyboards, acoustic/stage guitar fuels jam sessions, 200+ musician auditions, and winning Kristy Music Fest 2025 & BUP Folk Fest 2024.',
-      ask: "Tell me about Isayat's guitar, piano, and AIUB Performing Arts Club leadership",
+      sprite: 'assets/mascot/pose-guitar.png',
+      actorX: 18.8,
+      actorY: 74.5,
+      scale: 0.96,
+      flipX: false,
+      auraX: 13.8,
+      auraY: 66.5,
+      color: '#D99B26',
+      bubble: '🎸 Strumming Acoustic!',
+      kicker: 'LIVE ACTION // AIUB PERFORMING ARTS CLUB (APAC)',
+      title: 'Acoustic & Stage Guitar — Music Executive Leadership',
+      desc: 'Alongside piano & keyboards, acoustic guitar fuels jam sessions, 200+ musician auditions, and winning Kristy Music Fest 2025 & BUP Folk Fest 2024.',
+      ask: "How does Isayat's leadership as APAC Music Executive (guitar, piano, 30+ concerts) translate to brand teamwork?",
       goto: 'studio',
       gotoLbl: 'Open Music Stage →'
     },
     camera: {
-      kicker: 'STATION 04 // CINEMATOGRAPHY & TVC DIRECTION',
+      sprite: 'assets/mascot/pose-camera.png',
+      actorX: 44.5,
+      actorY: 77.5,
+      scale: 0.98,
+      flipX: false,
+      auraX: 37.4,
+      auraY: 75.0,
+      color: '#D83F87',
+      bubble: '🎬 Directing 4K Shot!',
+      kicker: 'LIVE ACTION // CINEMATOGRAPHY & TVC DIRECTION',
       title: 'Cinema Camera Rig — 1st Place TVC Champion & Photography',
       desc: 'From co-founding B.A.F Shaheen Photography Club to scripting, shooting & directing the winning AIUB × SMC Safety Kit commercial TVC.',
-      ask: "Tell me about Isayat's camera photography and SMC TVC Championship",
+      ask: "Why does Isayat's TVC direction and cinematography give a brand team an unfair creative advantage?",
       goto: 'studio',
       gotoLbl: 'Watch TVC & Films →'
     },
     whiteboard: {
-      kicker: 'STATION 05 // BRAND ACTIVATION & IMC CONTENT BOARD',
+      sprite: 'assets/mascot/pose-whiteboard.png',
+      actorX: 55.2,
+      actorY: 63.0,
+      scale: 0.91,
+      flipX: true,
+      auraX: 62.2,
+      auraY: 50.0,
+      color: '#4F46E5',
+      bubble: '💡 Brainstorming IMC!',
+      kicker: 'LIVE ACTION // BRAND ACTIVATION & IMC STRATEGY BOARD',
       title: 'Standing Strategy Whiteboard — Designing Campaigns & Funnels',
-      desc: 'Where Nestlé NesConnect, Nescafé Make Your World, Perfetti Van Melle Elevate 2.0, and ShopZe TTL/BTL campaigns are mapped from insight to execution.',
-      ask: "Tell me about Isayat's Nestlé, Perfetti Van Melle, and content design strategy",
+      desc: 'Where Nestlé NesConnect, Nescafé Make Your World, Perfetti Van Melle Elevate 2.0, and ShopZe TTL/BTL campaigns are mapped from insight to ROI.',
+      ask: 'Why should I hire Isayat in my brand team?',
       goto: 'experience',
       gotoLbl: 'View FMCG Campaigns →'
     },
     editing: {
-      kicker: 'STATION 06 // COMMERCIAL REEL & POST-PRODUCTION SUITE',
+      sprite: 'assets/mascot/pose-editing.png',
+      actorX: 56.2,
+      actorY: 81.5,
+      scale: 0.99,
+      flipX: false,
+      auraX: 63.8,
+      auraY: 76.0,
+      color: '#059669',
+      bubble: '🎧 Editing Viral Reels!',
+      kicker: 'LIVE ACTION // COMMERCIAL REEL & POST-PRODUCTION SUITE',
       title: 'Video-Editing Laptop — +83% Views Lift & 346+ Creative Assets',
       desc: 'Multi-track commercial editing in CapCut & Canva — producing 127+ travel reels/posters for Wanderlust (+83% views, 20% lead conv.) and 17+ ShopZe reels.',
-      ask: "Tell me about Isayat's video editing, reels, and 346+ creative designs",
+      ask: "How did Isayat drive +83% social views and 92% engagement through his video editing and creative designs?",
       goto: 'studio',
       gotoLbl: 'Browse 346+ Works →'
     },
     bidesk: {
-      kicker: 'STATION 07 // BUSINESS ANALYTICS & BI COMMAND TABLE',
+      sprite: 'assets/mascot/pose-bidesk.png',
+      actorX: 71.8,
+      actorY: 70.5,
+      scale: 0.95,
+      flipX: false,
+      auraX: 78.5,
+      auraY: 61.0,
+      color: '#0E94B2',
+      bubble: '📊 Modeling Power BI!',
+      kicker: 'LIVE ACTION // BUSINESS ANALYTICS & BI COMMAND TABLE',
       title: 'Dual-Monitor BI Work Desk — Power BI, SQL, Tableau, R & VBA',
       desc: 'Where 15,368 omnichannel & e-commerce sales rows and 1,480 HR attrition records turn into interactive Power BI DAX & Excel VBA decision systems.',
-      ask: "Tell me about Isayat's Power BI and Excel VBA dashboards",
+      ask: 'Why should we hire Isayat for e-Commerce Analytics & Activation?',
       goto: 'dashboards',
       gotoLbl: 'Launch Live BI Hub →'
     }
   };
 
-  function selectStudioStation(key) {
-    const st = STUDIO_STATIONS[key] || STUDIO_STATIONS.aquarium;
-    $$('.ps-pin').forEach((b) => b.classList.toggle('active', b.dataset.st === key));
-    $$('.pspill').forEach((b) => b.classList.toggle('on', b.dataset.st === key));
+  // Preload all 7 crisp cartoon action sprites
+  Object.values(STUDIO_STATIONS).forEach((s) => {
+    const im = new Image();
+    im.src = s.sprite;
+  });
+
+  let currentStudioKey = 'aquarium';
+  let studioWalkTimer = null;
+  let studioAutoTour = false;
+  let studioTourTimer = null;
+  let studioSoundOn = true;
+  let audioCtx = null;
+
+  const actorWrap = $('#studioActorWrap');
+  const actorFlip = $('#studioActorFlip');
+  const actorImg = $('#studioActorImg');
+  const actorBubble = $('#studioActorBubble');
+  const studioTapHint = $('#pstudioTapHint');
+  const psAutoTourBtn = $('#psAutoTourBtn');
+  const psSoundBtn = $('#psSoundBtn');
+
+  // Lightweight Web Audio API Cartoon & Instrument Sound FX (zero external files!)
+  function playStudioSfx(key) {
+    if (!studioSoundOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+
+      const tone = (freq, start, dur, type = 'triangle', vol = 0.055) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now + start);
+        gain.gain.setValueAtTime(0.0001, now + start);
+        gain.gain.exponentialRampToValueAtTime(vol, now + start + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + dur + 0.02);
+      };
+
+      if (key === 'guitar') {
+        // Warm acoustic G-major strum arpeggio
+        [196.0, 246.94, 293.66, 392.0, 493.88, 587.33].forEach((f, i) => tone(f, i * 0.045, 0.48, 'triangle', 0.05));
+      } else if (key === 'piano') {
+        // Grand Cmaj7 piano phrase
+        [261.63, 329.63, 392.0, 493.88, 523.25].forEach((f, i) => tone(f, i * 0.08, 0.42, 'sine', 0.055));
+      } else if (key === 'aquarium') {
+        // Playful water bubble plops
+        [520, 740, 980].forEach((f, i) => tone(f, i * 0.09, 0.14, 'sine', 0.045));
+      } else if (key === 'camera') {
+        // Crisp camera focus beep + shutter click
+        tone(1200, 0, 0.06, 'sine', 0.04);
+        tone(1600, 0.07, 0.07, 'sine', 0.045);
+        tone(220, 0.16, 0.05, 'square', 0.03);
+      } else if (key === 'whiteboard') {
+        // Bright eureka lightbulb chime
+        [587.33, 880.0, 1174.66].forEach((f, i) => tone(f, i * 0.07, 0.28, 'sine', 0.045));
+      } else if (key === 'editing') {
+        // Snappy NLE timeline synth pulse
+        [330, 440, 660].forEach((f, i) => tone(f, i * 0.055, 0.18, 'triangle', 0.045));
+      } else if (key === 'bidesk') {
+        // Ascending analytics telemetry chord
+        [440, 554.37, 659.25, 880].forEach((f, i) => tone(f, i * 0.06, 0.24, 'sine', 0.045));
+      }
+    } catch (_) {}
+  }
+
+  // Particle state for the 60fps Studio Cartoon Canvas
+  const studioFxParticles = [];
+  const studioFootPuffs = [];
+  let cameraFlashAlpha = 0;
+
+  function spawnStationBurst(key) {
+    const st = STUDIO_STATIONS[key];
+    if (!st) return;
+    if (key === 'camera') cameraFlashAlpha = 0.55;
+    for (let i = 0; i < 12; i++) {
+      studioFxParticles.push({
+        key,
+        xPct: st.auraX + (Math.random() - 0.5) * 9,
+        yPct: st.auraY - 4 + (Math.random() - 0.5) * 7,
+        vx: (Math.random() - 0.5) * 0.14,
+        vy: -0.10 - Math.random() * 0.16,
+        life: 1,
+        sym:
+          key === 'guitar' || key === 'piano'
+            ? ['♪', '♫', '♬'][i % 3]
+            : key === 'whiteboard'
+            ? ['💡', '✦', '↗'][i % 3]
+            : key === 'bidesk'
+            ? ['▲', '+83%', '✦'][i % 3]
+            : '✦',
+        col: st.color
+      });
+    }
+  }
+
+  function selectStudioStation(key, userTriggered = false) {
+    const nextKey = STUDIO_STATIONS[key] ? key : 'aquarium';
+    const prevSt = STUDIO_STATIONS[currentStudioKey] || STUDIO_STATIONS.aquarium;
+    const st = STUDIO_STATIONS[nextKey];
+    const changed = nextKey !== currentStudioKey;
+    currentStudioKey = nextKey;
+
+    $$('.ps-zone').forEach((b) => b.classList.toggle('active', b.dataset.st === nextKey));
+    $$('.pspill').forEach((b) => b.classList.toggle('on', b.dataset.st === nextKey));
+
+    if (actorWrap && actorImg) {
+      STUDIO_ORDER.forEach((k) => actorWrap.classList.remove(`act-${k}`));
+      actorWrap.classList.add(`act-${nextKey}`);
+      actorWrap.style.setProperty('--actor-scale', String(st.scale));
+
+      if (changed) {
+        // Spawn cartoon walk dust puffs along floor path
+        for (let s = 1; s <= 4; s++) {
+          const t = s / 5;
+          studioFootPuffs.push({
+            xPct: prevSt.actorX + (st.actorX - prevSt.actorX) * t,
+            yPct: prevSt.actorY + (st.actorY - prevSt.actorY) * t,
+            r: 4 + s,
+            alpha: 0.55
+          });
+        }
+        actorWrap.classList.add('is-walking');
+        // Face direction of movement while walking, then lock into pose orientation
+        const movingLeft = st.actorX < prevSt.actorX - 1;
+        actorFlip?.classList.toggle('is-flipped', movingLeft);
+        clearTimeout(studioWalkTimer);
+        studioWalkTimer = setTimeout(() => {
+          if (actorImg) actorImg.src = st.sprite;
+          actorFlip?.classList.toggle('is-flipped', Boolean(st.flipX));
+        }, 210);
+        setTimeout(() => {
+          actorWrap?.classList.remove('is-walking');
+        }, 560);
+      } else {
+        actorImg.src = st.sprite;
+        actorFlip?.classList.toggle('is-flipped', Boolean(st.flipX));
+      }
+
+      actorWrap.style.left = `${st.actorX}%`;
+      actorWrap.style.top = `${st.actorY}%`;
+    }
+
+    if (actorBubble) actorBubble.textContent = st.bubble;
+    if (userTriggered) {
+      studioTapHint?.classList.add('is-dimmed');
+      playStudioSfx(nextKey);
+    }
+    spawnStationBurst(nextKey);
+
     if ($('#psHudKicker')) $('#psHudKicker').textContent = st.kicker;
     if ($('#psHudTitle')) $('#psHudTitle').textContent = st.title;
     if ($('#psHudDesc')) $('#psHudDesc').textContent = st.desc;
@@ -1195,11 +1411,331 @@
     if ($('#psHudGotoLbl')) $('#psHudGotoLbl').textContent = st.gotoLbl;
   }
 
-  $$('.ps-pin, .pspill').forEach((btn) => {
-    btn.addEventListener('click', () => selectStudioStation(btn.dataset.st));
+  $$('.ps-zone, .pspill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      btn.blur?.();
+      if (studioAutoTour) {
+        studioAutoTour = false;
+        psAutoTourBtn?.classList.remove('on');
+        if (psAutoTourBtn) psAutoTourBtn.textContent = '▶ Auto-Play';
+        clearInterval(studioTourTimer);
+      }
+      selectStudioStation(btn.dataset.st, true);
+    });
   });
 
-  /* ---------------- COMPACT GEMINI-STYLE CORNER AI POPOVER (FRESH CHATS!) ---------------- */
+  psAutoTourBtn?.addEventListener('click', () => {
+    studioAutoTour = !studioAutoTour;
+    psAutoTourBtn.classList.toggle('on', studioAutoTour);
+    psAutoTourBtn.textContent = studioAutoTour ? '⏸ Playing' : '▶ Auto-Play';
+    clearInterval(studioTourTimer);
+    if (studioAutoTour) {
+      const nextIdx = (STUDIO_ORDER.indexOf(currentStudioKey) + 1) % STUDIO_ORDER.length;
+      selectStudioStation(STUDIO_ORDER[nextIdx], true);
+      studioTourTimer = setInterval(() => {
+        const idx = (STUDIO_ORDER.indexOf(currentStudioKey) + 1) % STUDIO_ORDER.length;
+        selectStudioStation(STUDIO_ORDER[idx], false);
+      }, 3400);
+    }
+  });
+
+  psSoundBtn?.addEventListener('click', () => {
+    studioSoundOn = !studioSoundOn;
+    psSoundBtn.classList.toggle('on', studioSoundOn);
+    psSoundBtn.textContent = studioSoundOn ? '🔊 SFX' : '🔇 Mute';
+  });
+
+  /* 60fps Interactive Cartoon Studio Canvas (Living Cichlids, Auras, Notes, Bulb, Timeline, BI Bars) */
+  const studioCanvas = $('#studioCartoonCanvas');
+  const studioDiorama = $('#pstudioDiorama');
+  if (studioCanvas && studioDiorama) {
+    const sctx = studioCanvas.getContext('2d');
+    let sw = 640, sh = 360, stick = 0;
+
+    const resizeStudioCanvas = () => {
+      const rect = studioDiorama.getBoundingClientRect();
+      if (rect.width < 20 || rect.height < 20) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      sw = rect.width;
+      sh = rect.height;
+      studioCanvas.width = Math.round(sw * dpr);
+      studioCanvas.height = Math.round(sh * dpr);
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resizeStudioCanvas();
+    addEventListener('resize', resizeStudioCanvas, { passive: true });
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(resizeStudioCanvas).observe(studioDiorama);
+    }
+
+    // 5 Colorful African Cichlid Fishes continuously swimming inside the glass tank (x: 32.5..42%, y: 29..39%)
+    const cichlidFishes = [
+      { x: 34.0, y: 33.0, vx: 0.038, col: '#FBBF24', sz: 4.5, phase: 0.2 },
+      { x: 38.5, y: 35.8, vx: -0.042, col: '#0EA5E9', sz: 4.8, phase: 1.5 },
+      { x: 36.2, y: 31.5, vx: 0.032, col: '#FB7185', sz: 4.2, phase: 2.7 },
+      { x: 40.2, y: 34.2, vx: -0.035, col: '#38BDF8', sz: 4.0, phase: 3.9 },
+      { x: 35.4, y: 37.2, vx: 0.029, col: '#34D399', sz: 3.8, phase: 5.1 }
+    ];
+
+    const pellets = [
+      { x: 35.2, y: 27.5, spd: 0.09 },
+      { x: 36.9, y: 29.8, spd: 0.11 },
+      { x: 38.4, y: 26.2, spd: 0.085 },
+      { x: 39.6, y: 31.0, spd: 0.10 }
+    ];
+
+    const hexAlpha = (hex, a) => {
+      const n = parseInt(hex.replace('#', ''), 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+    };
+
+    const renderStudioCartoon = () => {
+      stick += 0.035;
+      if (sw > 20 && sh > 20) {
+        sctx.clearRect(0, 0, sw, sh);
+
+        // 1. Subtle Non-Occluding Isometric Interactive Floor/Rim Beacons on All 7 Objects (ZERO numbers!)
+        for (const k of STUDIO_ORDER) {
+          const st = STUDIO_STATIONS[k];
+          const cx = (st.auraX / 100) * sw;
+          const cy = (st.auraY / 100) * sh;
+          const isAct = k === currentStudioKey;
+          const pulse = 0.5 + 0.5 * Math.sin(stick * (isAct ? 2.4 : 1.4) + STUDIO_ORDER.indexOf(k));
+          const rx = sw * (isAct ? 0.052 : 0.034) * (0.92 + pulse * 0.18);
+          const ry = rx * 0.46;
+
+          sctx.save();
+          sctx.beginPath();
+          sctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          sctx.strokeStyle = hexAlpha(st.color, isAct ? 0.62 : 0.28 + pulse * 0.18);
+          sctx.lineWidth = isAct ? 2.2 : 1.35;
+          sctx.stroke();
+
+          if (!isAct) {
+            // Tiny floating interactive sparkle dot indicating clickable object without blocking view
+            const sy = cy - sh * 0.06 + Math.sin(stick * 1.8 + STUDIO_ORDER.indexOf(k)) * 3;
+            sctx.fillStyle = hexAlpha(st.color, 0.72);
+            sctx.beginPath();
+            sctx.arc(cx, sy, 2.5, 0, Math.PI * 2);
+            sctx.fill();
+          }
+          sctx.restore();
+        }
+
+        // 2. Always-Alive Cichlid Fish Aquarium (Fishes swimming + rising oxygen bubbles!)
+        for (let i = 0; i < cichlidFishes.length; i++) {
+          const f = cichlidFishes[i];
+          const speedMult = currentStudioKey === 'aquarium' ? 1.85 : 1.0;
+          f.x += f.vx * speedMult;
+          if (f.x > 41.4) { f.x = 41.4; f.vx = -Math.abs(f.vx); }
+          if (f.x < 32.8) { f.x = 32.8; f.vx = Math.abs(f.vx); }
+          const targetY = currentStudioKey === 'aquarium' ? 31.2 + (i % 3) * 1.6 : 32.0 + (i % 4) * 1.6;
+          f.y += (targetY - f.y) * 0.03 + Math.sin(stick * 2 + f.phase) * 0.06;
+
+          const fx = (f.x / 100) * sw;
+          const fy = (f.y / 100) * sh;
+          const dir = f.vx >= 0 ? 1 : -1;
+          const sc = Math.max(0.65, sw / 620);
+
+          sctx.save();
+          sctx.translate(fx, fy);
+          sctx.scale(dir * sc, sc);
+          sctx.fillStyle = f.col;
+          sctx.beginPath();
+          sctx.ellipse(0, 0, f.sz * 1.35, f.sz * 0.78, 0, 0, Math.PI * 2);
+          sctx.fill();
+          // Animated wagging tail fin
+          const wag = Math.sin(stick * 5 + f.phase) * 2.2;
+          sctx.beginPath();
+          sctx.moveTo(-f.sz * 1.1, 0);
+          sctx.lineTo(-f.sz * 2.0, -f.sz * 0.7 + wag);
+          sctx.lineTo(-f.sz * 2.0, f.sz * 0.7 + wag);
+          sctx.closePath();
+          sctx.fill();
+          sctx.restore();
+        }
+
+        // Rising aquarium bubbles
+        for (let b = 0; b < 5; b++) {
+          const bx = ((33.5 + b * 1.8) / 100) * sw;
+          const prog = ((stick * 0.45 + b * 0.23) % 1);
+          const by = ((39.5 - prog * 10.5) / 100) * sh;
+          sctx.fillStyle = `rgba(255,255,255,${(1 - prog) * 0.78})`;
+          sctx.beginPath();
+          sctx.arc(bx, by, 1.8 + (b % 2), 0, Math.PI * 2);
+          sctx.fill();
+        }
+
+        // 3. Active Station Pro Cartoon VFX Overlays
+        if (currentStudioKey === 'aquarium') {
+          // Falling golden fish-food pellets into the Cichlid water!
+          sctx.fillStyle = '#D97706';
+          for (const p of pellets) {
+            p.y += p.spd;
+            if (p.y > 37.5) p.y = 26.5;
+            sctx.beginPath();
+            sctx.arc((p.x / 100) * sw, (p.y / 100) * sh, 2.1, 0, Math.PI * 2);
+            sctx.fill();
+          }
+        } else if (currentStudioKey === 'piano') {
+          // Animated glowing piano keys ripple + floating musical notes
+          for (let k = 0; k < 7; k++) {
+            const on = Math.sin(stick * 4.2 + k * 1.3) > 0.25;
+            if (on) {
+              const kx = ((20.2 + k * 1.35) / 100) * sw;
+              const ky = ((52.2 - k * 0.55) / 100) * sh;
+              sctx.fillStyle = k % 2 === 0 ? 'rgba(34,184,207,0.65)' : 'rgba(217,155,38,0.65)';
+              sctx.beginPath();
+              sctx.arc(kx, ky, 3.2, 0, Math.PI * 2);
+              sctx.fill();
+            }
+          }
+          const notes = ['♪', '♫', '♬', '♩'];
+          sctx.font = `700 ${Math.max(12, Math.round(sw * 0.024))}px sans-serif`;
+          for (let n = 0; n < 4; n++) {
+            const prog = (stick * 0.36 + n * 0.25) % 1;
+            const nx = ((21 + n * 2.6 + Math.sin(stick * 2 + n) * 1.5) / 100) * sw;
+            const ny = ((46 - prog * 18) / 100) * sh;
+            sctx.fillStyle = hexAlpha(n % 2 ? '#0A61C9' : '#D83F87', (1 - prog) * 0.92);
+            sctx.fillText(notes[n], nx, ny);
+          }
+        } else if (currentStudioKey === 'guitar') {
+          // Acoustic soundwave rings + floating guitar notes around Isayat
+          const gx = (19.5 / 100) * sw;
+          const gy = (60.0 / 100) * sh;
+          for (let r = 0; r < 2; r++) {
+            const prog = (stick * 0.55 + r * 0.5) % 1;
+            sctx.strokeStyle = `rgba(217,155,38,${(1 - prog) * 0.65})`;
+            sctx.lineWidth = 1.8;
+            sctx.beginPath();
+            sctx.arc(gx, gy, prog * sw * 0.075, 0, Math.PI * 2);
+            sctx.stroke();
+          }
+          const notes = ['🎸', '♪', '♫', '♬'];
+          sctx.font = `700 ${Math.max(12, Math.round(sw * 0.025))}px sans-serif`;
+          for (let n = 1; n < 4; n++) {
+            const prog = (stick * 0.42 + n * 0.28) % 1;
+            const nx = ((15 + n * 3.0 + Math.cos(stick * 2 + n) * 1.6) / 100) * sw;
+            const ny = ((55 - prog * 19) / 100) * sh;
+            sctx.fillStyle = hexAlpha(n % 2 ? '#D99B26' : '#0A61C9', (1 - prog) * 0.92);
+            sctx.fillText(notes[n], nx, ny);
+          }
+        } else if (currentStudioKey === 'camera') {
+          // Live 4K REC Viewfinder Frame + Periodic Shutter Flash
+          const vx = (37.4 / 100) * sw;
+          const vy = (58.0 / 100) * sh;
+          const bw = sw * 0.09, bh = sh * 0.12;
+          sctx.strokeStyle = 'rgba(216,63,135,0.82)';
+          sctx.lineWidth = 1.8;
+          sctx.strokeRect(vx - bw / 2, vy - bh / 2, bw, bh);
+          if (Math.sin(stick * 3) > -0.2) {
+            sctx.fillStyle = '#EF4444';
+            sctx.beginPath();
+            sctx.arc(vx - bw * 0.32, vy - bh * 0.30, 3, 0, Math.PI * 2);
+            sctx.fill();
+          }
+          if (Math.sin(stick * 1.6) > 0.95 && cameraFlashAlpha < 0.08) {
+            cameraFlashAlpha = 0.38;
+          }
+          if (cameraFlashAlpha > 0.01) {
+            const fg = sctx.createRadialGradient(vx, vy, 2, vx, vy, sw * 0.24);
+            fg.addColorStop(0, `rgba(255,255,255,${cameraFlashAlpha})`);
+            fg.addColorStop(1, 'rgba(255,255,255,0)');
+            sctx.fillStyle = fg;
+            sctx.fillRect(0, 0, sw, sh);
+            cameraFlashAlpha *= 0.86;
+          }
+        } else if (currentStudioKey === 'whiteboard') {
+          // Pulsing Golden Eureka Lightbulb + Animated Strategy Flowchart Rays on Whiteboard
+          const bx = (56.0 / 100) * sw;
+          const by = (35.5 / 100) * sh;
+          const pulse = 0.75 + 0.25 * Math.sin(stick * 3.2);
+          const bg = sctx.createRadialGradient(bx, by, 1, bx, by, sw * 0.045 * pulse);
+          bg.addColorStop(0, 'rgba(251,191,36,0.65)');
+          bg.addColorStop(1, 'rgba(251,191,36,0)');
+          sctx.fillStyle = bg;
+          sctx.beginPath();
+          sctx.arc(bx, by, sw * 0.045, 0, Math.PI * 2);
+          sctx.fill();
+          sctx.font = `${Math.max(13, Math.round(sw * 0.026))}px sans-serif`;
+          sctx.fillText('💡', bx - 7, by + 5);
+
+          // Animated strategy laser path across the standing whiteboard
+          sctx.strokeStyle = 'rgba(79,70,229,0.72)';
+          sctx.lineWidth = 2;
+          sctx.setLineDash([5, 4]);
+          sctx.lineDashOffset = -stick * 16;
+          sctx.beginPath();
+          sctx.moveTo((59.0 / 100) * sw, (33.0 / 100) * sh);
+          sctx.lineTo((62.4 / 100) * sw, (36.5 / 100) * sh);
+          sctx.lineTo((66.0 / 100) * sw, (34.2 / 100) * sh);
+          sctx.stroke();
+          sctx.setLineDash([]);
+        } else if (currentStudioKey === 'editing') {
+          // Floating Holographic Multi-Track NLE Video Timeline & Laser Playhead
+          const tx = (60.5 / 100) * sw;
+          const ty = (57.5 / 100) * sh;
+          const tw = sw * 0.125;
+          const th = sh * 0.075;
+          sctx.fillStyle = 'rgba(11,30,54,0.78)';
+          sctx.beginPath();
+          sctx.roundRect ? sctx.roundRect(tx, ty, tw, th, 6) : sctx.rect(tx, ty, tw, th);
+          sctx.fill();
+          const cols = ['#22B8CF', '#D83F87', '#FBBF24'];
+          for (let r = 0; r < 3; r++) {
+            sctx.fillStyle = cols[r];
+            const barW = tw * (0.45 + 0.35 * Math.abs(Math.sin(stick + r)));
+            sctx.fillRect(tx + 5, ty + 4 + r * (th * 0.29), barW, Math.max(2.5, th * 0.18));
+          }
+          const phX = tx + 4 + ((stick * 0.38) % 1) * (tw - 8);
+          sctx.strokeStyle = '#FFFFFF';
+          sctx.lineWidth = 1.6;
+          sctx.beginPath();
+          sctx.moveTo(phX, ty + 2);
+          sctx.lineTo(phX, ty + th - 2);
+          sctx.stroke();
+        } else if (currentStudioKey === 'bidesk') {
+          // Rising Holographic 3D Power BI Chart Columns & Trend Line Above Dual Monitors
+          const dx = (75.2 / 100) * sw;
+          const dy = (36.5 / 100) * sh;
+          const bCols = ['#0A61C9', '#0E94B2', '#10B981', '#D99B26'];
+          for (let b = 0; b < 4; b++) {
+            const bh = sh * (0.045 + 0.045 * Math.abs(Math.sin(stick * 1.9 + b * 0.9)));
+            const bx = dx + b * (sw * 0.019);
+            sctx.fillStyle = bCols[b];
+            sctx.fillRect(bx, dy - bh, Math.max(4, sw * 0.012), bh);
+          }
+        }
+
+        // 4. Walk Footstep Dust Puffs & Burst Glyphs
+        for (let i = studioFootPuffs.length - 1; i >= 0; i--) {
+          const fp = studioFootPuffs[i];
+          fp.r += 0.35;
+          fp.alpha *= 0.90;
+          if (fp.alpha < 0.03) { studioFootPuffs.splice(i, 1); continue; }
+          sctx.fillStyle = `rgba(14,148,178,${fp.alpha})`;
+          sctx.beginPath();
+          sctx.arc((fp.xPct / 100) * sw, (fp.yPct / 100) * sh, fp.r, 0, Math.PI * 2);
+          sctx.fill();
+        }
+
+        sctx.font = `700 ${Math.max(11, Math.round(sw * 0.02))}px sans-serif`;
+        for (let i = studioFxParticles.length - 1; i >= 0; i--) {
+          const pt = studioFxParticles[i];
+          pt.xPct += pt.vx;
+          pt.yPct += pt.vy;
+          pt.life -= 0.022;
+          if (pt.life <= 0) { studioFxParticles.splice(i, 1); continue; }
+          sctx.fillStyle = hexAlpha(pt.col, pt.life);
+          sctx.fillText(pt.sym, (pt.xPct / 100) * sw, (pt.yPct / 100) * sh);
+        }
+      }
+      requestAnimationFrame(renderStudioCartoon);
+    };
+    requestAnimationFrame(renderStudioCartoon);
+  }
+
+  /* ---------------- DYNAMIC THINKING STRATEGIC AI TALENT MANAGER ---------------- */
   const aiCorner = $('#ihkAiCorner');
   const aiFab = $('#ihkAiFab');
   const aiPopover = $('#ihkAiPopover');
@@ -1208,13 +1744,40 @@
   const aiMessages = $('#aiMessages');
   const aiForm = $('#aiChatForm');
   const aiInput = $('#aiChatInput');
+  const aiSendBtn = $('#aiSendBtn');
+
+  let aiChatHistory = [];
+  let aiBusy = false;
+
+  const AI_MANAGER_SYSTEM_PROMPT = `You are Isayat Hossain Khan (IHK)'s dedicated AI Talent Manager & Strategic Career Representative.
+VOICE & STRATEGY:
+- Speak in 3rd person on Isayat's behalf ("As Isayat's manager..."). Combine open-world industry knowledge (Unilever, Nestle, Google, BAT, Reckitt, Pathao, FMCG brand teams, trade/TTL/BTL marketing, e-commerce analytics, BI engineering, agencies) with Isayat's verified CV below.
+- Tailor answers strategically to the recruiter's team or question. Keep answers concise (100-165 words, scannable **bold** bullet points) and include clickable markdown links when relevant.
+- STRICT RULES: 1) NEVER state or guess Isayat's GPA/CGPA (state it is kept private and highlight AIUB Dean's Award 2026 & BizComps A-Z Runner-Up). 2) ONLY represent Isayat Hossain Khan; politely decline unrelated general tasks (weather, recipes, generic coding/math homework) and steer back to hiring Isayat. 3) Never invent fake credentials.
+
+VERIFIED CV & PORTFOLIO DOSSIER — ISAYAT HOSSAIN KHAN (IHK):
+- Education & Contact: BBA Double-Major in Marketing & Business Analytics, AIUB (Expected Aug 2027 · Dean's Award 2026); HSC/SSC at B.A.F Shaheen College Jashore. Dhaka, Bangladesh | isayathossaink@gmail.com | +880 1792-044170 | [Portfolio](https://isayat-ihk.netlify.app/) | [LinkedIn](https://www.linkedin.com/in/isayathossaink/)
+- Work Experience:
+  1) Wanderlust Trails Travels Ltd — Part-Time Sales & Marketing Executive (03/2026–Present): 127 reels/posters produced; boosted social views +83%, engagement +53.2%, and generated 25 leads at 20% conversion.
+  2) Blitzsol Ltd (ShopZe, CliqMart, PeopleAxis, Hishab BOI) — Part-Time Project Coordinator (10/2024–06/2025): Onboarded 35 e-commerce vendors onto ShopZe; 98% manual SQA accuracy; 92% brand engagement; 90% Eid TTL social conversion (vs 5% cold BTL benchmark); 87% Ramadan custom pack success; 100% Reunion XXV Dhanmondi Club booth sell-out; built Motsho partner investor pitch deck; coordinated 30+ applicant recruitment.
+  3) Nilavro — The Event Planner — Executive, Sales & Marketing Part-Time (12/2022–06/2023): Client relationship management, Dhaka territory sales tracking & commercial event partnerships.
+- Multinational FMCG Leadership & Trophies:
+  - Nestle Bangladesh PLC — YOUth Influencer (10/2025–12/2026): Proposed & organized NesConnect at AIUB; brought Nestle to AIUB Job Fair 2026; co-hosted Nescafe "Make Your World" activation with Asiatic EXP & 2 emcees.
+  - Perfetti Van Melle Bangladesh — Elevate 2.0 Ambassador (08/2025–09/2026): Pitched, branded & organized "Unwrap Your Career With Perfetti Van Melle" seminar (17 designs + podcast + 5 reels; Elevate Crest).
+  - 1st Place Champion — AIUB FBA TVC Production Competition (SMC Safety Kit, Team Nurture): Directed/edited commercial TVC + 4-channel IMC plan (TV, Radio, Digital, Rural). Runner-Up — BizComps A-Z 2024. Visited PVM, Savoy Ice Cream & Akij factories.
+- BI, Analytics & Live AIAD Platforms:
+  - Stack: Power BI, SQL, Tableau, R/RStudio, Excel VBA & Power Query, GA4, LLM-Driven Development (AIAD), Canva, CapCut.
+  - [Self-Built BI Dashboards](https://drive.google.com/drive/folders/1MI-71p4xwqNktI3s9Xor7rL42ej6hfh-?usp=sharing): 15,368-row Excel VBA Omnichannel & e-Commerce (+48.3%) Sales Dashboard across 8 BD Divisions + 1,480-employee Power BI DAX HR Attrition model.
+  - [FishMingo eCommerce](https://fishmingo.fishmingo.workers.dev/) & [Admin ERP](https://fishmingo.fishmingo.workers.dev/admin) (Demo Login: Sadman / 12345678); [Mojanko Educational Game](https://mojanko.surge.sh/) (120+ math-gated HTML5 games); [346+ Designs & Reels Drive](https://drive.google.com/drive/folders/1hYnoJ_pH4JJcyNvAEEBF7hX1WmLRiJAZ); 20 certifications (Google Digital Marketing ID 205508272, LinkedIn Power Query, Yamaha Piano).
+- Studio Passions & References: Yamaha-certified pianist & guitarist; APAC Music Executive (2x Inter-University Music Champion: Kristy 2025 & BUP Folk Fest 2024; 30+ concerts; 200+ recruits); Co-Founder B.A.F Shaheen Photography Club; African Cichlid fish aquarium hobbyist. References: MD Istiaq Hossain Khan (Global Talent Management Partner, H&M) & Mohammad Ali Armanur Rahman (Head of Fintech & Pathao Pay, Pathao).`;
 
   function resetFreshAiChat() {
+    aiChatHistory = [];
     if (!aiMessages) return;
     aiMessages.innerHTML = `
       <div class="aimsg aimsg--bot">
         <div class="aimsg-bubble">
-          Hi! I’m <strong>Isayat’s AI</strong>. Ask me anything about <strong>Isayat Hossain Khan</strong> — his BI dashboards, FMCG activations, FishMingo &amp; Mojanko apps, piano/guitar, Cichlid aquarium, or CV!
+          Hello! I’m <strong>Isayat’s Strategic AI Talent Manager</strong>. Ask me anything on Isayat’s behalf — e.g. <em>“Why should I hire Isayat in my brand team?”</em>, his <strong>e-Commerce &amp; Power BI ROI</strong>, <strong>live apps</strong>, or <strong>creative studio</strong>.
         </div>
       </div>`;
   }
@@ -1235,12 +1798,11 @@
   aiMinBtn?.addEventListener('click', () => toggleAiPopover(false));
   aiFreshBtn?.addEventListener('click', () => {
     resetFreshAiChat();
-    showToast('Started a fresh chat with Isayat AI');
+    showToast('Started a fresh session with Isayat’s AI Manager');
     aiInput?.focus();
   });
   $$('.js-open-ai-widget').forEach((b) =>
     b.addEventListener('click', () => {
-      resetFreshAiChat();
       toggleAiPopover(true);
     })
   );
@@ -1255,113 +1817,200 @@
     /\b(capital of|president of|prime minister of|world cup|fifa|cricket score|bitcoin|crypto price|stock price)\b/i,
     /\b(recipe for|how to cook|biryani|pizza|pasta)\b/i,
     /\b(write a poem about|write python code|bubble sort|leetcode|fibonacci|solve this equation|integral of|derivative of)\b/i,
-    /\b(joke|tell me a story about dragons|horoscope|astrology)\b/i
+    /\b(tell me a story about dragons|horoscope|astrology)\b/i
   ];
 
-  const ISAYAT_SIGNALS = [
-    /\b(isayat|hossain|khan|ihk|you|your|him|his|he|candidate|profile|portfolio|resume|cv)\b/i,
-    /\b(unilever|bizlearners|nestle|nestlé|nesconnect|nescafe|perfetti|pvm|elevate|smc|tvc|nurture|wanderlust|blitzsol|shopze|cliqmart|peopleaxis|hishab|nilavro)\b/i,
-    /\b(fishmingo|sadman|admin|mojanko|game|ecommerce|e-commerce|dashboard|power bi|pbix|excel|vba|xlsm|sql|tableau|rstudio|ga4|aiad|prompt)\b/i,
-    /\b(aiub|shaheen|jashore|education|degree|major|graduation|dean|gpa|cgpa|award|trophy|bizcomps|cert|license|course|google|yamaha)\b/i,
-    /\b(piano|keyboard|guitar|cichlid|fish|aquarium|tank|whiteboard|camera|photo|photography|hobby|hobbies|personality|room|studio|music|cacophony|obak|interstellar|apac|concert|kristy|folk fest|design|video|edit|editing|reel|poster|canva|capcut|drive|creator|influencer)\b/i,
-    /\b(contact|email|phone|whatsapp|number|linkedin|instagram|facebook|hire|recruit|intern|role|location|dhaka|reference|istiaq|armanur|pathao|h&m)\b/i,
-    /\b(hi|hello|hey|salaam|assalamu|who are|introduce|about|summary|skill|strength|experience|work|project|link)\b/i
-  ];
-
-  function answerAboutIsayatOnly(rawQ) {
-    const q = String(rawQ || '').trim();
+  // Build context-aware visible reasoning steps for the AI Manager's Thinking Box
+  function buildManagerReasoningSteps(q) {
     const ql = q.toLowerCase();
-
-    const hasIsayatSignal = ISAYAT_SIGNALS.some((rx) => rx.test(ql));
-    const hasOffTopic = OFF_TOPIC_PATTERNS.some((rx) => rx.test(ql)) && !/\b(isayat|ihk|your|his)\b/i.test(ql);
-
-    if (hasOffTopic || !hasIsayatSignal) {
+    if (/\b(brand|campaign|imc|marketing|creative|agency|content|nestle|nestlé|perfetti|pvm|unilever|smc|tvc)\b/i.test(ql)) {
       return {
-        angle: 0,
-        html: `I’m strictly <strong>Isayat Hossain Khan’s</strong> personal AI — I only answer questions about <strong>Isayat (IHK)</strong>! Ask me about his <strong>BI dashboards</strong>, <strong>FMCG activations</strong>, <strong>FishMingo &amp; Mojanko</strong>, <strong>piano/guitar &amp; Cichlid aquarium</strong>, or <strong>CV</strong>.`
-      };
-    }
-
-    if (/\b(gpa|cgpa|grade point)\b/i.test(ql)) {
-      return {
-        angle: 0,
-        html: `Isayat keeps personal GPA/CGPA private publicly; his academic distinction is recognized via the <strong>AIUB Dean’s Award 2026</strong> and <strong>National Runner-Up in BizComps A-Z 2024</strong> (BBA Double-Major in Marketing &amp; Business Analytics at AIUB, Expected Aug 2027).`
-      };
-    }
-
-    if (/\b(cichlid|aquarium|tank|hobby|hobbies|personality|room|guitar|whiteboard|camera|photography)\b/i.test(ql)) {
-      return {
-        angle: 90,
-        html: `<strong>Inside Isayat’s Creative &amp; Analytics Studio:</strong><br>• <strong>Cichlid Fish Aquarium:</strong> He keeps a vibrant tank of colorful Cichlid fishes — reflecting patience, calm focus, and aquatic passion.<br>• <strong>Piano &amp; Guitar:</strong> Yamaha-trained pianist &amp; guitarist (APAC Music Executive · 2× Inter-University Music Fest Champion).<br>• <strong>Camera, Whiteboard &amp; Editing Suite:</strong> Co-founder of B.A.F Shaheen Photography Club, AIUB × SMC 1st Place TVC Director, campaign whiteboard strategist, and multi-track video editor.<br>• <strong>Dual-Monitor BI Desk:</strong> Power BI, SQL, Tableau, R &amp; Excel VBA modeling.`
-      };
-    }
-
-    // Unilever BIZlearners / Why Hire / FMCG e-Commerce Fit
-    if (/\b(unilever|bizlearners|why hire|fit|fmcg|strength|recruit)\b/i.test(ql)) {
-      return {
+        station: 'whiteboard',
         angle: 45,
-        html: `<strong>Why Isayat fits Unilever BIZlearners (e-Commerce Analytics &amp; Activation) &amp; MNC roles:</strong><br>• <strong>Real e-Commerce &amp; Activation ROI:</strong> Onboarded <code>35+</code> vendors at ShopZe/Blitzsol, achieved <code>98%</code> SQA accuracy, <code>92%</code> engagement, <code>90%</code> custom Eid TTL conversion, <code>100%</code> Reunion XXV stall sell-out, plus <code>+83%</code> views &amp; <code>20%</code> lead conversion at Wanderlust.<br>• <strong>Live e-Commerce Engineering:</strong> Built &amp; deployed <a href="https://fishmingo.fishmingo.workers.dev/" target="_blank" rel="noopener">FishMingo Storefront</a> &amp; its <a href="https://fishmingo.fishmingo.workers.dev/admin" target="_blank" rel="noopener">Admin ERP</a>.<br>• <strong>Omnichannel BI Analytics:</strong> Built a <code>15,368</code>-row Bangladesh 8-Division &amp; 5-Channel (incl. e-Commerce) Excel VBA dashboard and a <code>1,480</code>-employee Power BI DAX model.<br>• <strong>FMCG Campus Leadership:</strong> Nestlé Bangladesh YOUth Influencer, Perfetti Van Melle Elevate 2.0 Ambassador &amp; AIUB × SMC TVC Champion.`
+        steps: [
+          'Decoding Brand Team mandate: consumer insight, IMC storytelling, TTL/BTL execution & measurable funnel lift.',
+          'Auditing Isayat’s CV proof: Nestlé YOUth Influencer, Perfetti Van Melle Elevate 2.0, SMC 1st Place TVC & +83% / 92% brand metrics.',
+          'Formulating strategic manager recommendation linking creative craft (346+ assets) with Business Analytics rigor.'
+        ]
       };
     }
-
-    // FishMingo / Admin Credentials / Mojanko / AIAD Apps
-    if (/\b(fishmingo|sadman|12345678|admin|erp|mojanko|game|app|platform|aiad)\b/i.test(ql)) {
+    if (/\b(ecommerce|e-commerce|Analytics|bi|power bi|excel|vba|sql|data|dashboard|tableau|bizlearners|shopze|funnel|roi)\b/i.test(ql)) {
       return {
-        angle: 90,
-        html: `Using <strong>LLM-Driven Development (AIAD)</strong>, Isayat shipped three live web systems:<br>1. <strong>FishMingo eCommerce Storefront:</strong> <a href="https://fishmingo.fishmingo.workers.dev/" target="_blank" rel="noopener">fishmingo.fishmingo.workers.dev ↗</a> (48+ SKUs, batch QR lab-test traceability).<br>2. <strong>FishMingo Admin ERP:</strong> <a href="https://fishmingo.fishmingo.workers.dev/admin" target="_blank" rel="noopener">fishmingo.fishmingo.workers.dev/admin ↗</a> — Demo Username: <code>Sadman</code> | Password: <code>12345678</code>.<br>3. <strong>Mojanko (মজাঙ্ক) Educational Game:</strong> <a href="https://mojanko.surge.sh/" target="_blank" rel="noopener">mojanko.surge.sh ↗</a> (120+ HTML5 mini-games unlocked by adaptive math puzzles).`
-      };
-    }
-
-    // Dashboards / BI / Power BI / Excel VBA / SQL
-    if (/\b(dashboard|power bi|pbix|excel|vba|xlsm|sql|tableau|rstudio|analytics|bi|data)\b/i.test(ql)) {
-      return {
+        station: 'bidesk',
         angle: 0,
-        html: `Isayat’s <strong>Business Analytics &amp; BI</strong> stack covers <strong>Power BI, SQL, Tableau, R/RStudio, Excel VBA &amp; Power Query, and GA4</strong>:<br>• <strong>eCommerce &amp; Sales Dashboard (Excel VBA):</strong> <code>15,368</code> rows across 8 Bangladesh Divisions, 5 Channels (incl. e-Commerce <code>+48.3%</code> lift) &amp; automated VBA data-entry macro.<br>• <strong>HR Workforce &amp; Attrition Dashboard (Power BI):</strong> <code>1,480</code> employees × <code>38</code> columns with 6 DAX measures.<br>• Access all raw files in his <a href="https://drive.google.com/drive/folders/1MI-71p4xwqNktI3s9Xor7rL42ej6hfh-?usp=sharing" target="_blank" rel="noopener">Dashboards Google Drive Folder ↗</a> or cross-filter them live in the <a href="#dashboards" data-goto="dashboards">BI Command Center ↓</a>!`
+        steps: [
+          'Analyzing e-Commerce & BI role requirements: marketplace ops, conversion analytics, DAX/VBA automation & commercial ROI.',
+          'Cross-referencing Isayat’s 35+ ShopZe vendors, 15,368-row Excel VBA cube, 1,480-row Power BI model & live FishMingo ERP.',
+          'Structuring evidence-backed business case on why Isayat outperforms theory-only analysts.'
+        ]
       };
     }
-
-    // Nestlé / Perfetti Van Melle / SMC TVC
-    if (/\b(nestle|nestlé|nesconnect|nescafe|perfetti|pvm|elevate|smc|tvc|nurture)\b/i.test(ql)) {
+    if (/\b(fishmingo|sadman|admin|erp|mojanko|game|app|aiad|tech|product|software)\b/i.test(ql)) {
       return {
-        angle: 45,
-        html: `<strong>FMCG Brand Activation &amp; IMC Track Record:</strong><br>• <strong>Nestlé Bangladesh PLC (YOUth Influencer, 10/2025–12/2026):</strong> Proposed &amp; organized <em>NesConnect</em> at AIUB, brought Nestlé to <em>AIUB Job Fair 2026</em>, and co-hosted <em>Nescafé Make Your World</em> with Asiatic EXP.<br>• <strong>Perfetti Van Melle Bangladesh (Elevate 2.0, 08/2025–09/2026):</strong> Conceptualized, pitched, organized &amp; designed 17 brand visuals + 5 reels/podcast for <em>“Unwrap Your Career With Perfetti Van Melle”</em>.<br>• <strong>SMC Safety Kit (1st Place Champion):</strong> Led Team Nurture to win Champion of the AIUB FBA TVC Production Competition with a 4-channel rural/digital IMC plan and self-directed commercial film.`
+        station: 'editing',
+        angle: 90,
+        steps: [
+          'Inspecting shipped AI-Assisted Development (AIAD) systems & live production URLs.',
+          'Retrieving FishMingo storefront, Admin ERP demo credentials (Sadman / 12345678), and Mojanko 120+ game architecture.',
+          'Connecting technical product ownership to commercial execution speed.'
+        ]
       };
     }
-
-    // Employment / Work History / Nilavro / Blitzsol / Wanderlust
-    if (/\b(experience|work|job|employ|nilavro|blitzsol|shopze|wanderlust|career)\b/i.test(ql)) {
+    if (/\b(piano|keyboard|guitar|cichlid|fish|aquarium|tank|camera|photo|hobby|hobbies|personality|music|apac)\b/i.test(ql)) {
       return {
-        angle: 270,
-        html: `<strong>Isayat’s Part-Time Employment History:</strong><br>1. <strong>Wanderlust Trails Travels Ltd</strong> (Sales &amp; Marketing Executive, <code>03/2026–Present</code>): Boosted social views <code>+83%</code>, engagement <code>+53.2%</code>, and generated 25 leads at a <code>20%</code> conversion rate across 127 reels &amp; posters.<br>2. <strong>Blitzsol Ltd</strong> (Project Coordinator, <code>10/2024–06/2025</code>): Managed ShopZe, CliqMart, PeopleAxis &amp; Hishab BOI — onboarded <code>35</code> vendors, <code>98%</code> SQA accuracy, <code>92%</code> engagement, <code>87%</code> Ramadan packaging, <code>100%</code> Reunion XXV sell-out &amp; Motsho investor pitch deck.<br>3. <strong>Nilavro — The Event Planner</strong> (Executive, Sales &amp; Marketing, <code>12/2022–06/2023</code>): Client relationship management, territory sales goal tracking, and event business development.`
-      };
-    }
-
-    // Piano / Music / Yamaha / APAC / Creative / Design / Video
-    if (/\b(piano|keyboard|music|yamaha|cacophony|obak|interstellar|apac|concert|design|video|reel|creative|canva|capcut|drive)\b/i.test(ql)) {
-      return {
+        station: 'piano',
         angle: 180,
-        html: `<strong>Creative Production &amp; Concert Piano:</strong><br>• <strong>346+ Designs &amp; Commercial Reels:</strong> Created in Canva &amp; CapCut across Nestlé, PVM, SMC, ShopZe &amp; Wanderlust — browse the <a href="https://drive.google.com/drive/folders/1hYnoJ_pH4JJcyNvAEEBF7hX1WmLRiJAZ" target="_blank" rel="noopener">Master Creative Google Drive ↗</a>.<br>• <strong>Yamaha-Trained Pianist:</strong> Completed the Professional Course in Piano at <strong>Yamaha Music Bangladesh</strong> and serves as <strong>Music Executive of AIUB Performing Arts Club</strong> (<code>30+</code> concerts, <code>200+</code> recruits, <strong>Champion of Kristy Music Fest 2025 &amp; BUP Folk Fest 2024</strong>). Press play on <em>Obak Bhalobasha</em> or <em>Interstellar</em> in the <a href="#studio" data-goto="studio">Cinema &amp; Piano Stage ↓</a>!`
+        steps: [
+          'Evaluating personality, stage composure, and creative studio disciplines.',
+          'Synthesizing Yamaha Piano training, 2× Music Fest Championships, Photography Club founding & Cichlid aquarium care.',
+          'Translating personal passions into team culture, resilience, and presentation excellence.'
+        ]
       };
     }
-
-    // Contact / References / Location / Links
-    if (/\b(contact|email|phone|whatsapp|number|linkedin|reach|hire|reference|istiaq|armanur|pathao|h&m|link)\b/i.test(ql)) {
-      return {
-        angle: 0,
-        html: `<strong>Direct Contact &amp; Executive References (Dhaka, Bangladesh):</strong><br>• <strong>Email:</strong> <a href="mailto:isayathossaink@gmail.com">isayathossaink@gmail.com</a><br>• <strong>Phone / WhatsApp:</strong> <a href="tel:+8801792044170">+880 1792-044170</a><br>• <strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/isayathossaink/" target="_blank" rel="noopener">linkedin.com/in/isayathossaink ↗</a><br>• <strong>Portfolio:</strong> <a href="https://isayat-ihk.netlify.app/" target="_blank" rel="noopener">isayat-ihk.netlify.app ↗</a><br>• <strong>References:</strong> MD Istiaq Hossain Khan (<em>Global Talent Management &amp; Performance Partner, H&amp;M</em>) &amp; Mohammad Ali Armanur Rahman (<em>Head of Fintech &amp; Pathao Pay, Pathao</em>).`
-      };
-    }
-
-    // Default comprehensive executive overview about Isayat
     return {
+      station: 'whiteboard',
       angle: 0,
-      html: `<strong>Isayat Hossain Khan (IHK)</strong> is a Dhaka-based <strong>BBA Double-Major in Marketing &amp; Business Analytics at AIUB</strong> (Expected Aug 2027 · Dean’s Award 2026). He combines:<br>• <strong>Brand &amp; e-Commerce Growth:</strong> Wanderlust Trails (<code>+83%</code> views), Blitzsol/ShopZe (<code>35+</code> vendors, <code>92%</code> engagement, <code>100%</code> booth sell-out), Nilavro, Nestlé YOUth Influencer &amp; Perfetti Van Melle Elevate 2.0.<br>• <strong>BI &amp; AIAD Engineering:</strong> Self-built Power BI &amp; Excel VBA dashboards, <a href="https://fishmingo.fishmingo.workers.dev/" target="_blank" rel="noopener">FishMingo e-Commerce + ERP</a>, and <a href="https://mojanko.surge.sh/" target="_blank" rel="noopener">Mojanko (120+ games)</a>.<br>• <strong>Creative &amp; Stage Mastery:</strong> AIUB TVC Champion, 346+ designs/reels, and Yamaha-certified concert pianist.`
+      steps: [
+        'Parsing recruiter question & industry benchmark expectations.',
+        'Scanning Isayat’s AIUB Marketing & Business Analytics CV, 3 part-time roles, FMCG leadership & shipped platforms.',
+        'Synthesizing strategic Talent Manager pitch on Isayat’s behalf.'
+      ]
     };
   }
 
-  function submitAiQuestion(qText) {
+  // Safe Markdown -> Clean Executive HTML Converter for Cloud LLM responses
+  function formatManagerMarkdown(md) {
+    const safe = esc(String(md || '').trim());
+    // Convert markdown links [label](https://...) safely
+    const withLinks = safe.replace(
+      /\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+|tel:[^\s)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener">$1 ↗</a>'
+    );
+    const inlineFmt = (str) =>
+      str
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>');
+
+    const lines = withLinks.split(/\r?\n/);
+    let html = '';
+    let inList = false;
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) {
+        if (inList) { html += '</ul>'; inList = false; }
+        continue;
+      }
+      const bulletMatch = line.match(/^(?:[-*•]|\d+\.)\s+(.*)$/);
+      if (bulletMatch) {
+        if (!inList) { html += '<ul>'; inList = true; }
+        html += `<li>${inlineFmt(bulletMatch[1])}</li>`;
+      } else {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<p>${inlineFmt(line)}</p>`;
+      }
+    }
+    if (inList) html += '</ul>';
+    return html || '<p>Ask me anything about Isayat’s fit for your team!</p>';
+  }
+
+  // Deep Strategic Manager Local Synthesis Engine (instant guardrail + offline/rate-limit backup)
+  function buildStrategicFallback(rawQ) {
+    const q = String(rawQ || '').trim();
+    const ql = q.toLowerCase();
+
+    const isExplicitOffTopic =
+      OFF_TOPIC_PATTERNS.some((rx) => rx.test(ql)) &&
+      !/\b(isayat|ihk|hire|team|brand|role|company|candidate|his|him)\b/i.test(ql);
+
+    if (isExplicitOffTopic) {
+      return `<p>As <strong>Isayat Hossain Khan’s dedicated AI Talent Manager</strong>, I stay 100% focused on representing Isayat and analyzing how he can create value for your team.</p><p>Try asking me: <em>“Why should I hire Isayat in my brand team?”</em>, <em>“How strong are his Power BI &amp; e-Commerce skills?”</em>, or <em>“Compare Isayat to a typical business graduate.”</em></p>`;
+    }
+
+    if (/\b(gpa|cgpa|grade point)\b/i.test(ql)) {
+      return `<p>As Isayat’s manager, I keep his personal GPA/CGPA confidential on public channels per his policy — while pointing recruiters to stronger, verified proof of academic excellence:</p><ul><li><strong>AIUB Dean’s Award 2026</strong> in his BBA Double-Major (Marketing &amp; Business Analytics, Expected Aug 2027).</li><li><strong>National Runner-Up — BizComps A-Z 2024</strong> &amp; <strong>1st Place Champion — AIUB FBA TVC Production Competition</strong>.</li></ul>`;
+    }
+
+    if (/\b(brand team|brand|imc|campaign|creative|content|agency|marketing team)\b/i.test(ql)) {
+      return `<p>As Isayat’s manager, here is why hiring <strong>Isayat Hossain Khan</strong> into your <strong>Brand Team</strong> gives you a rare 3-in-1 operator rather than a textbook graduate:</p><ul><li><strong>Proven Multinational Brand Activation:</strong> Trusted by <strong>Nestlé Bangladesh</strong> (organized <em>NesConnect</em>, brought Nestlé to <em>AIUB Job Fair 2026</em>, co-hosted <em>Nescafé Make Your World</em> with Asiatic EXP) and <strong>Perfetti Van Melle</strong> (pitched, branded &amp; launched <em>Unwrap Your Career</em>).</li><li><strong>In-House TVC &amp; Content Firepower:</strong> <strong>1st Place SMC Safety Kit TVC Champion</strong> + <strong>346+ shipped posters &amp; reels</strong> driving <code>+83%</code> social views at Wanderlust and <code>92%</code> engagement / <code>90%</code> Eid TTL conversion at ShopZe.</li><li><strong>Data-Backed Brand Decisions:</strong> Because he double-majors in <strong>Marketing &amp; Business Analytics</strong> (Power BI, SQL, Excel VBA, GA4), he measures every brand campaign down to conversion and ROI.</li></ul>`;
+    }
+
+    if (/\b(unilever|bizlearners|ecommerce|e-commerce|activation|trade|btl|ttl|fmcg)\b/i.test(ql)) {
+      return `<p>For <strong>e-Commerce Analytics, Brand Activation &amp; MNC FMCG programs (such as Unilever BIZlearners, Nestlé, or Reckitt)</strong>, Isayat checks every commercial box:</p><ul><li><strong>Hands-On Marketplace Execution:</strong> Onboarded <code>35+</code> vendors at ShopZe/Blitzsol with <code>98%</code> SQA accuracy, <code>90%</code> Eid social conversion, <code>87%</code> Ramadan custom pack success &amp; <code>100%</code> Reunion XXV stall sell-out.</li><li><strong>Built Live e-Commerce &amp; ERP Systems:</strong> Shipped <a href="https://fishmingo.fishmingo.workers.dev/" target="_blank" rel="noopener">FishMingo Storefront ↗</a> &amp; its <a href="https://fishmingo.fishmingo.workers.dev/admin" target="_blank" rel="noopener">Admin ERP ↗</a> (<code>Sadman</code> / <code>12345678</code>).</li><li><strong>Omnichannel BI Command:</strong> Modeled <code>15,368</code> Bangladesh 8-Division &amp; 5-Channel sales transactions in Excel VBA plus <code>1,480</code> HR records in Power BI DAX.</li></ul>`;
+    }
+
+    if (/\b(power bi|pbix|excel|vba|sql|tableau|analytics|bi|data|dashboard)\b/i.test(ql)) {
+      return `<p>Strategically, Isayat bridges raw data engineering and executive storytelling across <strong>Power BI, SQL, Tableau, RStudio, Excel VBA/Power Query &amp; GA4</strong>:</p><ul><li><strong>15,368-Row Omnichannel Sales Cube (Excel VBA):</strong> Tracks 8 Bangladesh Divisions &amp; 5 route-to-market channels (E-Commerce <code>+48.3%</code> YoY lift) with one-click VBA macro automation.</li><li><strong>1,480-Employee Workforce Model (Power BI DAX):</strong> 38 columns &amp; 6 custom DAX measures diagnosing attrition drivers.</li><li>Inspect raw workbooks in his <a href="https://drive.google.com/drive/folders/1MI-71p4xwqNktI3s9Xor7rL42ej6hfh-?usp=sharing" target="_blank" rel="noopener">Self-Built BI Drive Folder ↗</a>.</li></ul>`;
+    }
+
+    if (/\b(fishmingo|sadman|12345678|admin|erp|mojanko|game|aiad|app)\b/i.test(ql)) {
+      return `<p>Unlike marketers who wait weeks on engineering queues, Isayat uses <strong>LLM-Driven Development (AIAD)</strong> to ship live revenue &amp; edtech platforms:</p><ul><li><strong>FishMingo Storefront:</strong> <a href="https://fishmingo.fishmingo.workers.dev/" target="_blank" rel="noopener">fishmingo.fishmingo.workers.dev ↗</a> (48+ SKUs, QR batch traceability).</li><li><strong>FishMingo Admin ERP:</strong> <a href="https://fishmingo.fishmingo.workers.dev/admin" target="_blank" rel="noopener">fishmingo.fishmingo.workers.dev/admin ↗</a> — Login: <code>Sadman</code> | Pass: <code>12345678</code>.</li><li><strong>Mojanko (মজাঙ্ক) Educational Game:</strong> <a href="https://mojanko.surge.sh/" target="_blank" rel="noopener">mojanko.surge.sh ↗</a> (120+ HTML5 mini-games unlocked by adaptive math challenges).</li></ul>`;
+    }
+
+    if (/\b(piano|keyboard|guitar|cichlid|fish|aquarium|camera|hobby|hobbies|personality|music|teammate|culture)\b/i.test(ql)) {
+      return `<p>Behind the metrics, Isayat’s studio passions make him an energizing, composed teammate under pressure:</p><ul><li><strong>Stage Composure (Piano &amp; Guitar):</strong> Yamaha-certified pianist &amp; APAC Music Executive — <strong>2× Inter-University Music Champion</strong> (Kristy 2025 &amp; BUP Folk Fest 2024), <code>30+</code> concerts organized &amp; <code>200+</code> musicians recruited.</li><li><strong>Cichlid Fish Aquarium:</strong> Keeping vibrant African Cichlids reflects daily discipline, patience, and ecosystem balance (and inspired FishMingo!).</li><li><strong>Visual Eye:</strong> Co-founder of B.A.F Shaheen Photography Club &amp; award-winning commercial filmmaker.</li></ul>`;
+    }
+
+    if (/\b(contact|email|phone|whatsapp|reach|interview|reference|istiaq|armanur|h&m|pathao)\b/i.test(ql)) {
+      return `<p>You can book Isayat directly for interviews, assessments, or brand/analytics roles in Dhaka:</p><ul><li><strong>Email:</strong> <a href="mailto:isayathossaink@gmail.com">isayathossaink@gmail.com</a> · <strong>Phone/WhatsApp:</strong> <a href="tel:+8801792044170">+880 1792-044170</a></li><li><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/isayathossaink/" target="_blank" rel="noopener">linkedin.com/in/isayathossaink ↗</a></li><li><strong>Executive References:</strong> MD Istiaq Hossain Khan (<em>Global Talent Management Partner, H&amp;M</em>) &amp; Mohammad Ali Armanur Rahman (<em>Head of Fintech &amp; Pathao Pay, Pathao</em>).</li></ul>`;
+    }
+
+    return `<p>As <strong>Isayat Hossain Khan’s Talent Manager</strong>, here is his strategic edge over standard candidates:</p><ul><li><strong>Dual Academic Core:</strong> BBA Double-Major in <strong>Marketing &amp; Business Analytics at AIUB</strong> (Expected Aug 2027 · <strong>Dean’s Award 2026</strong>).</li><li><strong>Commercial + FMCG Proof:</strong> Wanderlust (<code>+83%</code> views, <code>20%</code> lead conv.), Blitzsol/ShopZe (<code>35+</code> vendors, <code>92%</code> engagement, <code>100%</code> booth sell-out), Nilavro, <strong>Nestlé YOUth Influencer</strong> &amp; <strong>Perfetti Van Melle Elevate 2.0</strong>.</li><li><strong>Builder Execution:</strong> Self-built Power BI &amp; Excel VBA dashboards, <a href="https://fishmingo.fishmingo.workers.dev/" target="_blank" rel="noopener">FishMingo + Admin ERP ↗</a>, <a href="https://mojanko.surge.sh/" target="_blank" rel="noopener">Mojanko ↗</a>, 346+ creatives &amp; 1st Place SMC TVC Champion.</li></ul>`;
+  }
+
+  async function queryCloudManagerLLM(question) {
+    // Immediate local enforcement for GPA privacy & explicit non-Isayat off-topic requests
+    const ql = question.toLowerCase();
+    if (/\b(gpa|cgpa|grade point)\b/i.test(ql)) return null;
+    if (
+      OFF_TOPIC_PATTERNS.some((rx) => rx.test(ql)) &&
+      !/\b(isayat|ihk|hire|team|brand|role|company|candidate|his|him)\b/i.test(ql)
+    ) {
+      return null;
+    }
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 9500);
+    try {
+      const recentTurns = aiChatHistory.slice(-4);
+      const res = await fetch('https://text.pollinations.ai/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          temperature: 0.45,
+          messages: [
+            { role: 'system', content: AI_MANAGER_SYSTEM_PROMPT },
+            ...recentTurns,
+            { role: 'user', content: question }
+          ]
+        })
+      });
+      clearTimeout(timer);
+      if (!res.ok) return null;
+      const raw = (await res.text()).trim();
+      let txt = raw;
+      if (raw.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(raw);
+          txt = parsed?.choices?.[0]?.message?.content?.trim() || raw;
+        } catch (_) {}
+      }
+      if (!txt || txt.length < 25) return null;
+      // Double-guard: ensure no hallucinated GPA digits slip through
+      if (/\b(gpa|cgpa)\s*[:=is]*\s*[234]\.\d/i.test(txt)) return null;
+      return txt;
+    } catch (_) {
+      clearTimeout(timer);
+      return null;
+    }
+  }
+
+  async function submitAiQuestion(qText) {
     const clean = String(qText || '').trim();
-    if (!clean || !aiMessages) return;
+    if (!clean || !aiMessages || aiBusy) return;
+    aiBusy = true;
+    if (aiSendBtn) aiSendBtn.disabled = true;
 
     const uDiv = document.createElement('div');
     uDiv.className = 'aimsg aimsg--user';
@@ -1369,37 +2018,131 @@
     aiMessages.appendChild(uDiv);
     aiMessages.scrollTop = aiMessages.scrollHeight;
 
-    const res = answerAboutIsayatOnly(clean);
+    // Sync Interactive Cartoon Studio & 360° Mascot to the topic being analyzed!
+    const plan = buildManagerReasoningSteps(clean);
+    selectStudioStation(plan.station, false);
     ttAutoSpin = false;
     ttAutoBtn?.classList.remove('on');
-    renderTurntable(res.angle);
+    renderTurntable(plan.angle);
     ttWrap?.classList.remove('is-speaking');
     void ttWrap?.offsetWidth;
     ttWrap?.classList.add('is-speaking');
 
-    setTimeout(() => {
-      const bDiv = document.createElement('div');
-      bDiv.className = 'aimsg aimsg--bot';
-      bDiv.innerHTML = `<div class="aimsg-bubble">${res.html}</div>`;
-      aiMessages.appendChild(bDiv);
-      aiMessages.scrollTop = aiMessages.scrollHeight;
-    }, 180);
+    // Render Visible Gemini-Style Thinking Trace + Streaming Response Bubble
+    const bDiv = document.createElement('div');
+    bDiv.className = 'aimsg aimsg--bot';
+    bDiv.innerHTML = `
+      <div class="aimsg-bubble">
+        <details class="ai-thought-box" open>
+          <summary>
+            <span class="ai-thought-spinner"></span>
+            <span class="ai-thought-title">Thinking &amp; analyzing Isayat’s CV…</span>
+          </summary>
+          <ul class="ai-thought-steps">
+            <li class="active-step">${esc(plan.steps[0])}</li>
+          </ul>
+        </details>
+        <div class="ai-answer-body"><span class="ai-stream-caret"></span></div>
+      </div>`;
+    aiMessages.appendChild(bDiv);
+    aiMessages.scrollTop = aiMessages.scrollHeight;
+
+    const thoughtBox = $('.ai-thought-box', bDiv);
+    const thoughtTitle = $('.ai-thought-title', bDiv);
+    const thoughtList = $('.ai-thought-steps', bDiv);
+    const answerBody = $('.ai-answer-body', bDiv);
+    const t0 = performance.now();
+
+    // Animate reasoning steps 2 & 3 while the LLM thinks
+    let stepIdx = 1;
+    const stepTimer = setInterval(() => {
+      if (stepIdx < plan.steps.length && thoughtList) {
+        $$('li', thoughtList).forEach((li) => li.classList.remove('active-step'));
+        const li = document.createElement('li');
+        li.className = 'active-step';
+        li.textContent = plan.steps[stepIdx];
+        thoughtList.appendChild(li);
+        stepIdx++;
+        aiMessages.scrollTop = aiMessages.scrollHeight;
+      }
+    }, 440);
+
+    // Run live LLM call & minimum 950ms visible thinking cadence in parallel
+    const [cloudMd] = await Promise.all([
+      queryCloudManagerLLM(clean),
+      new Promise((r) => setTimeout(r, 980))
+    ]);
+    clearInterval(stepTimer);
+
+    // Ensure all 3 reasoning steps are recorded inside the collapsible trace
+    if (thoughtList) {
+      while (stepIdx < plan.steps.length) {
+        const li = document.createElement('li');
+        li.textContent = plan.steps[stepIdx++];
+        thoughtList.appendChild(li);
+      }
+      $$('li', thoughtList).forEach((li) => li.classList.remove('active-step'));
+    }
+
+    const elapsedSec = Math.max(1.0, (performance.now() - t0) / 1000).toFixed(1);
+    const finalHtml = cloudMd ? formatManagerMarkdown(cloudMd) : buildStrategicFallback(clean);
+    const historyPlain = cloudMd || finalHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+    aiChatHistory.push({ role: 'user', content: clean });
+    aiChatHistory.push({ role: 'assistant', content: historyPlain });
+
+    if (thoughtBox) {
+      thoughtBox.classList.add('is-done');
+      thoughtBox.removeAttribute('open');
+    }
+    if (thoughtTitle) {
+      thoughtTitle.textContent = `Thought for ${elapsedSec}s · Strategic CV & Role Analysis`;
+    }
+
+    // Smoothly stream the HTML response cleanly without breaking tags
+    if (answerBody) {
+      const tokens = finalHtml.match(/<[^>]+>|[^<\s]+|\s+/g) || [finalHtml];
+      let cur = '';
+      let idx = 0;
+      const batch = Math.max(3, Math.ceil(tokens.length / 26));
+      const streamStep = () => {
+        idx = Math.min(tokens.length, idx + batch);
+        cur = tokens.slice(0, idx).join('');
+        if (idx < tokens.length) {
+          answerBody.innerHTML = cur + '<span class="ai-stream-caret"></span>';
+          aiMessages.scrollTop = aiMessages.scrollHeight;
+          requestAnimationFrame(streamStep);
+        } else {
+          answerBody.innerHTML = finalHtml;
+          aiMessages.scrollTop = aiMessages.scrollHeight;
+          aiBusy = false;
+          if (aiSendBtn) aiSendBtn.disabled = false;
+        }
+      };
+      requestAnimationFrame(streamStep);
+    } else {
+      aiBusy = false;
+      if (aiSendBtn) aiSendBtn.disabled = false;
+    }
   }
 
   aiForm?.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (aiBusy) return;
     const val = aiInput.value;
     aiInput.value = '';
     submitAiQuestion(val);
   });
 
   $$('#aiPromptChips .aichip').forEach((chip) => {
-    chip.addEventListener('click', () => submitAiQuestion(chip.dataset.q));
+    chip.addEventListener('click', () => {
+      if (!aiBusy) submitAiQuestion(chip.dataset.q);
+    });
   });
 
   ttSats.forEach((sat) => {
     sat.addEventListener('click', () => {
-      if (sat.dataset.ask) {
+      if (sat.dataset.ask && !aiBusy) {
         toggleAiPopover(true);
         submitAiQuestion(sat.dataset.ask);
       }
