@@ -537,24 +537,25 @@
   }
 
   /* ==========================================================================
-     2. GLOBAL INTERACTIVE GAMING & MNC BACKGROUND VFX CANVAS (#worldVfxCanvas)
+     2. RICH INTERACTIVE SILK-AURORA MESH & ARCHITECTURAL DEPTH SHADER (#worldVfxCanvas)
      ========================================================================== */
   const worldCanvas = $('#worldVfxCanvas');
   if (worldCanvas && worldCanvas.getContext) {
     const wctx = worldCanvas.getContext('2d');
     let vw = 0, vh = 0, tick = 0;
-    const ptr = { x: -999, y: -999 };
+    const ptr = { x: -999, y: -999, tx: -999, ty: -999, vx: 0, vy: 0 };
 
-    const particles = Array.from({ length: 52 }, (_, i) => ({
-      x: Math.random() * 1440,
-      y: Math.random() * 900,
-      vx: (Math.random() - 0.5) * 0.54,
-      vy: (Math.random() - 0.5) * 0.54,
-      r: 2.2 + (i % 4) * 0.95,
-      kind: i % 7, // 0..1 glowing orbs, 2 diamond prism, 3 hex crystal, 4 BI mini-bars, 5 music note, 6 camera reticle
-      rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 0.022,
-      cIdx: i % 3
+    // Depth-of-field luminous bokeh light nodes (zero cheesy clip-art glyphs!)
+    const bokehNodes = Array.from({ length: 30 }, (_, i) => ({
+      u: Math.random(),
+      v: Math.random(),
+      du: (Math.random() - 0.5) * 0.00038,
+      dv: (Math.random() - 0.5) * 0.00032,
+      rad: 18 + (i % 5) * 16,
+      core: 1.8 + (i % 3) * 0.9,
+      depth: 0.35 + (i % 4) * 0.22,
+      cIdx: i % 3,
+      phase: Math.random() * Math.PI * 2
     }));
 
     const resizeWorld = () => {
@@ -569,8 +570,9 @@
     addEventListener(
       'mousemove',
       (e) => {
-        ptr.x = e.clientX;
-        ptr.y = e.clientY;
+        if (ptr.tx < 0) { ptr.x = e.clientX; ptr.y = e.clientY; }
+        ptr.tx = e.clientX;
+        ptr.ty = e.clientY;
       },
       { passive: true }
     );
@@ -578,8 +580,9 @@
       'touchmove',
       (e) => {
         if (e.touches[0]) {
-          ptr.x = e.touches[0].clientX;
-          ptr.y = e.touches[0].clientY;
+          if (ptr.tx < 0) { ptr.x = e.touches[0].clientX; ptr.y = e.touches[0].clientY; }
+          ptr.tx = e.touches[0].clientX;
+          ptr.ty = e.touches[0].clientY;
         }
       },
       { passive: true }
@@ -590,172 +593,204 @@
       return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
     }
 
-    function drawPolygon(ctx, cx, cy, rad, sides, rot) {
-      ctx.beginPath();
-      for (let k = 0; k < sides; k++) {
-        const ang = rot + (k * Math.PI * 2) / sides;
-        const px = cx + Math.cos(ang) * rad;
-        const py = cy + Math.sin(ang) * rad;
-        if (k === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-    }
-
     const renderWorldVfx = () => {
-      tick += 0.015;
+      tick += 0.014;
       wctx.clearRect(0, 0, vw, vh);
       const pal = (PAGES.find((p) => p.id === activePageId) || PAGES[0]).palette;
 
-      // 1. Soft breathing colorful MNC aurora clouds behind every page
-      const orbs = [
-        { x: vw * (0.16 + Math.sin(tick * 0.7) * 0.09), y: vh * (0.22 + Math.cos(tick * 0.5) * 0.08), r: Math.max(vw, vh) * 0.36, col: pal[0] },
-        { x: vw * (0.84 + Math.cos(tick * 0.6) * 0.08), y: vh * (0.30 + Math.sin(tick * 0.8) * 0.09), r: Math.max(vw, vh) * 0.33, col: pal[1] },
-        { x: vw * (0.50 + Math.sin(tick * 0.5) * 0.11), y: vh * (0.80 + Math.cos(tick * 0.7) * 0.07), r: Math.max(vw, vh) * 0.30, col: pal[2] }
+      if (ptr.tx >= 0) {
+        const nx = ptr.x + (ptr.tx - ptr.x) * 0.14;
+        const ny = ptr.y + (ptr.ty - ptr.y) * 0.14;
+        ptr.vx = nx - ptr.x;
+        ptr.vy = ny - ptr.y;
+        ptr.x = nx;
+        ptr.y = ny;
+      }
+      const scrollParallax = (window.scrollY || 0) * 0.06;
+
+      // 1. Ambient Volumetric Light Fields
+      const fields = [
+        { x: vw * (0.15 + Math.sin(tick * 0.55) * 0.08), y: vh * (0.18 + Math.cos(tick * 0.45) * 0.07), r: Math.max(vw, vh) * 0.42, col: pal[0], al: 0.13 },
+        { x: vw * (0.85 + Math.cos(tick * 0.50) * 0.07), y: vh * (0.32 + Math.sin(tick * 0.62) * 0.08), r: Math.max(vw, vh) * 0.38, col: pal[1], al: 0.12 },
+        { x: vw * (0.48 + Math.sin(tick * 0.42) * 0.10), y: vh * (0.84 + Math.cos(tick * 0.52) * 0.06), r: Math.max(vw, vh) * 0.36, col: pal[2], al: 0.10 }
       ];
-      for (const o of orbs) {
-        const g = wctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
-        g.addColorStop(0, hexToRgba(o.col, 0.16));
-        g.addColorStop(1, hexToRgba(o.col, 0));
+      for (const f of fields) {
+        const g = wctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+        g.addColorStop(0, hexToRgba(f.col, f.al));
+        g.addColorStop(0.55, hexToRgba(f.col, f.al * 0.38));
+        g.addColorStop(1, hexToRgba(f.col, 0));
         wctx.fillStyle = g;
         wctx.fillRect(0, 0, vw, vh);
       }
 
-      // 2. Flowing Multi-Color Silk Light-Wave Ribbons (Dynamic MNC & Gaming Ambient Waves)
-      for (let wIdx = 0; wIdx < 3; wIdx++) {
-        wctx.beginPath();
-        const baseY = vh * (0.25 + wIdx * 0.26);
-        const amp = 34 + wIdx * 14;
-        const freq = 0.0032 + wIdx * 0.0007;
-        for (let x = 0; x <= vw; x += 28) {
-          const y = baseY + Math.sin(x * freq + tick * (1.1 + wIdx * 0.35)) * amp + Math.cos(x * freq * 0.6 - tick * 0.8) * (amp * 0.45);
-          if (x === 0) wctx.moveTo(x, y);
-          else wctx.lineTo(x, y);
-        }
-        wctx.strokeStyle = hexToRgba(pal[wIdx % 3], 0.14);
-        wctx.lineWidth = 2.2;
-        wctx.stroke();
-      }
-
-      // 3. Cursor-illuminated gaming hexagonal HUD cells + soft aurora halo
+      // 2. Cursor-Illuminated Architectural Perspective Grid
       if (ptr.x > 0 && ptr.y > 0) {
-        const cg = wctx.createRadialGradient(ptr.x, ptr.y, 0, ptr.x, ptr.y, 180);
-        cg.addColorStop(0, hexToRgba(pal[1], 0.12));
-        cg.addColorStop(1, hexToRgba(pal[1], 0));
-        wctx.fillStyle = cg;
+        const spotR = 260;
+        const sg = wctx.createRadialGradient(ptr.x, ptr.y, 0, ptr.x, ptr.y, spotR);
+        sg.addColorStop(0, hexToRgba(pal[1], 0.13));
+        sg.addColorStop(0.6, hexToRgba(pal[0], 0.05));
+        sg.addColorStop(1, hexToRgba(pal[0], 0));
+        wctx.fillStyle = sg;
         wctx.beginPath();
-        wctx.arc(ptr.x, ptr.y, 180, 0, Math.PI * 2);
+        wctx.arc(ptr.x, ptr.y, spotR, 0, Math.PI * 2);
         wctx.fill();
 
-        const hexSize = 34;
-        const stepX = hexSize * 1.75;
-        const stepY = hexSize * 1.52;
-        const c0 = Math.max(0, Math.floor((ptr.x - 175) / stepX));
-        const c1 = Math.min(Math.ceil(vw / stepX), Math.ceil((ptr.x + 175) / stepX));
-        const r0 = Math.max(0, Math.floor((ptr.y - 175) / stepY));
-        const r1 = Math.min(Math.ceil(vh / stepY), Math.ceil((ptr.y + 175) / stepY));
-        for (let r = r0; r <= r1; r++) {
-          for (let c = c0; c <= c1; c++) {
-            const hx = c * stepX + (r % 2 ? stepX * 0.5 : 0);
-            const hy = r * stepY;
-            const dist = Math.hypot(hx - ptr.x, hy - ptr.y);
-            if (dist < 170) {
-              const al = (1 - dist / 170) * 0.24;
-              wctx.strokeStyle = hexToRgba(pal[1], al);
-              wctx.lineWidth = 1.2;
-              drawPolygon(wctx, hx, hy, hexSize * 0.52, 6, Math.PI / 6);
-              wctx.stroke();
-            }
-          }
-        }
-      }
+        const cell = 56;
+        const gx0 = Math.floor((ptr.x - spotR) / cell) * cell;
+        const gx1 = Math.ceil((ptr.x + spotR) / cell) * cell;
+        const gyOffset = -(scrollParallax % cell);
+        const gy0 = Math.floor((ptr.y - spotR) / cell) * cell + gyOffset;
+        const gy1 = Math.ceil((ptr.y + spotR) / cell) * cell + gyOffset;
 
-      // 4. Constellation Filaments & Floating Personality / Gaming 3D Glyphs
-      for (let i = 0; i < particles.length; i++) {
-        const a = particles[i];
-        a.x += a.vx;
-        a.y += a.vy;
-        a.rot += a.vrot;
-        if (a.x < -28) a.x = vw + 28;
-        if (a.x > vw + 28) a.x = -28;
-        if (a.y < -28) a.y = vh + 28;
-        if (a.y > vh + 28) a.y = -28;
-
-        for (let j = i + 1; j < particles.length; j++) {
-          const b = particles[j];
-          const dx = a.x - b.x, dy = a.y - b.y;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < 22000) {
-            wctx.strokeStyle = hexToRgba(pal[a.cIdx], (1 - d2 / 22000) * 0.18);
-            wctx.lineWidth = 1;
+        wctx.lineWidth = 1;
+        for (let gx = gx0; gx <= gx1; gx += cell) {
+          const dist = Math.abs(gx - ptr.x);
+          if (dist < spotR) {
+            const al = (1 - dist / spotR) * 0.11;
+            wctx.strokeStyle = hexToRgba(pal[0], al);
             wctx.beginPath();
-            wctx.moveTo(a.x, a.y);
-            wctx.lineTo(b.x, b.y);
+            wctx.moveTo(gx, Math.max(0, ptr.y - Math.sqrt(spotR * spotR - dist * dist)));
+            wctx.lineTo(gx, Math.min(vh, ptr.y + Math.sqrt(spotR * spotR - dist * dist)));
             wctx.stroke();
           }
         }
-
-        const mdx = a.x - ptr.x, mdy = a.y - ptr.y;
-        const md2 = mdx * mdx + mdy * mdy;
-        if (md2 < 31000) {
-          wctx.strokeStyle = hexToRgba(pal[2], (1 - md2 / 31000) * 0.34);
-          wctx.lineWidth = 1.25;
-          wctx.beginPath();
-          wctx.moveTo(a.x, a.y);
-          wctx.lineTo(ptr.x, ptr.y);
-          wctx.stroke();
-        }
-
-        const col = pal[a.cIdx];
-        if (a.kind === 2) {
-          // 3D Rotating Diamond Prism
-          wctx.strokeStyle = hexToRgba(col, 0.45);
-          wctx.fillStyle = hexToRgba(col, 0.14);
-          wctx.lineWidth = 1.3;
-          drawPolygon(wctx, a.x, a.y, a.r * 3.2, 4, a.rot);
-          wctx.fill();
-          wctx.stroke();
-        } else if (a.kind === 3) {
-          // Gaming Hexagon Crystal
-          wctx.strokeStyle = hexToRgba(col, 0.42);
-          wctx.lineWidth = 1.35;
-          drawPolygon(wctx, a.x, a.y, a.r * 2.9, 6, a.rot);
-          wctx.stroke();
-        } else if (a.kind === 4) {
-          // Mini BI Analytics Bar Glyph
-          wctx.fillStyle = hexToRgba(col, 0.28);
-          wctx.fillRect(a.x - 6, a.y - 2, 3, 7);
-          wctx.fillRect(a.x - 1, a.y - 6, 3, 11);
-          wctx.fillRect(a.x + 4, a.y - 4, 3, 9);
-        } else if (a.kind === 5) {
-          // Floating Musical Note Glyph (Piano & Guitar)
-          wctx.fillStyle = hexToRgba(col, 0.32);
-          wctx.font = '600 13px sans-serif';
-          wctx.fillText('♪', a.x, a.y);
-        } else if (a.kind === 6) {
-          // Camera Viewfinder Ring
-          wctx.strokeStyle = hexToRgba(col, 0.34);
-          wctx.lineWidth = 1.2;
-          wctx.beginPath();
-          wctx.arc(a.x, a.y, a.r * 2.5, 0, Math.PI * 2);
-          wctx.stroke();
-          wctx.beginPath();
-          wctx.arc(a.x, a.y, 1.8, 0, Math.PI * 2);
-          wctx.fillStyle = hexToRgba(col, 0.45);
-          wctx.fill();
-        } else {
-          wctx.fillStyle = hexToRgba(col, 0.52);
-          wctx.beginPath();
-          wctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-          wctx.fill();
+        for (let gy = gy0; gy <= gy1; gy += cell) {
+          const dist = Math.abs(gy - ptr.y);
+          if (dist < spotR) {
+            const al = (1 - dist / spotR) * 0.11;
+            wctx.strokeStyle = hexToRgba(pal[1], al);
+            wctx.beginPath();
+            wctx.moveTo(Math.max(0, ptr.x - Math.sqrt(spotR * spotR - dist * dist)), gy);
+            wctx.lineTo(Math.min(vw, ptr.x + Math.sqrt(spotR * spotR - dist * dist)), gy);
+            wctx.stroke();
+          }
         }
       }
 
-      // 4. Click & Portal Warp Holographic Shockwave Rings
+      // 3. Interactive Multi-Layer 3D Liquid-Silk Aurora Ribbon Curtains
+      const step = Math.max(24, Math.round(vw / 48));
+      for (let layer = 0; layer < 4; layer++) {
+        const colA = pal[layer % 3];
+        const colB = pal[(layer + 1) % 3];
+        const baseY = vh * (0.20 + layer * 0.21) - (scrollParallax * (0.12 + layer * 0.04)) % (vh * 0.18);
+        const amp = 26 + layer * 11;
+        const freq = 0.0024 + layer * 0.00055;
+        const speed = 0.85 + layer * 0.24;
+
+        const pts = [];
+        for (let x = 0; x <= vw + step; x += step) {
+          let y =
+            baseY +
+            Math.sin(x * freq + tick * speed + layer * 1.3) * amp +
+            Math.cos(x * freq * 1.7 - tick * speed * 0.7) * (amp * 0.42);
+
+          if (ptr.x > 0) {
+            const dx = x - ptr.x;
+            const dy = y - ptr.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < 78000) {
+              const pull = Math.exp(-d2 / 26000);
+              y += (dy >= 0 ? 1 : -1) * pull * 26 + ptr.vy * pull * 1.4;
+            }
+          }
+          pts.push([x, y]);
+        }
+
+        const bandGrad = wctx.createLinearGradient(0, baseY - amp * 2, vw, baseY + amp * 2.4);
+        bandGrad.addColorStop(0, hexToRgba(colA, 0.0));
+        bandGrad.addColorStop(0.35, hexToRgba(colA, 0.105));
+        bandGrad.addColorStop(0.7, hexToRgba(colB, 0.115));
+        bandGrad.addColorStop(1, hexToRgba(colB, 0.0));
+
+        wctx.beginPath();
+        pts.forEach((p, idx) => {
+          if (idx === 0) wctx.moveTo(p[0], p[1]);
+          else wctx.lineTo(p[0], p[1]);
+        });
+        for (let idx = pts.length - 1; idx >= 0; idx--) {
+          const p = pts[idx];
+          wctx.lineTo(p[0], p[1] + 54 + Math.sin(p[0] * 0.004 + tick) * 18);
+        }
+        wctx.closePath();
+        wctx.fillStyle = bandGrad;
+        wctx.fill();
+
+        const lineGrad = wctx.createLinearGradient(0, 0, vw, 0);
+        lineGrad.addColorStop(0, hexToRgba(colA, 0.08));
+        lineGrad.addColorStop(0.5, hexToRgba(colB, 0.34));
+        lineGrad.addColorStop(1, hexToRgba(colA, 0.08));
+        wctx.beginPath();
+        pts.forEach((p, idx) => {
+          if (idx === 0) wctx.moveTo(p[0], p[1]);
+          else wctx.lineTo(p[0], p[1]);
+        });
+        wctx.strokeStyle = lineGrad;
+        wctx.lineWidth = 1.6;
+        wctx.stroke();
+      }
+
+      // 4. Depth-of-Field Bokeh Light Nodes & Smooth Energy Curves
+      const screenNodes = [];
+      for (let i = 0; i < bokehNodes.length; i++) {
+        const b = bokehNodes[i];
+        b.u += b.du;
+        b.v += b.dv;
+        if (b.u < -0.05) b.u = 1.05;
+        if (b.u > 1.05) b.u = -0.05;
+        if (b.v < -0.05) b.v = 1.05;
+        if (b.v > 1.05) b.v = -0.05;
+
+        let sx = b.u * vw;
+        let sy = ((b.v * vh - scrollParallax * b.depth) % (vh + 80) + (vh + 80)) % (vh + 80) - 40;
+
+        if (ptr.x > 0) {
+          const dx = sx - ptr.x, dy = sy - ptr.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 48000 && d2 > 4) {
+            const push = (1 - d2 / 48000) * 18 * b.depth;
+            const d = Math.sqrt(d2);
+            sx += (dx / d) * push;
+            sy += (dy / d) * push;
+          }
+        }
+        screenNodes.push({ sx, sy, b });
+
+        const col = pal[b.cIdx];
+        const pulse = 0.72 + 0.28 * Math.sin(tick * 1.8 + b.phase);
+        const bg = wctx.createRadialGradient(sx, sy, 0, sx, sy, b.rad * pulse);
+        bg.addColorStop(0, hexToRgba(col, 0.14 * b.depth));
+        bg.addColorStop(1, hexToRgba(col, 0));
+        wctx.fillStyle = bg;
+        wctx.beginPath();
+        wctx.arc(sx, sy, b.rad * pulse, 0, Math.PI * 2);
+        wctx.fill();
+
+        wctx.fillStyle = hexToRgba(col, 0.42 * b.depth);
+        wctx.beginPath();
+        wctx.arc(sx, sy, b.core, 0, Math.PI * 2);
+        wctx.fill();
+      }
+
+      for (let i = 0; i < screenNodes.length; i++) {
+        const a = screenNodes[i];
+        if (ptr.x > 0) {
+          const md2 = (a.sx - ptr.x) ** 2 + (a.sy - ptr.y) ** 2;
+          if (md2 < 34000) {
+            wctx.strokeStyle = hexToRgba(pal[a.b.cIdx], (1 - md2 / 34000) * 0.24);
+            wctx.lineWidth = 1.1;
+            wctx.beginPath();
+            wctx.moveTo(a.sx, a.sy);
+            wctx.quadraticCurveTo((a.sx + ptr.x) * 0.5, (a.sy + ptr.y) * 0.5 - 18, ptr.x, ptr.y);
+            wctx.stroke();
+          }
+        }
+      }
+
+      // 5. Prismatic Multi-Ring Click & Portal Warp Refraction Ripples
       for (let k = vfxWaves.length - 1; k >= 0; k--) {
         const wv = vfxWaves[k];
-        wv.r += 7.5;
-        wv.alpha *= 0.93;
+        wv.r += 8.2;
+        wv.alpha *= 0.92;
         if (wv.alpha < 0.02) {
           vfxWaves.splice(k, 1);
           continue;
@@ -765,6 +800,14 @@
         wctx.beginPath();
         wctx.arc(wv.x, wv.y, wv.r, 0, Math.PI * 2);
         wctx.stroke();
+
+        if (wv.r > 16) {
+          wctx.strokeStyle = hexToRgba(pal[2], wv.alpha * 0.55);
+          wctx.lineWidth = 1.2;
+          wctx.beginPath();
+          wctx.arc(wv.x, wv.y, wv.r * 0.72, 0, Math.PI * 2);
+          wctx.stroke();
+        }
       }
 
       requestAnimationFrame(renderWorldVfx);
@@ -1123,123 +1166,189 @@
 
   renderTurntable(0);
 
-  /* ---------------- DYNAMIC ANIMATED CARTOON STUDIO + STRATEGIC AI TALENT MANAGER ---------------- */
-  const STUDIO_ORDER = ['aquarium', 'piano', 'guitar', 'camera', 'whiteboard', 'editing', 'bidesk'];
+  /* ==========================================================================
+     3B. PLAYABLE 60FPS RAGDOLL & MULTI-LIMB IK CARTOON STUDIO MINI-GAME
+         (Grab & Pull Isayat by the collar, WASD/Click Run, 7 Articulated Skits + Comedy Gags!)
+     ========================================================================== */
+  const STUDIO_ORDER = ['piano', 'guitar', 'whiteboard', 'aquarium', 'camera', 'editing', 'bidesk'];
   const STUDIO_STATIONS = {
-    aquarium: {
-      sprite: 'assets/mascot/pose-aquarium.png',
-      actorX: 31.5,
-      actorY: 62.5,
-      scale: 0.90,
-      flipX: false,
-      auraX: 36.8,
-      auraY: 48.0,
-      color: '#0EA5E9',
-      bubble: '🐠 Feeding Cichlids!',
-      kicker: 'LIVE ACTION // FEEDING AFRICAN CICHLID AQUARIUM',
-      title: 'Vibrant Cichlid Fish Tank — Precision, Patience & Calm Focus',
-      desc: 'Keeping colorful African Cichlid fishes brings living color and calm analytical focus to my room — and inspired the aquatic craftsmanship behind FishMingo.',
-      ask: "How do Isayat's Cichlid fish tank, music, and studio passions reflect his work ethic for our team?",
-      goto: 'products',
-      gotoLbl: 'Explore FishMingo →'
-    },
     piano: {
-      sprite: 'assets/mascot/pose-piano.png',
+      label: 'KEYBOARD',
+      dropText: '🎯 DROP TO SLAM YAMAHA KEYS!',
       actorX: 25.5,
-      actorY: 67.5,
-      scale: 0.93,
-      flipX: false,
+      actorY: 66.5,
+      objX: 24.5,
+      objY: 51.0,
+      hitW: 16.5,
+      hitH: 23.0,
       auraX: 24.5,
       auraY: 57.5,
+      faceDir: -1,
       color: '#0A61C9',
-      bubble: '🎹 Playing Yamaha Keys!',
-      kicker: 'LIVE ACTION // YAMAHA CERTIFIED PIANIST & CACOPHONY!',
-      title: '88-Key Digital Piano & Keyboard — 2× Music Fest Champion',
+      quips: [
+        '🎹 Hammering Interstellar at 200 BPM!',
+        '🔥 Playing so fast the Yamaha warranty just expired!!',
+        '🎶 2× Music Fest Champion fingers warmed up!'
+      ],
+      boostQuip: '🔥 300-BPM BEETHOVEN OVERDRIVE!! SOMEBODY CALL THE FIRE DEPT!',
+      kicker: 'CARTOON SKIT // YAMAHA VIRTUOSO & SMOKING KEYBOARD',
+      title: '88-Key Digital Piano — 200 BPM Concert Groove & Smoking Keys!',
       desc: 'Trained on the Professional Course in Piano at Yamaha Music Bangladesh; performed Obak Bhalobasha, Interstellar & stage keys across 30+ APAC concerts.',
       ask: "Tell me about Isayat's piano playing, Yamaha certification, and stage leadership",
       goto: 'studio',
       gotoLbl: 'Play Piano Videos →'
     },
     guitar: {
-      sprite: 'assets/mascot/pose-guitar.png',
-      actorX: 18.8,
-      actorY: 74.5,
-      scale: 0.96,
-      flipX: false,
+      label: 'GUITAR',
+      dropText: '🎯 DROP TO SHRED ROCK GUITAR!',
+      actorX: 19.2,
+      actorY: 75.5,
+      objX: 13.8,
+      objY: 58.0,
+      hitW: 12.5,
+      hitH: 28.0,
       auraX: 13.8,
       auraY: 66.5,
+      faceDir: 1,
       color: '#D99B26',
-      bubble: '🎸 Strumming Acoustic!',
-      kicker: 'LIVE ACTION // AIUB PERFORMING ARTS CLUB (APAC)',
-      title: 'Acoustic & Stage Guitar — Music Executive Leadership',
+      quips: [
+        '🎸 Shredding chords harder than a Q4 FMCG target!',
+        '😎 Corporate Rockstar mode: +83% stage charisma!',
+        '🎶 APAC Music Executive jam session live!'
+      ],
+      boostQuip: '😎🎸 POWER SOLO!! EVEN THE EXCEL SPREADSHEETS ARE HEADBANGING!',
+      kicker: 'CARTOON SKIT // CORPORATE ROCKSTAR & POWER SOLO',
+      title: 'Acoustic & Stage Guitar — Shredding Riffs & Concert Leadership',
       desc: 'Alongside piano & keyboards, acoustic guitar fuels jam sessions, 200+ musician auditions, and winning Kristy Music Fest 2025 & BUP Folk Fest 2024.',
       ask: "How does Isayat's leadership as APAC Music Executive (guitar, piano, 30+ concerts) translate to brand teamwork?",
       goto: 'studio',
       gotoLbl: 'Open Music Stage →'
     },
-    camera: {
-      sprite: 'assets/mascot/pose-camera.png',
-      actorX: 44.5,
-      actorY: 77.5,
-      scale: 0.98,
-      flipX: false,
-      auraX: 37.4,
-      auraY: 75.0,
-      color: '#D83F87',
-      bubble: '🎬 Directing 4K Shot!',
-      kicker: 'LIVE ACTION // CINEMATOGRAPHY & TVC DIRECTION',
-      title: 'Cinema Camera Rig — 1st Place TVC Champion & Photography',
-      desc: 'From co-founding B.A.F Shaheen Photography Club to scripting, shooting & directing the winning AIUB × SMC Safety Kit commercial TVC.',
-      ask: "Why does Isayat's TVC direction and cinematography give a brand team an unfair creative advantage?",
-      goto: 'studio',
-      gotoLbl: 'Watch TVC & Films →'
-    },
     whiteboard: {
-      sprite: 'assets/mascot/pose-whiteboard.png',
-      actorX: 55.2,
-      actorY: 63.0,
-      scale: 0.91,
-      flipX: true,
+      label: 'WHITEBOARD',
+      dropText: '🎯 DROP TO BRAINSTORM & DUNK!',
+      actorX: 54.8,
+      actorY: 61.5,
+      objX: 62.2,
+      objY: 37.5,
+      hitW: 16.5,
+      hitH: 30.0,
       auraX: 62.2,
       auraY: 50.0,
+      faceDir: 1,
       color: '#4F46E5',
-      bubble: '💡 Brainstorming IMC!',
-      kicker: 'LIVE ACTION // BRAND ACTIVATION & IMC STRATEGY BOARD',
-      title: 'Standing Strategy Whiteboard — Designing Campaigns & Funnels',
+      quips: [
+        '💡 EUREKA!! 90% Eid Social TTL Funnel unlocked!',
+        '🏀 *SWISH!* Trashed the boring 5% leaflet idea!',
+        '📈 Mapping Nestlé & Perfetti Van Melle campus dominance!'
+      ],
+      boostQuip: '🏀💡 KOBE 3-POINTER INTO THE TRASH! ZERO BORING ADS ON MY WATCH!',
+      kicker: 'CARTOON SKIT // MAD-GENIUS IMC BRAINSTORM & 3-POINT TRASH DUNK',
+      title: 'Strategy Whiteboard — Eureka Lightbulbs & Trashing Boring Ads!',
       desc: 'Where Nestlé NesConnect, Nescafé Make Your World, Perfetti Van Melle Elevate 2.0, and ShopZe TTL/BTL campaigns are mapped from insight to ROI.',
       ask: 'Why should I hire Isayat in my brand team?',
       goto: 'experience',
       gotoLbl: 'View FMCG Campaigns →'
     },
+    aquarium: {
+      label: 'CICHLID TANK',
+      dropText: '🎯 DROP TO FEED CICHLID FISHES!',
+      actorX: 31.8,
+      actorY: 61.5,
+      objX: 36.8,
+      objY: 38.0,
+      hitW: 16.0,
+      hitH: 27.0,
+      auraX: 36.8,
+      auraY: 48.0,
+      faceDir: 1,
+      color: '#0EA5E9',
+      quips: [
+        '🐠 Dinner time, little Cichlids! *shake-shake*',
+        '💦 HEY!! Don’t splash the guy who built FishMingo!',
+        '🐠 Calm focus, colorful Cichlids & zero missed pellets!'
+      ],
+      boostQuip: '💦🐠 DOLPHIN-FLIP SPLASH ATTACK!! MY GLASSES NEED WINDSHIELD WIPERS!',
+      kicker: 'CARTOON SKIT // FEEDING AFRICAN CICHLIDS (WATCH THE SPLASH!)',
+      title: 'Vibrant Cichlid Fish Tank — Watch Out for the Cheeky Fish Splash!',
+      desc: 'Keeping colorful African Cichlid fishes brings living color and calm analytical focus to my room — and inspired the aquatic craftsmanship behind FishMingo.',
+      ask: "How do Isayat's Cichlid fish tank, music, and studio passions reflect his work ethic for our team?",
+      goto: 'products',
+      gotoLbl: 'Explore FishMingo →'
+    },
+    camera: {
+      label: 'CAMERA',
+      dropText: '🎯 DROP TO DIRECT 4K TVC!',
+      actorX: 44.8,
+      actorY: 77.0,
+      objX: 37.4,
+      objY: 65.5,
+      hitW: 13.0,
+      hitH: 29.0,
+      auraX: 37.4,
+      auraY: 75.0,
+      faceDir: -1,
+      color: '#D83F87',
+      quips: [
+        '🎬 SCENE 01: HIRE ISAYAT — TAKE 1! *CLAP!*',
+        '📢 CUT!! Add 83% more charisma — PRINT IT!',
+        '🏆 1st Place SMC TVC Champion behind the lens!'
+      ],
+      boostQuip: '📢🎬 HOLLYWOOD BLOCKBUSTER MODE! GIVE THIS CAMPAIGN AN OSCAR!',
+      kicker: 'CARTOON SKIT // HOLLYWOOD TVC DIRECTOR & CLAPPERBOARD',
+      title: 'Cinema Camera Rig — Clapperboard Action & 1st Place TVC Champion',
+      desc: 'From co-founding B.A.F Shaheen Photography Club to scripting, shooting & directing the winning AIUB × SMC Safety Kit commercial TVC.',
+      ask: "Why does Isayat's TVC direction and cinematography give a brand team an unfair creative advantage?",
+      goto: 'studio',
+      gotoLbl: 'Watch TVC & Films →'
+    },
     editing: {
-      sprite: 'assets/mascot/pose-editing.png',
-      actorX: 56.2,
-      actorY: 81.5,
-      scale: 0.99,
-      flipX: false,
+      label: 'LAPTOP EDIT',
+      dropText: '🎯 DROP TO TURBO-EDIT REELS!',
+      actorX: 56.5,
+      actorY: 82.0,
+      objX: 63.8,
+      objY: 69.5,
+      hitW: 16.5,
+      hitH: 25.0,
       auraX: 63.8,
       auraY: 76.0,
+      faceDir: 1,
       color: '#059669',
-      bubble: '🎧 Editing Viral Reels!',
-      kicker: 'LIVE ACTION // COMMERCIAL REEL & POST-PRODUCTION SUITE',
-      title: 'Video-Editing Laptop — +83% Views Lift & 346+ Creative Assets',
+      quips: [
+        '🎧 Exporting Final_v99_ACTUALLY_FINAL.mp4!',
+        '☕ *GULP!* Nescafé turbo-boost → 300 WPM timeline cuts!',
+        '🚀 346+ creatives shipped & +83% views lift!'
+      ],
+      boostQuip: '☕⚡ DOUBLE-ESPRESSO HYPER-EDIT!! 127 REELS RENDERED IN 0.4 SECONDS!',
+      kicker: 'CARTOON SKIT // CAFFEINE-FUELED 120-FPS REEL EDITOR',
+      title: 'Video-Editing Laptop — Nescafé Turbo-Sips & +83% Views Lift',
       desc: 'Multi-track commercial editing in CapCut & Canva — producing 127+ travel reels/posters for Wanderlust (+83% views, 20% lead conv.) and 17+ ShopZe reels.',
       ask: "How did Isayat drive +83% social views and 92% engagement through his video editing and creative designs?",
       goto: 'studio',
       gotoLbl: 'Browse 346+ Works →'
     },
     bidesk: {
-      sprite: 'assets/mascot/pose-bidesk.png',
-      actorX: 71.8,
+      label: 'POWER BI DESK',
+      dropText: '🎯 DROP TO CRUNCH 15,368 ROWS!',
+      actorX: 72.2,
       actorY: 70.5,
-      scale: 0.95,
-      flipX: false,
+      objX: 78.5,
+      objY: 50.5,
+      hitW: 19.0,
+      hitH: 29.0,
       auraX: 78.5,
       auraY: 61.0,
+      faceDir: 1,
       color: '#0E94B2',
-      bubble: '📊 Modeling Power BI!',
-      kicker: 'LIVE ACTION // BUSINESS ANALYTICS & BI COMMAND TABLE',
-      title: 'Dual-Monitor BI Work Desk — Power BI, SQL, Tableau, R & VBA',
+      quips: [
+        '📊 Running VBA Macro across 15,368 FMCG rows!',
+        '📈 +48.3% e-Com lift! Somebody call IT, chart broke the ceiling!!',
+        '🪙 DAX + SQL + Power BI = pure commercial ROI!'
+      ],
+      boostQuip: '📈🪙 PROFIT CHART SMASHED THROUGH THE ROOF!! RAINING ROI COINS!',
+      kicker: 'CARTOON SKIT // THE POWER BI CHART THAT BROKE THE CEILING',
+      title: 'Dual-Monitor BI Desk — 15,368 Rows & Roof-Smashing ROI!',
       desc: 'Where 15,368 omnichannel & e-commerce sales rows and 1,480 HR attrition records turn into interactive Power BI DAX & Excel VBA decision systems.',
       ask: 'Why should we hire Isayat for e-Commerce Analytics & Activation?',
       goto: 'dashboards',
@@ -1247,29 +1356,42 @@
     }
   };
 
-  // Preload all 7 crisp cartoon action sprites
-  Object.values(STUDIO_STATIONS).forEach((s) => {
-    const im = new Image();
-    im.src = s.sprite;
-  });
+  const DRAG_QUIPS = [
+    '😱 WHOA!! Watch the tailored blazer, recruiter!',
+    '🪂 Wheee! Express air-drop to the next briefing!',
+    '😂 Pull me onto the keyboard, guitar, or whiteboard!',
+    '💼 Careful! I have 15,368 Excel rows in my pocket!',
+    '🕺 Hairdresser said NO high-altitude turbulence!'
+  ];
+
+  const ihkHeadImg = new Image();
+  ihkHeadImg.src = 'assets/mascot/ihk-head.png';
 
   let currentStudioKey = 'aquarium';
-  let studioWalkTimer = null;
   let studioAutoTour = false;
   let studioTourTimer = null;
   let studioSoundOn = true;
   let audioCtx = null;
+  let userInteractedStudio = false;
 
-  const actorWrap = $('#studioActorWrap');
-  const actorFlip = $('#studioActorFlip');
-  const actorImg = $('#studioActorImg');
-  const actorBubble = $('#studioActorBubble');
+  const visitedStations = new Set(['aquarium']);
+  let studioHypeXp = 140;
+
   const studioTapHint = $('#pstudioTapHint');
   const psAutoTourBtn = $('#psAutoTourBtn');
   const psSoundBtn = $('#psSoundBtn');
+  const psGagBoostBtn = $('#psGagBoostBtn');
+  const psQuestText = $('#psQuestText');
 
-  // Lightweight Web Audio API Cartoon & Instrument Sound FX (zero external files!)
-  function playStudioSfx(key) {
+  function updateStudioScoreboard() {
+    if (!psQuestText) return;
+    const cnt = visitedStations.size;
+    const rank = cnt >= 7 ? '🏆 HIRE HIM NOW!' : cnt >= 4 ? '🔥 SHORTLISTED!' : '🎮 STUDIO QUEST';
+    psQuestText.textContent = `${rank}: ${cnt}/7 PLAYED · ${studioHypeXp} XP`;
+  }
+
+  // Rich Web Audio Synthesizer for Cartoon Boings, Riffs, Piano Melodies, Claps & Splashes
+  function playStudioSfx(kind) {
     if (!studioSoundOn) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -1278,13 +1400,14 @@
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
 
-      const tone = (freq, start, dur, type = 'triangle', vol = 0.055) => {
+      const tone = (freq, start, dur, type = 'triangle', vol = 0.055, slideTo = null) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now + start);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + start + dur);
         gain.gain.setValueAtTime(0.0001, now + start);
-        gain.gain.exponentialRampToValueAtTime(vol, now + start + 0.018);
+        gain.gain.exponentialRampToValueAtTime(vol, now + start + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -1292,116 +1415,153 @@
         osc.stop(now + start + dur + 0.02);
       };
 
-      if (key === 'guitar') {
-        // Warm acoustic G-major strum arpeggio
-        [196.0, 246.94, 293.66, 392.0, 493.88, 587.33].forEach((f, i) => tone(f, i * 0.045, 0.48, 'triangle', 0.05));
-      } else if (key === 'piano') {
-        // Grand Cmaj7 piano phrase
-        [261.63, 329.63, 392.0, 493.88, 523.25].forEach((f, i) => tone(f, i * 0.08, 0.42, 'sine', 0.055));
-      } else if (key === 'aquarium') {
-        // Playful water bubble plops
-        [520, 740, 980].forEach((f, i) => tone(f, i * 0.09, 0.14, 'sine', 0.045));
-      } else if (key === 'camera') {
-        // Crisp camera focus beep + shutter click
-        tone(1200, 0, 0.06, 'sine', 0.04);
-        tone(1600, 0.07, 0.07, 'sine', 0.045);
-        tone(220, 0.16, 0.05, 'square', 0.03);
-      } else if (key === 'whiteboard') {
-        // Bright eureka lightbulb chime
-        [587.33, 880.0, 1174.66].forEach((f, i) => tone(f, i * 0.07, 0.28, 'sine', 0.045));
-      } else if (key === 'editing') {
-        // Snappy NLE timeline synth pulse
-        [330, 440, 660].forEach((f, i) => tone(f, i * 0.055, 0.18, 'triangle', 0.045));
-      } else if (key === 'bidesk') {
-        // Ascending analytics telemetry chord
-        [440, 554.37, 659.25, 880].forEach((f, i) => tone(f, i * 0.06, 0.24, 'sine', 0.045));
+      if (kind === 'grab') {
+        tone(280, 0, 0.16, 'sine', 0.05, 620);
+      } else if (kind === 'drop') {
+        tone(480, 0, 0.11, 'sine', 0.055, 190);
+        tone(240, 0.10, 0.14, 'triangle', 0.045, 360);
+      } else if (kind === 'boost') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.055, 0.26, 'triangle', 0.06));
+      } else if (kind === 'guitar') {
+        [196.0, 246.94, 293.66, 392.0, 493.88, 587.33, 783.99].forEach((f, i) =>
+          tone(f, i * 0.042, 0.45, 'sawtooth', 0.032)
+        );
+      } else if (kind === 'piano') {
+        [261.63, 329.63, 392.0, 523.25, 659.25, 523.25, 783.99].forEach((f, i) =>
+          tone(f, i * 0.075, 0.36, 'triangle', 0.055)
+        );
+      } else if (kind === 'aquarium') {
+        [460, 690, 920, 1180].forEach((f, i) => tone(f, i * 0.07, 0.13, 'sine', 0.05, f * 1.25));
+      } else if (kind === 'camera') {
+        tone(180, 0, 0.045, 'square', 0.055, 90);
+        tone(1350, 0.09, 0.06, 'sine', 0.045);
+        tone(1760, 0.16, 0.08, 'sine', 0.045);
+      } else if (kind === 'whiteboard') {
+        [587.33, 880.0, 1174.66, 1567.98].forEach((f, i) => tone(f, i * 0.06, 0.24, 'sine', 0.048));
+      } else if (kind === 'editing') {
+        [330, 440, 554.37, 660, 880].forEach((f, i) => tone(f, i * 0.045, 0.16, 'triangle', 0.045));
+      } else if (kind === 'bidesk') {
+        [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => tone(f, i * 0.055, 0.26, 'sine', 0.048));
       }
     } catch (_) {}
   }
 
-  // Particle state for the 60fps Studio Cartoon Canvas
+  // Actor Physics & Animation Rig State
+  const actor = {
+    x: 31.8,
+    y: 61.5,
+    tx: 31.8,
+    ty: 61.5,
+    vx: 0,
+    vy: 0,
+    mode: 'perform', // 'perform' | 'run' | 'drag'
+    dragging: false,
+    swingAngle: 0,
+    swingVel: 0,
+    squashX: 1,
+    squashY: 1,
+    faceDir: 1,
+    gagTimer: 0,
+    boostTimer: 0,
+    quipIdx: 0,
+    quipTimer: 0,
+    dragQuip: DRAG_QUIPS[0],
+    hoverDropKey: null,
+    blinkTimer: 0
+  };
+
   const studioFxParticles = [];
   const studioFootPuffs = [];
   let cameraFlashAlpha = 0;
 
-  function spawnStationBurst(key) {
-    const st = STUDIO_STATIONS[key];
-    if (!st) return;
-    if (key === 'camera') cameraFlashAlpha = 0.55;
-    for (let i = 0; i < 12; i++) {
+  function spawnCartoonBurst(xPct, yPct, col, symbols, count = 12) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+      const spd = 0.12 + Math.random() * 0.22;
       studioFxParticles.push({
-        key,
-        xPct: st.auraX + (Math.random() - 0.5) * 9,
-        yPct: st.auraY - 4 + (Math.random() - 0.5) * 7,
-        vx: (Math.random() - 0.5) * 0.14,
-        vy: -0.10 - Math.random() * 0.16,
+        xPct,
+        yPct,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 0.14,
+        gravity: 0.006,
         life: 1,
-        sym:
-          key === 'guitar' || key === 'piano'
-            ? ['♪', '♫', '♬'][i % 3]
-            : key === 'whiteboard'
-            ? ['💡', '✦', '↗'][i % 3]
-            : key === 'bidesk'
-            ? ['▲', '+83%', '✦'][i % 3]
-            : '✦',
-        col: st.color
+        sym: symbols[i % symbols.length],
+        col
       });
     }
   }
 
-  function selectStudioStation(key, userTriggered = false) {
+  function triggerComedyBoost() {
+    const st = STUDIO_STATIONS[currentStudioKey] || STUDIO_STATIONS.aquarium;
+    actor.boostTimer = 3.4;
+    actor.squashX = 1.24;
+    actor.squashY = 0.78;
+    studioHypeXp += 75;
+    updateStudioScoreboard();
+    playStudioSfx('boost');
+    playStudioSfx(currentStudioKey);
+    if (currentStudioKey === 'camera') cameraFlashAlpha = 0.65;
+    const burstSyms =
+      currentStudioKey === 'piano'
+        ? ['🔥', '🎹', '♫', '♬']
+        : currentStudioKey === 'guitar'
+        ? ['⚡', '🎸', '😎', '♫']
+        : currentStudioKey === 'whiteboard'
+        ? ['🏀', '💡', '🔥', '✦']
+        : currentStudioKey === 'aquarium'
+        ? ['💦', '🐠', '💧', '✨']
+        : currentStudioKey === 'camera'
+        ? ['🎬', '📢', '🏆', '✨']
+        : currentStudioKey === 'editing'
+        ? ['☕', '⚡', '🎞️', '🚀']
+        : ['🪙', '📈', '💰', '🚀'];
+    spawnCartoonBurst(actor.x, actor.y - 16, st.color, burstSyms, 16);
+  }
+
+  function selectStudioStation(key, userTriggered = false, instantSnap = false) {
     const nextKey = STUDIO_STATIONS[key] ? key : 'aquarium';
-    const prevSt = STUDIO_STATIONS[currentStudioKey] || STUDIO_STATIONS.aquarium;
     const st = STUDIO_STATIONS[nextKey];
-    const changed = nextKey !== currentStudioKey;
     currentStudioKey = nextKey;
 
-    $$('.ps-zone').forEach((b) => b.classList.toggle('active', b.dataset.st === nextKey));
-    $$('.pspill').forEach((b) => b.classList.toggle('on', b.dataset.st === nextKey));
-
-    if (actorWrap && actorImg) {
-      STUDIO_ORDER.forEach((k) => actorWrap.classList.remove(`act-${k}`));
-      actorWrap.classList.add(`act-${nextKey}`);
-      actorWrap.style.setProperty('--actor-scale', String(st.scale));
-
-      if (changed) {
-        // Spawn cartoon walk dust puffs along floor path
-        for (let s = 1; s <= 4; s++) {
-          const t = s / 5;
-          studioFootPuffs.push({
-            xPct: prevSt.actorX + (st.actorX - prevSt.actorX) * t,
-            yPct: prevSt.actorY + (st.actorY - prevSt.actorY) * t,
-            r: 4 + s,
-            alpha: 0.55
-          });
-        }
-        actorWrap.classList.add('is-walking');
-        // Face direction of movement while walking, then lock into pose orientation
-        const movingLeft = st.actorX < prevSt.actorX - 1;
-        actorFlip?.classList.toggle('is-flipped', movingLeft);
-        clearTimeout(studioWalkTimer);
-        studioWalkTimer = setTimeout(() => {
-          if (actorImg) actorImg.src = st.sprite;
-          actorFlip?.classList.toggle('is-flipped', Boolean(st.flipX));
-        }, 210);
-        setTimeout(() => {
-          actorWrap?.classList.remove('is-walking');
-        }, 560);
-      } else {
-        actorImg.src = st.sprite;
-        actorFlip?.classList.toggle('is-flipped', Boolean(st.flipX));
-      }
-
-      actorWrap.style.left = `${st.actorX}%`;
-      actorWrap.style.top = `${st.actorY}%`;
-    }
-
-    if (actorBubble) actorBubble.textContent = st.bubble;
+    visitedStations.add(nextKey);
     if (userTriggered) {
+      userInteractedStudio = true;
+      studioHypeXp += 50;
       studioTapHint?.classList.add('is-dimmed');
       playStudioSfx(nextKey);
     }
-    spawnStationBurst(nextKey);
+    updateStudioScoreboard();
+
+    $$('.pspill').forEach((b) => b.classList.toggle('on', b.dataset.st === nextKey));
+
+    actor.tx = st.actorX;
+    actor.ty = st.actorY;
+    actor.quipIdx = 0;
+    actor.quipTimer = 0;
+    actor.gagTimer = 0;
+
+    if (instantSnap) {
+      actor.x = st.actorX;
+      actor.y = st.actorY;
+      actor.mode = 'perform';
+      actor.faceDir = st.faceDir;
+      actor.squashX = 1.26;
+      actor.squashY = 0.76;
+      for (let k = 0; k < 5; k++) {
+        studioFootPuffs.push({
+          xPct: actor.x + (k - 2) * 1.6,
+          yPct: actor.y + 0.5,
+          r: 4 + k,
+          alpha: 0.65
+        });
+      }
+    } else {
+      const dist = Math.hypot(st.actorX - actor.x, st.actorY - actor.y);
+      actor.mode = dist > 1.8 ? 'run' : 'perform';
+      if (dist <= 1.8) actor.faceDir = st.faceDir;
+    }
+
+    spawnCartoonBurst(st.auraX, st.auraY - 6, st.color, ['✦', '★', '✨'], 10);
 
     if ($('#psHudKicker')) $('#psHudKicker').textContent = st.kicker;
     if ($('#psHudTitle')) $('#psHudTitle').textContent = st.title;
@@ -1411,31 +1571,40 @@
     if ($('#psHudGotoLbl')) $('#psHudGotoLbl').textContent = st.gotoLbl;
   }
 
-  $$('.ps-zone, .pspill').forEach((btn) => {
+  $$('.pspill').forEach((btn) => {
     btn.addEventListener('click', () => {
       btn.blur?.();
       if (studioAutoTour) {
         studioAutoTour = false;
         psAutoTourBtn?.classList.remove('on');
-        if (psAutoTourBtn) psAutoTourBtn.textContent = '▶ Auto-Play';
+        if (psAutoTourBtn) psAutoTourBtn.textContent = '▶ Auto-Cartoon';
         clearInterval(studioTourTimer);
       }
-      selectStudioStation(btn.dataset.st, true);
+      selectStudioStation(btn.dataset.st, true, false);
     });
+  });
+
+  psGagBoostBtn?.addEventListener('click', () => {
+    userInteractedStudio = true;
+    triggerComedyBoost();
   });
 
   psAutoTourBtn?.addEventListener('click', () => {
     studioAutoTour = !studioAutoTour;
     psAutoTourBtn.classList.toggle('on', studioAutoTour);
-    psAutoTourBtn.textContent = studioAutoTour ? '⏸ Playing' : '▶ Auto-Play';
+    psAutoTourBtn.textContent = studioAutoTour ? '⏸ Playing' : '▶ Auto-Cartoon';
     clearInterval(studioTourTimer);
     if (studioAutoTour) {
+      userInteractedStudio = true;
       const nextIdx = (STUDIO_ORDER.indexOf(currentStudioKey) + 1) % STUDIO_ORDER.length;
-      selectStudioStation(STUDIO_ORDER[nextIdx], true);
+      selectStudioStation(STUDIO_ORDER[nextIdx], true, false);
       studioTourTimer = setInterval(() => {
         const idx = (STUDIO_ORDER.indexOf(currentStudioKey) + 1) % STUDIO_ORDER.length;
-        selectStudioStation(STUDIO_ORDER[idx], false);
-      }, 3400);
+        selectStudioStation(STUDIO_ORDER[idx], false, false);
+        setTimeout(() => {
+          if (studioAutoTour) triggerComedyBoost();
+        }, 1700);
+      }, 4200);
     }
   });
 
@@ -1445,7 +1614,52 @@
     psSoundBtn.textContent = studioSoundOn ? '🔊 SFX' : '🔇 Mute';
   });
 
-  /* 60fps Interactive Cartoon Studio Canvas (Living Cichlids, Auras, Notes, Bulb, Timeline, BI Bars) */
+  // 2-Bone Inverse Kinematics Solver (Computes natural Elbow/Knee joint in 2D!)
+  function solveIK2(sx, sy, tx, ty, L1, L2, bendDir) {
+    let dx = tx - sx;
+    let dy = ty - sy;
+    let d = Math.hypot(dx, dy);
+    const maxR = (L1 + L2) * 0.995;
+    const minR = Math.abs(L1 - L2) + 0.5;
+    if (d > maxR) {
+      dx = (dx / d) * maxR;
+      dy = (dy / d) * maxR;
+      d = maxR;
+    } else if (d < minR) {
+      d = minR;
+    }
+    const baseAng = Math.atan2(dy, dx);
+    const cosA = Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)));
+    const ang = baseAng + bendDir * Math.acos(cosA);
+    return {
+      jx: sx + Math.cos(ang) * L1,
+      jy: sy + Math.sin(ang) * L1,
+      ex: sx + dx,
+      ey: sy + dy
+    };
+  }
+
+  function findStationAtPct(xPct, yPct, pad = 0) {
+    let best = null;
+    let bestD = Infinity;
+    for (const k of STUDIO_ORDER) {
+      const s = STUDIO_STATIONS[k];
+      const hw = s.hitW * 0.5 + pad;
+      const hh = s.hitH * 0.5 + pad;
+      if (Math.abs(xPct - s.objX) <= hw && Math.abs(yPct - s.objY) <= hh) {
+        const d = Math.hypot(xPct - s.objX, yPct - s.objY);
+        if (d < bestD) { bestD = d; best = k; }
+      }
+      // Also check near floor landing mark
+      const fd = Math.hypot(xPct - s.actorX, yPct - (s.actorY - 8));
+      if (fd <= 9 + pad && fd < bestD) {
+        bestD = fd;
+        best = k;
+      }
+    }
+    return best;
+  }
+
   const studioCanvas = $('#studioCartoonCanvas');
   const studioDiorama = $('#pstudioDiorama');
   if (studioCanvas && studioDiorama) {
@@ -1468,20 +1682,141 @@
       new ResizeObserver(resizeStudioCanvas).observe(studioDiorama);
     }
 
-    // 5 Colorful African Cichlid Fishes continuously swimming inside the glass tank (x: 32.5..42%, y: 29..39%)
+    // Pointer / Touch Coordinates -> Percentage inside Studio Room
+    function eventToRoomPct(e) {
+      const rect = studioDiorama.getBoundingClientRect();
+      const xPct = Math.max(8, Math.min(92, ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100));
+      const yPct = Math.max(22, Math.min(92, ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100));
+      return { xPct, yPct };
+    }
+
+    function isPointOnActor(xPct, yPct) {
+      // Actor stands with feet at (actor.x, actor.y) and head extending ~26% upward
+      const dx = Math.abs(xPct - actor.x);
+      const dyTop = actor.y - yPct;
+      return dx <= 8.5 && dyTop >= -3 && dyTop <= 31;
+    }
+
+    let dragOffsetY = 18; // Grab him right by his blazer collar!
+
+    studioDiorama.addEventListener('pointerdown', (e) => {
+      const { xPct, yPct } = eventToRoomPct(e);
+      if (studioAutoTour) {
+        studioAutoTour = false;
+        psAutoTourBtn?.classList.remove('on');
+        if (psAutoTourBtn) psAutoTourBtn.textContent = '▶ Auto-Cartoon';
+        clearInterval(studioTourTimer);
+      }
+
+      if (isPointOnActor(xPct, yPct)) {
+        // Grab & Pull Isayat like a real cartoon ragdoll!
+        userInteractedStudio = true;
+        studioTapHint?.classList.add('is-dimmed');
+        actor.dragging = true;
+        actor.mode = 'drag';
+        dragOffsetY = Math.max(8, Math.min(26, actor.y - yPct));
+        actor.dragQuip = DRAG_QUIPS[Math.floor(Math.random() * DRAG_QUIPS.length)];
+        actor.hoverDropKey = findStationAtPct(actor.x, actor.y, 4);
+        studioDiorama.classList.add('is-grabbing');
+        studioDiorama.setPointerCapture?.(e.pointerId);
+        playStudioSfx('grab');
+        e.preventDefault();
+        return;
+      }
+
+      // Clicked an object/station -> Run over with IK legs! Or if clicked active character area, fire Comedy Boost!
+      const hitKey = findStationAtPct(xPct, yPct, 1.5);
+      if (hitKey) {
+        if (hitKey === currentStudioKey && actor.mode === 'perform') {
+          triggerComedyBoost();
+        } else {
+          selectStudioStation(hitKey, true, false);
+        }
+      } else {
+        // Clicked open wooden floor -> Run right to that spot on the floor!
+        userInteractedStudio = true;
+        actor.tx = Math.max(14, Math.min(86, xPct));
+        actor.ty = Math.max(54, Math.min(87, yPct));
+        actor.mode = 'run';
+        playStudioSfx('drop');
+      }
+    });
+
+    studioDiorama.addEventListener('pointermove', (e) => {
+      const { xPct, yPct } = eventToRoomPct(e);
+      if (actor.dragging) {
+        const nextX = Math.max(10, Math.min(90, xPct));
+        const nextY = Math.max(36, Math.min(92, yPct + dragOffsetY));
+        const dvx = nextX - actor.x;
+        actor.swingVel += -dvx * 0.055;
+        if (Math.abs(dvx) > 0.25) actor.faceDir = dvx >= 0 ? 1 : -1;
+        actor.x = nextX;
+        actor.y = nextY;
+        actor.hoverDropKey = findStationAtPct(actor.x, actor.y - 6, 5.5);
+        return;
+      }
+      const onChar = isPointOnActor(xPct, yPct);
+      const onObj = !onChar && Boolean(findStationAtPct(xPct, yPct, 1.5));
+      studioDiorama.classList.toggle('is-hover-station', onObj);
+    });
+
+    const finishActorDrag = (e) => {
+      if (!actor.dragging) return;
+      actor.dragging = false;
+      studioDiorama.classList.remove('is-grabbing');
+      try { studioDiorama.releasePointerCapture?.(e.pointerId); } catch (_) {}
+
+      const dropKey = findStationAtPct(actor.x, actor.y - 6, 6.5);
+      playStudioSfx('drop');
+      if (dropKey) {
+        selectStudioStation(dropKey, true, true);
+        // Fire an extra celebratory mini-boost when dropped onto a station!
+        actor.boostTimer = 2.1;
+      } else {
+        // Clamp onto playable wooden floor & bounce!
+        actor.y = Math.max(55, Math.min(86, actor.y));
+        actor.tx = actor.x;
+        actor.ty = actor.y;
+        actor.mode = 'perform';
+        actor.squashX = 1.25;
+        actor.squashY = 0.75;
+      }
+      actor.hoverDropKey = null;
+    };
+    studioDiorama.addEventListener('pointerup', finishActorDrag);
+    studioDiorama.addEventListener('pointercancel', finishActorDrag);
+
+    // Optional WASD / Arrow Keys Game Controls when studio is focused
+    const heldKeys = new Set();
+    studioDiorama.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
+        e.preventDefault();
+        userInteractedStudio = true;
+        if (k === ' ') {
+          triggerComedyBoost();
+        } else {
+          heldKeys.add(k);
+        }
+      }
+    });
+    studioDiorama.addEventListener('keyup', (e) => heldKeys.delete(e.key.toLowerCase()));
+
+    // 6 Colorful African Cichlid Fishes + 1 Cheeky Jumping Fish!
     const cichlidFishes = [
-      { x: 34.0, y: 33.0, vx: 0.038, col: '#FBBF24', sz: 4.5, phase: 0.2 },
-      { x: 38.5, y: 35.8, vx: -0.042, col: '#0EA5E9', sz: 4.8, phase: 1.5 },
-      { x: 36.2, y: 31.5, vx: 0.032, col: '#FB7185', sz: 4.2, phase: 2.7 },
-      { x: 40.2, y: 34.2, vx: -0.035, col: '#38BDF8', sz: 4.0, phase: 3.9 },
-      { x: 35.4, y: 37.2, vx: 0.029, col: '#34D399', sz: 3.8, phase: 5.1 }
+      { x: 34.0, y: 33.0, vx: 0.042, col: '#FBBF24', sz: 4.8, phase: 0.2 },
+      { x: 38.6, y: 35.8, vx: -0.046, col: '#0EA5E9', sz: 5.0, phase: 1.5 },
+      { x: 36.2, y: 31.6, vx: 0.036, col: '#FB7185', sz: 4.4, phase: 2.7 },
+      { x: 40.2, y: 34.4, vx: -0.038, col: '#38BDF8', sz: 4.2, phase: 3.9 },
+      { x: 35.2, y: 37.2, vx: 0.033, col: '#34D399', sz: 4.0, phase: 5.1 },
+      { x: 37.4, y: 33.8, vx: -0.040, col: '#A855F7', sz: 4.1, phase: 4.2 }
     ];
 
     const pellets = [
-      { x: 35.2, y: 27.5, spd: 0.09 },
-      { x: 36.9, y: 29.8, spd: 0.11 },
-      { x: 38.4, y: 26.2, spd: 0.085 },
-      { x: 39.6, y: 31.0, spd: 0.10 }
+      { x: 35.0, y: 27.5, spd: 0.11 },
+      { x: 36.6, y: 29.8, spd: 0.13 },
+      { x: 38.1, y: 26.2, spd: 0.10 },
+      { x: 39.4, y: 31.0, spd: 0.12 }
     ];
 
     const hexAlpha = (hex, a) => {
@@ -1489,250 +1824,1008 @@
       return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
     };
 
-    const renderStudioCartoon = () => {
-      stick += 0.035;
+    function drawRoundedCapsule(ctx, x1, y1, x2, y2, thickness, color, shadowCol = null) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (shadowCol) {
+        ctx.strokeStyle = shadowCol;
+        ctx.lineWidth = thickness + 2.2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = thickness;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSpeechBubble(ctx, cx, topY, text, accentCol) {
+      const fontPx = Math.max(10, Math.min(13, Math.round(sw * 0.0185)));
+      ctx.save();
+      ctx.font = `800 ${fontPx}px "Plus Jakarta Sans", system-ui, sans-serif`;
+      const padX = 11;
+      const tw = ctx.measureText(text).width;
+      const bw = Math.min(sw - 16, tw + padX * 2);
+      const bh = fontPx + 13;
+      const bx = Math.max(8, Math.min(sw - bw - 8, cx - bw * 0.5));
+      const by = Math.max(8, topY - bh - 8);
+
+      ctx.shadowColor = 'rgba(7, 40, 82, 0.18)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 999);
+      else ctx.rect(bx, by, bw, bh);
+      ctx.fill();
+
+      // Tail triangle pointing at Isayat's head
+      const tipX = Math.max(bx + 14, Math.min(bx + bw - 14, cx));
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.moveTo(tipX - 6, by + bh - 1);
+      ctx.lineTo(tipX + 6, by + bh - 1);
+      ctx.lineTo(tipX, by + bh + 7);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = accentCol || '#0A61C9';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 999);
+      else ctx.rect(bx, by, bw, bh);
+      ctx.stroke();
+
+      ctx.fillStyle = '#072852';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, bx + bw * 0.5, by + bh * 0.52, bw - 12);
+      ctx.restore();
+    }
+
+    // Main 60fps Playable Cartoon Game Loop!
+    const renderStudioGame = () => {
+      const dt = 0.0167;
+      stick += 0.055;
+
+      // Update physics, WASD movement, running & spring squash/stretch
+      if (heldKeys.size > 0 && !actor.dragging) {
+        let kx = 0, ky = 0;
+        if (heldKeys.has('a') || heldKeys.has('arrowleft')) kx -= 1;
+        if (heldKeys.has('d') || heldKeys.has('arrowright')) kx += 1;
+        if (heldKeys.has('w') || heldKeys.has('arrowup')) ky -= 1;
+        if (heldKeys.has('s') || heldKeys.has('arrowdown')) ky += 1;
+        if (kx !== 0 || ky !== 0) {
+          actor.mode = 'run';
+          if (kx !== 0) actor.faceDir = kx > 0 ? 1 : -1;
+          actor.x = Math.max(13, Math.min(86, actor.x + kx * 0.55));
+          actor.y = Math.max(54, Math.min(87, actor.y + ky * 0.42));
+          actor.tx = actor.x;
+          actor.ty = actor.y;
+          const nearSt = findStationAtPct(actor.x, actor.y - 4, 3.0);
+          if (nearSt && nearSt !== currentStudioKey) {
+            currentStudioKey = nearSt;
+            visitedStations.add(nearSt);
+            $$('.pspill').forEach((b) => b.classList.toggle('on', b.dataset.st === nearSt));
+            updateStudioScoreboard();
+          }
+        }
+      } else if (actor.mode === 'run' && !actor.dragging) {
+        const dx = actor.tx - actor.x;
+        const dy = actor.ty - actor.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0.75) {
+          const spd = Math.min(dist, 0.85);
+          actor.x += (dx / dist) * spd;
+          actor.y += (dy / dist) * spd;
+          if (Math.abs(dx) > 0.15) actor.faceDir = dx >= 0 ? 1 : -1;
+          if (Math.floor(stick * 3) % 4 === 0 && studioFootPuffs.length < 14) {
+            studioFootPuffs.push({ xPct: actor.x, yPct: actor.y + 0.5, r: 3.5, alpha: 0.45 });
+          }
+        } else {
+          actor.x = actor.tx;
+          actor.y = actor.ty;
+          actor.mode = 'perform';
+          const st = STUDIO_STATIONS[currentStudioKey];
+          if (st) actor.faceDir = st.faceDir;
+          actor.squashX = 1.16;
+          actor.squashY = 0.85;
+        }
+      }
+
+      // Spring-damper ragdoll pendulum + squash recovery
+      actor.swingVel += -actor.swingAngle * 0.18;
+      actor.swingVel *= 0.82;
+      actor.swingAngle = Math.max(-0.62, Math.min(0.62, actor.swingAngle + actor.swingVel));
+      actor.squashX += (1 - actor.squashX) * 0.18;
+      actor.squashY += (1 - actor.squashY) * 0.18;
+
+      if (actor.boostTimer > 0) actor.boostTimer = Math.max(0, actor.boostTimer - dt);
+      actor.gagTimer += dt;
+      actor.quipTimer += dt;
+      if (actor.quipTimer > 3.6) {
+        actor.quipTimer = 0;
+        actor.quipIdx = (actor.quipIdx + 1) % 3;
+      }
+      actor.blinkTimer = (actor.blinkTimer + dt) % 3.8;
+
       if (sw > 20 && sh > 20) {
         sctx.clearRect(0, 0, sw, sh);
+        const u = Math.max(0.52, sw / 680); // Responsive pixel unit scale
+        const stActive = STUDIO_STATIONS[currentStudioKey] || STUDIO_STATIONS.aquarium;
+        const isGagPeak = actor.boostTimer > 0 || (actor.gagTimer % 6.2 > 4.0);
 
-        // 1. Subtle Non-Occluding Isometric Interactive Floor/Rim Beacons on All 7 Objects (ZERO numbers!)
+        // ====================================================================
+        // LAYER 1: INTERACTIVE MAGNETIC DROP-ZONES & FLOOR AURAS (ZERO NUMBERS!)
+        // ====================================================================
         for (const k of STUDIO_ORDER) {
           const st = STUDIO_STATIONS[k];
           const cx = (st.auraX / 100) * sw;
           const cy = (st.auraY / 100) * sh;
-          const isAct = k === currentStudioKey;
-          const pulse = 0.5 + 0.5 * Math.sin(stick * (isAct ? 2.4 : 1.4) + STUDIO_ORDER.indexOf(k));
-          const rx = sw * (isAct ? 0.052 : 0.034) * (0.92 + pulse * 0.18);
-          const ry = rx * 0.46;
+          const isDropHover = actor.dragging && actor.hoverDropKey === k;
+          const isAct = !actor.dragging && k === currentStudioKey;
+          const pulse = 0.5 + 0.5 * Math.sin(stick * (isDropHover ? 4.5 : isAct ? 2.4 : 1.4) + STUDIO_ORDER.indexOf(k));
+          const rx = sw * (isDropHover ? 0.068 : isAct ? 0.052 : 0.035) * (0.94 + pulse * 0.15);
+          const ry = rx * 0.45;
 
           sctx.save();
-          sctx.beginPath();
-          sctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-          sctx.strokeStyle = hexAlpha(st.color, isAct ? 0.62 : 0.28 + pulse * 0.18);
-          sctx.lineWidth = isAct ? 2.2 : 1.35;
-          sctx.stroke();
-
-          if (!isAct) {
-            // Tiny floating interactive sparkle dot indicating clickable object without blocking view
-            const sy = cy - sh * 0.06 + Math.sin(stick * 1.8 + STUDIO_ORDER.indexOf(k)) * 3;
-            sctx.fillStyle = hexAlpha(st.color, 0.72);
+          if (isDropHover) {
+            sctx.fillStyle = hexAlpha(st.color, 0.22);
             sctx.beginPath();
-            sctx.arc(cx, sy, 2.5, 0, Math.PI * 2);
+            sctx.ellipse(cx, cy, rx * 1.12, ry * 1.12, 0, 0, Math.PI * 2);
             sctx.fill();
           }
+          sctx.beginPath();
+          sctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          sctx.strokeStyle = hexAlpha(st.color, isDropHover ? 0.95 : isAct ? 0.65 : 0.30 + pulse * 0.15);
+          sctx.lineWidth = isDropHover ? 3.2 : isAct ? 2.2 : 1.4;
+          if (isDropHover) sctx.setLineDash([6, 4]);
+          sctx.stroke();
           sctx.restore();
+
+          if (isDropHover) {
+            drawSpeechBubble(sctx, (st.objX / 100) * sw, (st.objY / 100) * sh - 26 * u, st.dropText, st.color);
+          }
         }
 
-        // 2. Always-Alive Cichlid Fish Aquarium (Fishes swimming + rising oxygen bubbles!)
+        // ====================================================================
+        // LAYER 2: LIVING CICHLID AQUARIUM + CHEEKY JUMPING FISH COMEDY GAG!
+        // ====================================================================
         for (let i = 0; i < cichlidFishes.length; i++) {
           const f = cichlidFishes[i];
-          const speedMult = currentStudioKey === 'aquarium' ? 1.85 : 1.0;
-          f.x += f.vx * speedMult;
-          if (f.x > 41.4) { f.x = 41.4; f.vx = -Math.abs(f.vx); }
+          const feeding = currentStudioKey === 'aquarium' && actor.mode === 'perform';
+          f.x += f.vx * (feeding ? 2.1 : 1.0);
+          if (f.x > 41.3) { f.x = 41.3; f.vx = -Math.abs(f.vx); }
           if (f.x < 32.8) { f.x = 32.8; f.vx = Math.abs(f.vx); }
-          const targetY = currentStudioKey === 'aquarium' ? 31.2 + (i % 3) * 1.6 : 32.0 + (i % 4) * 1.6;
-          f.y += (targetY - f.y) * 0.03 + Math.sin(stick * 2 + f.phase) * 0.06;
+
+          let jumpOffset = 0;
+          let jumpRot = 0;
+          // Fish #0 performs a hilarious dolphin-flip jump out of the tank during aquarium gag!
+          if (i === 0 && feeding && isGagPeak) {
+            const jp = ((stick * 0.85) % 1);
+            jumpOffset = -Math.sin(jp * Math.PI) * 10.5;
+            jumpRot = jp * Math.PI * 2;
+          }
+          const targetY = feeding ? 31.0 + (i % 3) * 1.5 : 32.0 + (i % 4) * 1.5;
+          f.y += (targetY - f.y) * 0.04 + Math.sin(stick * 1.8 + f.phase) * 0.06;
 
           const fx = (f.x / 100) * sw;
-          const fy = (f.y / 100) * sh;
+          const fy = ((f.y + jumpOffset) / 100) * sh;
           const dir = f.vx >= 0 ? 1 : -1;
-          const sc = Math.max(0.65, sw / 620);
 
           sctx.save();
           sctx.translate(fx, fy);
-          sctx.scale(dir * sc, sc);
+          if (jumpRot) sctx.rotate(jumpRot * dir);
+          sctx.scale(dir * u, u);
           sctx.fillStyle = f.col;
           sctx.beginPath();
-          sctx.ellipse(0, 0, f.sz * 1.35, f.sz * 0.78, 0, 0, Math.PI * 2);
+          sctx.ellipse(0, 0, f.sz * 1.38, f.sz * 0.80, 0, 0, Math.PI * 2);
           sctx.fill();
-          // Animated wagging tail fin
-          const wag = Math.sin(stick * 5 + f.phase) * 2.2;
+          const wag = Math.sin(stick * 5.5 + f.phase) * 2.4;
           sctx.beginPath();
           sctx.moveTo(-f.sz * 1.1, 0);
-          sctx.lineTo(-f.sz * 2.0, -f.sz * 0.7 + wag);
-          sctx.lineTo(-f.sz * 2.0, f.sz * 0.7 + wag);
+          sctx.lineTo(-f.sz * 2.1, -f.sz * 0.75 + wag);
+          sctx.lineTo(-f.sz * 2.1, f.sz * 0.75 + wag);
           sctx.closePath();
+          sctx.fill();
+          // Cute cartoon fish eye
+          sctx.fillStyle = '#FFFFFF';
+          sctx.beginPath();
+          sctx.arc(f.sz * 0.65, -f.sz * 0.18, 1.4, 0, Math.PI * 2);
+          sctx.fill();
+          sctx.fillStyle = '#0F172A';
+          sctx.beginPath();
+          sctx.arc(f.sz * 0.75, -f.sz * 0.18, 0.8, 0, Math.PI * 2);
           sctx.fill();
           sctx.restore();
         }
 
-        // Rising aquarium bubbles
         for (let b = 0; b < 5; b++) {
           const bx = ((33.5 + b * 1.8) / 100) * sw;
-          const prog = ((stick * 0.45 + b * 0.23) % 1);
-          const by = ((39.5 - prog * 10.5) / 100) * sh;
+          const prog = ((stick * 0.35 + b * 0.23) % 1);
+          const by = ((39.4 - prog * 10.4) / 100) * sh;
           sctx.fillStyle = `rgba(255,255,255,${(1 - prog) * 0.78})`;
           sctx.beginPath();
-          sctx.arc(bx, by, 1.8 + (b % 2), 0, Math.PI * 2);
+          sctx.arc(bx, by, (1.8 + (b % 2)) * u, 0, Math.PI * 2);
           sctx.fill();
         }
 
-        // 3. Active Station Pro Cartoon VFX Overlays
-        if (currentStudioKey === 'aquarium') {
-          // Falling golden fish-food pellets into the Cichlid water!
-          sctx.fillStyle = '#D97706';
-          for (const p of pellets) {
-            p.y += p.spd;
-            if (p.y > 37.5) p.y = 26.5;
+        // ====================================================================
+        // LAYER 3: STATION ENVIRONMENTAL VFX & COMEDY PROPS BEHIND/ON FURNITURE
+        // ====================================================================
+        if (actor.mode === 'perform') {
+          if (currentStudioKey === 'piano') {
+            // Neon Dancing Piano Keys + Overdrive Smoke & Fire Sparks!
+            for (let k = 0; k < 9; k++) {
+              const hit = Math.sin(stick * (isGagPeak ? 9.5 : 4.8) + k * 1.4) > 0.1;
+              if (hit) {
+                const kx = ((19.6 + k * 1.18) / 100) * sw;
+                const ky = ((52.6 - k * 0.50) / 100) * sh;
+                sctx.fillStyle = ['#22B8CF', '#F59E0B', '#EC4899'][k % 3];
+                sctx.beginPath();
+                sctx.arc(kx, ky, (isGagPeak ? 4.8 : 3.4) * u, 0, Math.PI * 2);
+                sctx.fill();
+              }
+            }
+            if (isGagPeak) {
+              // Hilarious smoking keyboard steam clouds!
+              for (let s = 0; s < 5; s++) {
+                const prog = (stick * 0.55 + s * 0.2) % 1;
+                const sx = ((21 + s * 2.1 + Math.sin(stick * 3 + s) * 1.2) / 100) * sw;
+                const sy = ((48 - prog * 16) / 100) * sh;
+                sctx.fillStyle = `rgba(255,255,255,${(1 - prog) * 0.78})`;
+                sctx.beginPath();
+                sctx.arc(sx, sy, (5 + prog * 9) * u, 0, Math.PI * 2);
+                sctx.fill();
+              }
+            }
+            const notes = ['♪', '♫', '♬', isGagPeak ? '🔥' : '♩'];
+            sctx.font = `800 ${Math.round(15 * u)}px sans-serif`;
+            for (let n = 0; n < 4; n++) {
+              const prog = (stick * 0.35 + n * 0.25) % 1;
+              const nx = ((19 + n * 3.0 + Math.sin(stick * 2 + n) * 1.8) / 100) * sw;
+              const ny = ((44 - prog * 21) / 100) * sh;
+              sctx.fillStyle = hexAlpha(n % 2 ? '#0A61C9' : '#D83F87', (1 - prog) * 0.95);
+              sctx.fillText(notes[n], nx, ny);
+            }
+          } else if (currentStudioKey === 'guitar') {
+            // Concert Stage Laser Spotlight Cones + Acoustic Soundwaves!
+            if (isGagPeak) {
+              for (let b = 0; b < 2; b++) {
+                const lx = ((14 + b * 12) / 100) * sw;
+                const sway = Math.sin(stick * 2.2 + b * 2) * 32 * u;
+                const lg = sctx.createLinearGradient(lx, 0, lx + sway, sh * 0.82);
+                lg.addColorStop(0, b === 0 ? 'rgba(245,158,11,0.28)' : 'rgba(216,63,135,0.26)');
+                lg.addColorStop(1, 'rgba(245,158,11,0)');
+                sctx.fillStyle = lg;
+                sctx.beginPath();
+                sctx.moveTo(lx - 6 * u, 0);
+                sctx.lineTo(lx + 6 * u, 0);
+                sctx.lineTo(lx + sway + 48 * u, sh * 0.82);
+                sctx.lineTo(lx + sway - 48 * u, sh * 0.82);
+                sctx.closePath();
+                sctx.fill();
+              }
+            }
+            const notes = ['🎸', '♪', '♫', isGagPeak ? '⚡' : '♬'];
+            sctx.font = `800 ${Math.round(15 * u)}px sans-serif`;
+            for (let n = 0; n < 4; n++) {
+              const prog = (stick * 0.42 + n * 0.25) % 1;
+              const nx = ((13 + n * 3.4 + Math.cos(stick * 2.2 + n) * 1.8) / 100) * sw;
+              const ny = ((52 - prog * 22) / 100) * sh;
+              sctx.fillStyle = hexAlpha(n % 2 ? '#D99B26' : '#0A61C9', (1 - prog) * 0.95);
+              sctx.fillText(notes[n], nx, ny);
+            }
+          } else if (currentStudioKey === 'whiteboard') {
+            // Live Self-Drawing Strategy Flowchart on Whiteboard + Office Trash Bin 3-Pointer!
+            const wbx = (58.6 / 100) * sw, wby = (29.5 / 100) * sh;
+            const drawProg = (stick * 0.45) % 1;
+            sctx.save();
+            sctx.strokeStyle = '#4F46E5';
+            sctx.lineWidth = 2.2 * u;
             sctx.beginPath();
-            sctx.arc((p.x / 100) * sw, (p.y / 100) * sh, 2.1, 0, Math.PI * 2);
+            sctx.moveTo(wbx, wby + 16 * u);
+            sctx.lineTo(wbx + 22 * u * Math.min(1, drawProg * 2), wby + 4 * u);
+            if (drawProg > 0.5) {
+              sctx.lineTo(wbx + 46 * u * Math.min(1, (drawProg - 0.5) * 2 + 0.5), wby - 8 * u);
+            }
+            sctx.stroke();
+            sctx.fillStyle = '#059669';
+            sctx.font = `800 ${Math.round(10 * u)}px "JetBrains Mono", monospace`;
+            sctx.fillText('90% ROI↗', wbx + 18 * u, wby + 24 * u);
+
+            // Cartoon Trash Bin on floor at (69.5%, 60%) for the 3-Point Crumpled Paper Shot!
+            const binX = (69.5 / 100) * sw, binY = (59.5 / 100) * sh;
+            sctx.fillStyle = '#475569';
+            sctx.beginPath();
+            sctx.moveTo(binX - 9 * u, binY - 14 * u);
+            sctx.lineTo(binX + 9 * u, binY - 14 * u);
+            sctx.lineTo(binX + 6.5 * u, binY);
+            sctx.lineTo(binX - 6.5 * u, binY);
+            sctx.closePath();
             sctx.fill();
-          }
-        } else if (currentStudioKey === 'piano') {
-          // Animated glowing piano keys ripple + floating musical notes
-          for (let k = 0; k < 7; k++) {
-            const on = Math.sin(stick * 4.2 + k * 1.3) > 0.25;
-            if (on) {
-              const kx = ((20.2 + k * 1.35) / 100) * sw;
-              const ky = ((52.2 - k * 0.55) / 100) * sh;
-              sctx.fillStyle = k % 2 === 0 ? 'rgba(34,184,207,0.65)' : 'rgba(217,155,38,0.65)';
+            sctx.strokeStyle = '#CBD5E1';
+            sctx.lineWidth = 1.6 * u;
+            sctx.strokeRect(binX - 9.5 * u, binY - 15 * u, 19 * u, 2.5 * u);
+
+            if (isGagPeak) {
+              // Parabolic 3-Pointer Crumpled "Boring Ad" Paper Ball Arc into Trash Bin!
+              const shotT = (stick * 0.65) % 1;
+              const startX = (actor.x / 100) * sw + 14 * u;
+              const startY = (actor.y / 100) * sh - 56 * u;
+              const px = startX + (binX - startX) * shotT;
+              const py = startY + (binY - 12 * u - startY) * shotT - Math.sin(shotT * Math.PI) * 52 * u;
+              sctx.strokeStyle = 'rgba(245,158,11,0.45)';
+              sctx.setLineDash([3, 3]);
               sctx.beginPath();
-              sctx.arc(kx, ky, 3.2, 0, Math.PI * 2);
+              sctx.moveTo(startX, startY);
+              sctx.quadraticCurveTo((startX + binX) * 0.5, Math.min(startY, binY) - 72 * u, binX, binY - 12 * u);
+              sctx.stroke();
+              sctx.setLineDash([]);
+
+              sctx.fillStyle = '#FFFFFF';
+              sctx.strokeStyle = '#64748B';
+              sctx.lineWidth = 1.4 * u;
+              sctx.beginPath();
+              sctx.arc(px, py, 5.2 * u, 0, Math.PI * 2);
+              sctx.fill();
+              sctx.stroke();
+              if (shotT > 0.86) {
+                sctx.fillStyle = '#F59E0B';
+                sctx.font = `900 ${Math.round(11 * u)}px sans-serif`;
+                sctx.fillText('SWISH! 🏀', binX - 18 * u, binY - 22 * u);
+              }
+            }
+            sctx.restore();
+          } else if (currentStudioKey === 'aquarium') {
+            // Falling Golden Fish Pellets + Cheeky Splash Droplets!
+            sctx.fillStyle = '#D97706';
+            for (const p of pellets) {
+              p.y += p.spd;
+              if (p.y > 37.5) p.y = 26.5;
+              sctx.beginPath();
+              sctx.arc((p.x / 100) * sw, (p.y / 100) * sh, 2.3 * u, 0, Math.PI * 2);
               sctx.fill();
             }
-          }
-          const notes = ['♪', '♫', '♬', '♩'];
-          sctx.font = `700 ${Math.max(12, Math.round(sw * 0.024))}px sans-serif`;
-          for (let n = 0; n < 4; n++) {
-            const prog = (stick * 0.36 + n * 0.25) % 1;
-            const nx = ((21 + n * 2.6 + Math.sin(stick * 2 + n) * 1.5) / 100) * sw;
-            const ny = ((46 - prog * 18) / 100) * sh;
-            sctx.fillStyle = hexAlpha(n % 2 ? '#0A61C9' : '#D83F87', (1 - prog) * 0.92);
-            sctx.fillText(notes[n], nx, ny);
-          }
-        } else if (currentStudioKey === 'guitar') {
-          // Acoustic soundwave rings + floating guitar notes around Isayat
-          const gx = (19.5 / 100) * sw;
-          const gy = (60.0 / 100) * sh;
-          for (let r = 0; r < 2; r++) {
-            const prog = (stick * 0.55 + r * 0.5) % 1;
-            sctx.strokeStyle = `rgba(217,155,38,${(1 - prog) * 0.65})`;
-            sctx.lineWidth = 1.8;
+            if (isGagPeak) {
+              // Cartoon water splash arcs spraying from tank toward Isayat!
+              sctx.fillStyle = '#38BDF8';
+              for (let d = 0; d < 6; d++) {
+                const sp = (stick * 0.9 + d * 0.16) % 1;
+                const wx = ((35.5 - sp * 5.2) / 100) * sw;
+                const wy = ((30.5 + sp * 11 - Math.sin(sp * Math.PI) * 7) / 100) * sh;
+                sctx.beginPath();
+                sctx.arc(wx, wy, 2.8 * u, 0, Math.PI * 2);
+                sctx.fill();
+              }
+            }
+          } else if (currentStudioKey === 'camera') {
+            // Sweeping Golden Cinema Spotlight Cone + 4K REC Viewfinder Frame
+            const camX = (37.4 / 100) * sw, camY = (58.5 / 100) * sh;
+            const pan = Math.sin(stick * 1.4) * 18 * u;
+            const cg = sctx.createLinearGradient(camX, camY, camX - 95 * u, camY + 35 * u + pan);
+            cg.addColorStop(0, 'rgba(251,191,36,0.34)');
+            cg.addColorStop(1, 'rgba(251,191,36,0)');
+            sctx.fillStyle = cg;
             sctx.beginPath();
-            sctx.arc(gx, gy, prog * sw * 0.075, 0, Math.PI * 2);
-            sctx.stroke();
-          }
-          const notes = ['🎸', '♪', '♫', '♬'];
-          sctx.font = `700 ${Math.max(12, Math.round(sw * 0.025))}px sans-serif`;
-          for (let n = 1; n < 4; n++) {
-            const prog = (stick * 0.42 + n * 0.28) % 1;
-            const nx = ((15 + n * 3.0 + Math.cos(stick * 2 + n) * 1.6) / 100) * sw;
-            const ny = ((55 - prog * 19) / 100) * sh;
-            sctx.fillStyle = hexAlpha(n % 2 ? '#D99B26' : '#0A61C9', (1 - prog) * 0.92);
-            sctx.fillText(notes[n], nx, ny);
-          }
-        } else if (currentStudioKey === 'camera') {
-          // Live 4K REC Viewfinder Frame + Periodic Shutter Flash
-          const vx = (37.4 / 100) * sw;
-          const vy = (58.0 / 100) * sh;
-          const bw = sw * 0.09, bh = sh * 0.12;
-          sctx.strokeStyle = 'rgba(216,63,135,0.82)';
-          sctx.lineWidth = 1.8;
-          sctx.strokeRect(vx - bw / 2, vy - bh / 2, bw, bh);
-          if (Math.sin(stick * 3) > -0.2) {
-            sctx.fillStyle = '#EF4444';
-            sctx.beginPath();
-            sctx.arc(vx - bw * 0.32, vy - bh * 0.30, 3, 0, Math.PI * 2);
+            sctx.moveTo(camX, camY);
+            sctx.lineTo(camX - 105 * u, camY - 12 * u + pan);
+            sctx.lineTo(camX - 95 * u, camY + 48 * u + pan);
+            sctx.closePath();
             sctx.fill();
-          }
-          if (Math.sin(stick * 1.6) > 0.95 && cameraFlashAlpha < 0.08) {
-            cameraFlashAlpha = 0.38;
-          }
-          if (cameraFlashAlpha > 0.01) {
-            const fg = sctx.createRadialGradient(vx, vy, 2, vx, vy, sw * 0.24);
-            fg.addColorStop(0, `rgba(255,255,255,${cameraFlashAlpha})`);
-            fg.addColorStop(1, 'rgba(255,255,255,0)');
-            sctx.fillStyle = fg;
-            sctx.fillRect(0, 0, sw, sh);
-            cameraFlashAlpha *= 0.86;
-          }
-        } else if (currentStudioKey === 'whiteboard') {
-          // Pulsing Golden Eureka Lightbulb + Animated Strategy Flowchart Rays on Whiteboard
-          const bx = (56.0 / 100) * sw;
-          const by = (35.5 / 100) * sh;
-          const pulse = 0.75 + 0.25 * Math.sin(stick * 3.2);
-          const bg = sctx.createRadialGradient(bx, by, 1, bx, by, sw * 0.045 * pulse);
-          bg.addColorStop(0, 'rgba(251,191,36,0.65)');
-          bg.addColorStop(1, 'rgba(251,191,36,0)');
-          sctx.fillStyle = bg;
-          sctx.beginPath();
-          sctx.arc(bx, by, sw * 0.045, 0, Math.PI * 2);
-          sctx.fill();
-          sctx.font = `${Math.max(13, Math.round(sw * 0.026))}px sans-serif`;
-          sctx.fillText('💡', bx - 7, by + 5);
 
-          // Animated strategy laser path across the standing whiteboard
-          sctx.strokeStyle = 'rgba(79,70,229,0.72)';
-          sctx.lineWidth = 2;
-          sctx.setLineDash([5, 4]);
-          sctx.lineDashOffset = -stick * 16;
-          sctx.beginPath();
-          sctx.moveTo((59.0 / 100) * sw, (33.0 / 100) * sh);
-          sctx.lineTo((62.4 / 100) * sw, (36.5 / 100) * sh);
-          sctx.lineTo((66.0 / 100) * sw, (34.2 / 100) * sh);
-          sctx.stroke();
-          sctx.setLineDash([]);
-        } else if (currentStudioKey === 'editing') {
-          // Floating Holographic Multi-Track NLE Video Timeline & Laser Playhead
-          const tx = (60.5 / 100) * sw;
-          const ty = (57.5 / 100) * sh;
-          const tw = sw * 0.125;
-          const th = sh * 0.075;
-          sctx.fillStyle = 'rgba(11,30,54,0.78)';
-          sctx.beginPath();
-          sctx.roundRect ? sctx.roundRect(tx, ty, tw, th, 6) : sctx.rect(tx, ty, tw, th);
-          sctx.fill();
-          const cols = ['#22B8CF', '#D83F87', '#FBBF24'];
-          for (let r = 0; r < 3; r++) {
-            sctx.fillStyle = cols[r];
-            const barW = tw * (0.45 + 0.35 * Math.abs(Math.sin(stick + r)));
-            sctx.fillRect(tx + 5, ty + 4 + r * (th * 0.29), barW, Math.max(2.5, th * 0.18));
-          }
-          const phX = tx + 4 + ((stick * 0.38) % 1) * (tw - 8);
-          sctx.strokeStyle = '#FFFFFF';
-          sctx.lineWidth = 1.6;
-          sctx.beginPath();
-          sctx.moveTo(phX, ty + 2);
-          sctx.lineTo(phX, ty + th - 2);
-          sctx.stroke();
-        } else if (currentStudioKey === 'bidesk') {
-          // Rising Holographic 3D Power BI Chart Columns & Trend Line Above Dual Monitors
-          const dx = (75.2 / 100) * sw;
-          const dy = (36.5 / 100) * sh;
-          const bCols = ['#0A61C9', '#0E94B2', '#10B981', '#D99B26'];
-          for (let b = 0; b < 4; b++) {
-            const bh = sh * (0.045 + 0.045 * Math.abs(Math.sin(stick * 1.9 + b * 0.9)));
-            const bx = dx + b * (sw * 0.019);
-            sctx.fillStyle = bCols[b];
-            sctx.fillRect(bx, dy - bh, Math.max(4, sw * 0.012), bh);
+            sctx.strokeStyle = 'rgba(216,63,135,0.88)';
+            sctx.lineWidth = 1.8 * u;
+            sctx.strokeRect(camX - 34 * u, camY - 22 * u, 52 * u, 34 * u);
+            if (Math.sin(stick * 3.5) > -0.2) {
+              sctx.fillStyle = '#EF4444';
+              sctx.beginPath();
+              sctx.arc(camX - 26 * u, camY - 14 * u, 3.2 * u, 0, Math.PI * 2);
+              sctx.fill();
+              sctx.fillStyle = '#EF4444';
+              sctx.font = `800 ${Math.round(8.5 * u)}px monospace`;
+              sctx.fillText('REC 4K', camX - 20 * u, camY - 11 * u);
+            }
+            if (cameraFlashAlpha > 0.01) {
+              sctx.fillStyle = `rgba(255,255,255,${cameraFlashAlpha})`;
+              sctx.fillRect(0, 0, sw, sh);
+              cameraFlashAlpha *= 0.85;
+            }
+          } else if (currentStudioKey === 'editing') {
+            // Holographic Multi-Track NLE Video Timeline + Flying Speed Keycaps!
+            const tx = (60.2 / 100) * sw, ty = (54.5 / 100) * sh;
+            const tw = 88 * u, th = 32 * u;
+            sctx.fillStyle = 'rgba(11, 30, 54, 0.86)';
+            sctx.beginPath();
+            if (sctx.roundRect) sctx.roundRect(tx, ty, tw, th, 7 * u);
+            else sctx.rect(tx, ty, tw, th);
+            sctx.fill();
+            const tCols = ['#22B8CF', '#EC4899', '#F59E0B'];
+            for (let r = 0; r < 3; r++) {
+              sctx.fillStyle = tCols[r];
+              const bw = tw * (0.45 + 0.42 * Math.abs(Math.sin(stick * (isGagPeak ? 4 : 1.5) + r)));
+              sctx.fillRect(tx + 5 * u, ty + (5 + r * 8.5) * u, bw, 5.5 * u);
+            }
+            const phX = tx + 5 * u + ((stick * (isGagPeak ? 1.1 : 0.4)) % 1) * (tw - 10 * u);
+            sctx.strokeStyle = '#FFFFFF';
+            sctx.lineWidth = 1.8 * u;
+            sctx.beginPath();
+            sctx.moveTo(phX, ty + 2 * u);
+            sctx.lineTo(phX, ty + th - 2 * u);
+            sctx.stroke();
+          } else if (currentStudioKey === 'bidesk') {
+            // Rising 3D Power BI Bars + Roof-Smashing Green Profit Arrow & Raining Golden Coins!
+            const dx = (74.8 / 100) * sw, dy = (38.5 / 100) * sh;
+            const bCols = ['#0A61C9', '#0E94B2', '#10B981', '#F59E0B'];
+            for (let b = 0; b < 4; b++) {
+              const bh = (14 + (isGagPeak ? 26 : 16) * Math.abs(Math.sin(stick * 2 + b * 0.8))) * u;
+              sctx.fillStyle = bCols[b];
+              sctx.fillRect(dx + b * 12 * u, dy - bh, 8.5 * u, bh);
+            }
+            if (isGagPeak) {
+              // Neon-green ROI arrow smashing right up to the ceiling + raining gold coins!
+              const arrowTop = Math.max(10 * u, dy - 78 * u - Math.sin(stick * 4) * 8 * u);
+              sctx.strokeStyle = '#10B981';
+              sctx.lineWidth = 3.6 * u;
+              sctx.beginPath();
+              sctx.moveTo(dx - 2 * u, dy - 6 * u);
+              sctx.lineTo(dx + 20 * u, dy - 26 * u);
+              sctx.lineTo(dx + 44 * u, arrowTop);
+              sctx.stroke();
+              // Cartoon roof-crack burst at arrow tip
+              sctx.fillStyle = '#F59E0B';
+              sctx.font = `900 ${Math.round(13 * u)}px sans-serif`;
+              sctx.fillText('💥 +48.3%!!', dx + 18 * u, arrowTop + 4 * u);
+              for (let c = 0; c < 5; c++) {
+                const cp = (stick * 0.55 + c * 0.2) % 1;
+                const cx = dx + (c * 13 - 6) * u;
+                const cy = arrowTop + cp * 58 * u;
+                sctx.fillStyle = '#FBBF24';
+                sctx.strokeStyle = '#B45309';
+                sctx.lineWidth = 1.2 * u;
+                sctx.beginPath();
+                sctx.arc(cx, cy, 4.5 * u, 0, Math.PI * 2);
+                sctx.fill();
+                sctx.stroke();
+              }
+            }
           }
         }
 
-        // 4. Walk Footstep Dust Puffs & Burst Glyphs
+        // ====================================================================
+        // LAYER 4: FULL 60FPS MULTI-LIMB RIGGED CARTOON ISAYAT + RAGDOLL PHYSICS!
+        // ====================================================================
+        const footX = (actor.x / 100) * sw;
+        const footY = (actor.y / 100) * sh;
+
+        // Ground shadow (shrinks & stays on wooden floor when Isayat is pulled up into the air!)
+        const floorShadowY = actor.dragging ? Math.min(sh * 0.88, footY + 34 * u) : footY;
+        const shadowScale = actor.dragging ? 0.62 : 1.0;
+        sctx.fillStyle = 'rgba(12, 36, 68, 0.26)';
+        sctx.beginPath();
+        sctx.ellipse(footX, floorShadowY, 22 * u * shadowScale, 7.5 * u * shadowScale, 0, 0, Math.PI * 2);
+        sctx.fill();
+
+        // Footstep dust clouds
         for (let i = studioFootPuffs.length - 1; i >= 0; i--) {
           const fp = studioFootPuffs[i];
-          fp.r += 0.35;
-          fp.alpha *= 0.90;
+          fp.r += 0.4;
+          fp.alpha *= 0.89;
           if (fp.alpha < 0.03) { studioFootPuffs.splice(i, 1); continue; }
-          sctx.fillStyle = `rgba(14,148,178,${fp.alpha})`;
+          sctx.fillStyle = `rgba(14, 148, 178, ${fp.alpha})`;
           sctx.beginPath();
-          sctx.arc((fp.xPct / 100) * sw, (fp.yPct / 100) * sh, fp.r, 0, Math.PI * 2);
+          sctx.arc((fp.xPct / 100) * sw, (fp.yPct / 100) * sh, fp.r * u, 0, Math.PI * 2);
           sctx.fill();
         }
 
-        sctx.font = `700 ${Math.max(11, Math.round(sw * 0.02))}px sans-serif`;
+        // Build Skeletal Joint Targets in Local Character Space (Origin 0,0 = Ground between feet)
+        sctx.save();
+        sctx.translate(footX, footY);
+        if (actor.dragging) {
+          // Pivot pendulum swing around his blazer collar when dragged!
+          sctx.translate(0, -68 * u);
+          sctx.rotate(actor.swingAngle);
+          sctx.translate(0, 68 * u);
+        }
+        sctx.scale(actor.squashX, actor.squashY);
+
+        const dir = actor.faceDir;
+        let hipY = -36 * u;
+        let torsoLean = 0;
+        let headBobY = 0;
+        let headTilt = 0;
+
+        // Default Foot & Hand IK Targets (in local space)
+        let lFoot = { x: -8 * u, y: -2 * u };
+        let rFoot = { x: 8 * u, y: -2 * u };
+        let lHand = { x: -18 * u, y: -44 * u };
+        let rHand = { x: 18 * u, y: -44 * u };
+
+        if (actor.mode === 'drag') {
+          // HILARIOUS DANGLING RAGDOLL BICYCLE-KICK & FLAILING ARMS!
+          hipY = -38 * u;
+          headTilt = -actor.swingAngle * 0.5 + Math.sin(stick * 6) * 0.12;
+          lFoot = { x: (-11 + Math.sin(stick * 9) * 9) * u, y: (-4 + Math.cos(stick * 9) * 8) * u };
+          rFoot = { x: (11 - Math.sin(stick * 9) * 9) * u, y: (-4 - Math.cos(stick * 9) * 8) * u };
+          lHand = { x: (-25 + Math.sin(stick * 8) * 6) * u, y: (-76 + Math.cos(stick * 7) * 9) * u };
+          rHand = { x: (25 + Math.cos(stick * 8) * 6) * u, y: (-76 + Math.sin(stick * 7) * 9) * u };
+        } else if (actor.mode === 'run') {
+          // FULL 60FPS CARTOON RUN STRIDE CYCLE!
+          const ph = stick * 5.2;
+          const bounce = Math.abs(Math.sin(ph)) * 6.5 * u;
+          hipY = -36 * u - bounce;
+          torsoLean = dir * 0.14;
+          headBobY = -bounce * 0.35;
+          lFoot = { x: (-4 + Math.sin(ph) * 16 * dir) * u, y: (-2 - Math.max(0, Math.cos(ph)) * 10) * u };
+          rFoot = { x: (4 - Math.sin(ph) * 16 * dir) * u, y: (-2 - Math.max(0, -Math.cos(ph)) * 10) * u };
+          lHand = { x: (-6 - Math.sin(ph) * 18 * dir) * u, y: (-46 - Math.abs(Math.cos(ph)) * 8) * u };
+          rHand = { x: (6 + Math.sin(ph) * 18 * dir) * u, y: (-46 - Math.abs(Math.sin(ph)) * 8) * u };
+        } else {
+          // 7 STATION-SPECIFIC ARTICULATED MULTI-LIMB CARTOON PERFORMANCES!
+          const spd = isGagPeak ? 2.1 : 1.0;
+          if (currentStudioKey === 'piano') {
+            const groove = Math.abs(Math.sin(stick * 2.6 * spd)) * 4 * u;
+            hipY = -34 * u + groove;
+            torsoLean = -0.10;
+            headTilt = Math.sin(stick * 1.8 * spd) * 0.16;
+            lHand = {
+              x: (-24 + Math.sin(stick * 3.5 * spd) * 7) * u,
+              y: (-49 + Math.sin(stick * 9.5 * spd) * 7.5) * u
+            };
+            rHand = {
+              x: (-8 + Math.cos(stick * 3.2 * spd) * 8) * u,
+              y: (-51 + Math.cos(stick * 10.5 * spd) * 8.0) * u
+            };
+          } else if (currentStudioKey === 'guitar') {
+            const rockKnee = isGagPeak ? 6 * u : Math.abs(Math.sin(stick * 2.8)) * 3.5 * u;
+            hipY = -34 * u + rockKnee;
+            torsoLean = isGagPeak ? -0.22 : Math.sin(stick * 2.2) * 0.08;
+            headTilt = Math.sin(stick * 3.6 * spd) * 0.18;
+            lFoot = { x: -13 * u, y: -2 * u };
+            rFoot = { x: 13 * u, y: -2 * u };
+            // Left hand frets guitar neck (extended right); Right hand strums up & down across strings!
+            rHand = {
+              x: (24 + Math.sin(stick * 2.1) * 4) * u,
+              y: (-58 - Math.sin(stick * 2.1) * 3) * u
+            };
+            lHand = {
+              x: (-4 + Math.sin(stick * 7.5 * spd) * 3) * u,
+              y: (-46 + Math.sin(stick * 7.5 * spd) * 9.5) * u
+            };
+          } else if (currentStudioKey === 'whiteboard') {
+            const eurekaJump = isGagPeak ? Math.max(0, Math.sin(stick * 3.2)) * 11 * u : 0;
+            hipY = -36 * u - eurekaJump;
+            lFoot.y = -2 * u - eurekaJump;
+            rFoot.y = -2 * u - eurekaJump;
+            headTilt = Math.sin(stick * 2) * 0.10;
+            // Left hand holds strategy pad; Right hand sketches vigorously on the whiteboard!
+            lHand = { x: -16 * u, y: -48 * u - eurekaJump };
+            rHand = isGagPeak
+              ? { x: (20 + Math.cos(stick * 4) * 9) * u, y: (-78 + Math.sin(stick * 4) * 8) * u - eurekaJump }
+              : { x: (24 + Math.sin(stick * 3.4) * 7) * u, y: (-68 + Math.cos(stick * 4.6) * 8) * u };
+          } else if (currentStudioKey === 'aquarium') {
+            const startle = isGagPeak ? -0.16 : 0.06;
+            torsoLean = startle;
+            headTilt = isGagPeak ? -0.18 : 0.10;
+            // Left hand holds pellet jar (or wipes splashed glasses during gag!); Right hand shakes food over tank
+            lHand = isGagPeak
+              ? { x: (-8 + Math.sin(stick * 7) * 5) * u, y: -82 * u }
+              : { x: -12 * u, y: -48 * u };
+            rHand = {
+              x: (23 + Math.sin(stick * 6) * 2.5) * u,
+              y: (-66 + Math.abs(Math.sin(stick * 8)) * 5.5) * u
+            };
+          } else if (currentStudioKey === 'camera') {
+            hipY = -35 * u;
+            torsoLean = -0.06;
+            headTilt = Math.sin(stick * 1.4) * 0.08;
+            if (isGagPeak) {
+              // Holding megaphone up to mouth!
+              lHand = { x: -20 * u, y: -74 * u };
+              rHand = { x: 18 * u, y: -62 * u };
+            } else {
+              // Snapping Hollywood clapperboard / panning tripod handles!
+              lHand = { x: -23 * u, y: (-58 + Math.sin(stick * 3) * 3) * u };
+              rHand = { x: -11 * u, y: (-54 - Math.sin(stick * 3) * 3) * u };
+            }
+          } else if (currentStudioKey === 'editing') {
+            hipY = -34 * u + Math.abs(Math.sin(stick * 3.5)) * 2.5 * u;
+            headTilt = Math.sin(stick * 4.2) * 0.12;
+            // Blur-typing hands + periodic Nescafé Turbo Sip!
+            lHand = { x: (6 + Math.sin(stick * 12) * 3) * u, y: (-47 + Math.sin(stick * 14) * 4.5) * u };
+            rHand = isGagPeak
+              ? { x: 14 * u, y: -76 * u } // Sipping red coffee mug!
+              : { x: (19 + Math.cos(stick * 12) * 3) * u, y: (-47 + Math.cos(stick * 15) * 4.5) * u };
+          } else if (currentStudioKey === 'bidesk') {
+            hipY = -36 * u - (isGagPeak ? Math.abs(Math.sin(stick * 4)) * 7 * u : 0);
+            headTilt = Math.sin(stick * 1.8) * 0.09;
+            if (isGagPeak) {
+              // Both arms raised in Touchdown ROI Victory!
+              lHand = { x: -22 * u, y: (-82 + Math.sin(stick * 6) * 5) * u };
+              rHand = { x: 22 * u, y: (-82 - Math.sin(stick * 6) * 5) * u };
+            } else {
+              lHand = { x: -16 * u, y: -52 * u };
+              rHand = { x: (25 + Math.sin(stick * 2.2) * 4) * u, y: (-64 + Math.cos(stick * 2.6) * 6) * u };
+            }
+          }
+        }
+
+        const shoulderCenterX = Math.sin(torsoLean) * 26 * u;
+        const shoulderCenterY = hipY - Math.cos(torsoLean) * 27 * u;
+
+        // ---- 4A. ARTICULATED IK LEGS & BROWN LEATHER OXFORD SHOES ----
+        const legL1 = 18 * u, legL2 = 18 * u;
+        const lKnee = solveIK2(-6.5 * u, hipY, lFoot.x, lFoot.y - 3 * u, legL1, legL2, dir >= 0 ? 1 : -1);
+        const rKnee = solveIK2(6.5 * u, hipY, rFoot.x, rFoot.y - 3 * u, legL1, legL2, dir >= 0 ? 1 : -1);
+
+        for (const [hx, leg, foot, shade] of [
+          [-6.5 * u, lKnee, lFoot, '#164A8A'],
+          [6.5 * u, rKnee, rFoot, '#1E5BB0']
+        ]) {
+          drawRoundedCapsule(sctx, hx, hipY, leg.jx, leg.jy, 8.2 * u, shade, '#0C2D59');
+          drawRoundedCapsule(sctx, leg.jx, leg.jy, leg.ex, leg.ey, 7.2 * u, shade, '#0C2D59');
+          // Polished Brown Leather Oxford Shoe
+          sctx.save();
+          sctx.translate(foot.x + dir * 2.2 * u, foot.y - 1.5 * u);
+          sctx.fillStyle = '#8B4513';
+          sctx.strokeStyle = '#3E1C05';
+          sctx.lineWidth = 1.4 * u;
+          sctx.beginPath();
+          sctx.ellipse(0, 0, 7.2 * u, 3.8 * u, 0, 0, Math.PI * 2);
+          sctx.fill();
+          sctx.stroke();
+          sctx.restore();
+        }
+
+        // ---- 4B. TAILORED ROYAL AZURE BLAZER TORSO, WHITE SHIRT & PHYSICS CYAN TIE ----
+        sctx.save();
+        sctx.translate(0, hipY);
+        sctx.rotate(torsoLean);
+
+        // Blazer body
+        const suitGrad = sctx.createLinearGradient(-15 * u, -30 * u, 15 * u, 4 * u);
+        suitGrad.addColorStop(0, '#276BC7');
+        suitGrad.addColorStop(1, '#154788');
+        sctx.fillStyle = suitGrad;
+        sctx.strokeStyle = '#0B2B56';
+        sctx.lineWidth = 1.6 * u;
+        sctx.beginPath();
+        if (sctx.roundRect) sctx.roundRect(-14.5 * u, -29 * u, 29 * u, 32 * u, 8 * u);
+        else sctx.rect(-14.5 * u, -29 * u, 29 * u, 32 * u);
+        sctx.fill();
+        sctx.stroke();
+
+        // Crisp White Dress Shirt V-Neck
+        sctx.fillStyle = '#F8FAFC';
+        sctx.beginPath();
+        sctx.moveTo(-6.5 * u, -28.5 * u);
+        sctx.lineTo(6.5 * u, -28.5 * u);
+        sctx.lineTo(0, -11 * u);
+        sctx.closePath();
+        sctx.fill();
+
+        // Dynamic Physics-Swinging Cyan Silk Tie (flips up comically when dragged!)
+        sctx.save();
+        sctx.translate(0, -26.5 * u);
+        const tieFlip = actor.dragging ? Math.PI * 0.78 + Math.sin(stick * 10) * 0.25 : -actor.swingAngle * 1.4 + Math.sin(stick * 3) * 0.06;
+        sctx.rotate(tieFlip);
+        sctx.fillStyle = '#22B8CF';
+        sctx.beginPath();
+        sctx.moveTo(-2.4 * u, 0);
+        sctx.lineTo(2.4 * u, 0);
+        sctx.lineTo(3.4 * u, 14 * u);
+        sctx.lineTo(0, 18.5 * u);
+        sctx.lineTo(-3.4 * u, 14 * u);
+        sctx.closePath();
+        sctx.fill();
+        sctx.restore();
+
+        // Brown Leather Belt & Gold Buckle
+        sctx.fillStyle = '#6D3611';
+        sctx.fillRect(-13 * u, -1 * u, 26 * u, 3.2 * u);
+        sctx.fillStyle = '#FBBF24';
+        sctx.fillRect(-2.5 * u, -1.2 * u, 5 * u, 3.6 * u);
+        sctx.restore();
+
+        // ---- 4C. BACK ARM + BODY-MOUNTED GUITAR (if playing guitar) + FRONT ARM ----
+        const armL1 = 15.5 * u, armL2 = 15.5 * u;
+        const lShX = shoulderCenterX - 13 * u, lShY = shoulderCenterY + 3 * u;
+        const rShX = shoulderCenterX + 13 * u, rShY = shoulderCenterY + 3 * u;
+        const lArm = solveIK2(lShX, lShY, lHand.x, lHand.y, armL1, armL2, -1);
+        const rArm = solveIK2(rShX, rShY, rHand.x, rHand.y, armL1, armL2, 1);
+
+        const drawCartoonArm = (shX, shY, arm, sleeveCol) => {
+          drawRoundedCapsule(sctx, shX, shY, arm.jx, arm.jy, 7.2 * u, sleeveCol, '#0B2B56');
+          drawRoundedCapsule(sctx, arm.jx, arm.jy, arm.ex, arm.ey, 6.4 * u, sleeveCol, '#0B2B56');
+          // White shirt cuff
+          sctx.fillStyle = '#FFFFFF';
+          sctx.beginPath();
+          sctx.arc(arm.ex, arm.ey, 3.6 * u, 0, Math.PI * 2);
+          sctx.fill();
+          // Expressive 3D Cartoon Hand
+          sctx.fillStyle = '#C98A63';
+          sctx.strokeStyle = '#7C4A2D';
+          sctx.lineWidth = 1.2 * u;
+          sctx.beginPath();
+          sctx.arc(arm.ex, arm.ey, 4.4 * u, 0, Math.PI * 2);
+          sctx.fill();
+          sctx.stroke();
+
+          // Multi-hand cartoon motion-blur streaks during Piano/Editing Overdrive!
+          if (actor.mode === 'perform' && isGagPeak && (currentStudioKey === 'piano' || currentStudioKey === 'editing')) {
+            sctx.fillStyle = 'rgba(201, 138, 99, 0.36)';
+            sctx.beginPath();
+            sctx.arc(arm.ex - 4 * u, arm.ey - 6 * u, 4.2 * u, 0, Math.PI * 2);
+            sctx.arc(arm.ex + 4 * u, arm.ey + 5 * u, 4.2 * u, 0, Math.PI * 2);
+            sctx.fill();
+          }
+        };
+
+        // If playing Guitar: draw right arm (fretting neck) -> strapped Acoustic Guitar -> left arm (strumming strings!)
+        if (actor.mode === 'perform' && currentStudioKey === 'guitar') {
+          drawCartoonArm(rShX, rShY, rArm, '#1B559E');
+
+          // Strapped Spruce Acoustic-Electric Guitar with Vibrating Strings!
+          sctx.save();
+          sctx.translate(shoulderCenterX + 2 * u, hipY - 12 * u);
+          sctx.rotate(-0.28 + Math.sin(stick * 3.5) * 0.05);
+          // Guitar neck & headstock
+          sctx.fillStyle = '#5C2D0C';
+          sctx.fillRect(8 * u, -4.2 * u, 28 * u, 5.2 * u);
+          sctx.fillStyle = '#3B1A06';
+          sctx.fillRect(35 * u, -5.4 * u, 7 * u, 7.6 * u);
+          // Spruce figure-8 acoustic body
+          sctx.fillStyle = '#D99B38';
+          sctx.strokeStyle = '#6B3410';
+          sctx.lineWidth = 1.8 * u;
+          sctx.beginPath();
+          sctx.ellipse(-6 * u, 0, 12 * u, 10.5 * u, 0, 0, Math.PI * 2);
+          sctx.ellipse(5 * u, -0.5 * u, 9 * u, 8.2 * u, 0, 0, Math.PI * 2);
+          sctx.fill();
+          sctx.stroke();
+          // Soundhole & bridge
+          sctx.fillStyle = '#2B1406';
+          sctx.beginPath();
+          sctx.arc(1 * u, -0.5 * u, 4.2 * u, 0, Math.PI * 2);
+          sctx.fill();
+          sctx.fillStyle = '#4A2108';
+          sctx.fillRect(-11 * u, -4.5 * u, 2.6 * u, 8.5 * u);
+          // Vibrating strings!
+          sctx.strokeStyle = 'rgba(255,255,255,0.85)';
+          sctx.lineWidth = 0.8 * u;
+          for (let stIdx = -1; stIdx <= 1; stIdx++) {
+            const vib = Math.sin(stick * 18 + stIdx) * (isGagPeak ? 2.2 : 1.1) * u;
+            sctx.beginPath();
+            sctx.moveTo(-10 * u, stIdx * 1.8 * u);
+            sctx.quadraticCurveTo(6 * u, stIdx * 1.8 * u + vib, 34 * u, (stIdx * 1.2 - 1.2) * u);
+            sctx.stroke();
+          }
+          sctx.restore();
+
+          drawCartoonArm(lShX, lShY, lArm, '#2568BE');
+        } else {
+          drawCartoonArm(lShX, lShY, lArm, '#1B559E');
+          drawCartoonArm(rShX, rShY, rArm, '#2568BE');
+        }
+
+        // ---- 4D. HANDHELD CARTOON PROPS (Marker, Fish Jar, Clapper/Megaphone, Coffee Mug, BI Tablet) ----
+        if (actor.mode === 'perform') {
+          if (currentStudioKey === 'whiteboard') {
+            // Blue dry-erase marker in right hand
+            sctx.save();
+            sctx.translate(rArm.ex, rArm.ey);
+            sctx.rotate(-0.6);
+            sctx.fillStyle = '#FFFFFF';
+            sctx.fillRect(-2 * u, -8 * u, 4 * u, 11 * u);
+            sctx.fillStyle = '#2563EB';
+            sctx.fillRect(-2 * u, -12 * u, 4 * u, 4.5 * u);
+            sctx.restore();
+          } else if (currentStudioKey === 'aquarium' && !isGagPeak) {
+            // Fish food jar in left hand
+            sctx.fillStyle = '#F59E0B';
+            sctx.strokeStyle = '#FFFFFF';
+            sctx.lineWidth = 1.2 * u;
+            sctx.fillRect(lArm.ex - 4 * u, lArm.ey - 6 * u, 8 * u, 10 * u);
+            sctx.strokeRect(lArm.ex - 4 * u, lArm.ey - 6 * u, 8 * u, 10 * u);
+            sctx.fillStyle = '#0284C7';
+            sctx.fillRect(lArm.ex - 4.5 * u, lArm.ey - 8 * u, 9 * u, 2.5 * u);
+          } else if (currentStudioKey === 'camera') {
+            if (isGagPeak) {
+              // Red Director's Megaphone!
+              sctx.save();
+              sctx.translate(lArm.ex, lArm.ey);
+              sctx.fillStyle = '#EF4444';
+              sctx.beginPath();
+              sctx.moveTo(4 * u, 0);
+              sctx.lineTo(-14 * u, -8 * u);
+              sctx.lineTo(-14 * u, 8 * u);
+              sctx.closePath();
+              sctx.fill();
+              sctx.restore();
+            } else {
+              // Snapping Hollywood Clapperboard!
+              const clapAng = Math.abs(Math.sin(stick * 3.2)) * -0.48;
+              const cx = (lArm.ex + rArm.ex) * 0.5, cy = (lArm.ey + rArm.ey) * 0.5;
+              sctx.save();
+              sctx.translate(cx, cy);
+              sctx.fillStyle = '#1E293B';
+              sctx.fillRect(-9 * u, -5 * u, 18 * u, 13 * u);
+              sctx.strokeStyle = '#FFFFFF';
+              sctx.lineWidth = 1 * u;
+              sctx.strokeRect(-9 * u, -5 * u, 18 * u, 13 * u);
+              sctx.save();
+              sctx.translate(-9 * u, -5 * u);
+              sctx.rotate(clapAng);
+              sctx.fillStyle = '#F8FAFC';
+              sctx.fillRect(0, -3.5 * u, 18 * u, 3.5 * u);
+              sctx.fillStyle = '#0F172A';
+              sctx.fillRect(3 * u, -3.5 * u, 4 * u, 3.5 * u);
+              sctx.fillRect(11 * u, -3.5 * u, 4 * u, 3.5 * u);
+              sctx.restore();
+              sctx.restore();
+            }
+          } else if (currentStudioKey === 'editing' && isGagPeak) {
+            // Red Steaming Nescafé Mug!
+            sctx.fillStyle = '#DC2626';
+            sctx.fillRect(rArm.ex - 4.5 * u, rArm.ey - 5 * u, 9 * u, 10 * u);
+            sctx.strokeStyle = 'rgba(255,255,255,0.75)';
+            sctx.lineWidth = 1.3 * u;
+            sctx.beginPath();
+            sctx.moveTo(rArm.ex, rArm.ey - 7 * u);
+            sctx.quadraticCurveTo(rArm.ex + 3 * u, rArm.ey - 12 * u, rArm.ex - 1 * u, rArm.ey - 16 * u);
+            sctx.stroke();
+          } else if (currentStudioKey === 'bidesk' && !isGagPeak) {
+            // Glowing BI Laser Pointer Beam toward Dual Monitors!
+            sctx.strokeStyle = 'rgba(239, 68, 68, 0.72)';
+            sctx.lineWidth = 1.6 * u;
+            sctx.setLineDash([4, 3]);
+            sctx.beginPath();
+            sctx.moveTo(rArm.ex, rArm.ey);
+            sctx.lineTo(rArm.ex + 28 * u, rArm.ey - 22 * u);
+            sctx.stroke();
+            sctx.setLineDash([]);
+          }
+        }
+
+        // ---- 4E. HIGH-RES 3D CARTOON ISAYAT HEAD (`ihk-head.png`) + EXPRESSIONS & HATS/HEADPHONES! ----
+        const headW = 46 * u;
+        const headH = 50 * u;
+        const neckX = shoulderCenterX;
+        const neckY = shoulderCenterY - 1 * u + headBobY;
+
+        sctx.save();
+        sctx.translate(neckX, neckY);
+        sctx.rotate(headTilt);
+
+        if (ihkHeadImg.complete && ihkHeadImg.naturalWidth > 0) {
+          sctx.drawImage(ihkHeadImg, -headW * 0.5, -headH + 3 * u, headW, headH);
+        } else {
+          sctx.fillStyle = '#C98A63';
+          sctx.beginPath();
+          sctx.arc(0, -headH * 0.45, 16 * u, 0, Math.PI * 2);
+          sctx.fill();
+        }
+
+        // Live Eye-Blink Overlay (natural blink every 3.8s!)
+        if (actor.blinkTimer > 3.62 && !actor.dragging) {
+          sctx.fillStyle = '#B97A54';
+          sctx.fillRect(-11 * u, -24.5 * u, 8 * u, 3.8 * u);
+          sctx.fillRect(3 * u, -24.5 * u, 8 * u, 3.8 * u);
+        }
+
+        // Comical Surprised "O" Mouth + Flying Sweat Drops when Dragged & Pulled!
+        if (actor.dragging) {
+          sctx.fillStyle = '#7F1D1D';
+          sctx.beginPath();
+          sctx.ellipse(0, -11.5 * u, 3.6 * u, 4.4 * u, 0, 0, Math.PI * 2);
+          sctx.fill();
+          // Cartoon sweat drops
+          sctx.fillStyle = '#38BDF8';
+          const swOff = ((stick * 0.8) % 1) * 9 * u;
+          sctx.beginPath();
+          sctx.arc(-21 * u - swOff * 0.4, -32 * u + swOff, 2.6 * u, 0, Math.PI * 2);
+          sctx.arc(21 * u + swOff * 0.4, -30 * u + swOff, 2.2 * u, 0, Math.PI * 2);
+          sctx.fill();
+        }
+
+        // Station Headgear & Gag Accessories!
+        if (actor.mode === 'perform' && currentStudioKey === 'guitar' && isGagPeak) {
+          // Cool Pixel-Art Deal-With-It Rockstar Shades!
+          sctx.fillStyle = '#090D16';
+          sctx.fillRect(-15 * u, -26 * u, 13 * u, 6.5 * u);
+          sctx.fillRect(2 * u, -26 * u, 13 * u, 6.5 * u);
+          sctx.fillRect(-2 * u, -25 * u, 4 * u, 2.2 * u);
+          sctx.fillStyle = '#FFFFFF';
+          sctx.fillRect(-13 * u, -24.5 * u, 3.5 * u, 1.8 * u);
+          sctx.fillRect(4 * u, -24.5 * u, 3.5 * u, 1.8 * u);
+        } else if (actor.mode === 'perform' && currentStudioKey === 'editing') {
+          // Glowing Cyan Studio Headphones over ears!
+          sctx.strokeStyle = '#0E94B2';
+          sctx.lineWidth = 3.2 * u;
+          sctx.beginPath();
+          sctx.arc(0, -25 * u, 19.5 * u, Math.PI * 1.05, Math.PI * 1.95);
+          sctx.stroke();
+          sctx.fillStyle = '#0A61C9';
+          sctx.beginPath();
+          sctx.ellipse(-19.5 * u, -21 * u, 4.2 * u, 6.8 * u, 0, 0, Math.PI * 2);
+          sctx.ellipse(19.5 * u, -21 * u, 4.2 * u, 6.8 * u, 0, 0, Math.PI * 2);
+          sctx.fill();
+        } else if (actor.mode === 'perform' && currentStudioKey === 'camera') {
+          // Jaunty Hollywood Director's Beret!
+          sctx.fillStyle = '#D83F87';
+          sctx.beginPath();
+          sctx.ellipse(2 * u, -43 * u, 17 * u, 5.5 * u, 0.14, 0, Math.PI * 2);
+          sctx.fill();
+        } else if (actor.mode === 'perform' && currentStudioKey === 'whiteboard' && isGagPeak) {
+          // Giant Glowing Golden Eureka Lightbulb above head!
+          const pulse = 1 + Math.sin(stick * 6) * 0.12;
+          sctx.font = `${Math.round(20 * u * pulse)}px sans-serif`;
+          sctx.textAlign = 'center';
+          sctx.fillText('💡', 0, -51 * u);
+        }
+
+        sctx.restore(); // End head
+        sctx.restore(); // End actor local space
+
+        // ====================================================================
+        // LAYER 5: BURST PARTICLES, COMEDY SPEECH BUBBLES & GHOST GRAB DEMO!
+        // ====================================================================
+        sctx.font = `800 ${Math.max(12, Math.round(14 * u))}px sans-serif`;
         for (let i = studioFxParticles.length - 1; i >= 0; i--) {
           const pt = studioFxParticles[i];
           pt.xPct += pt.vx;
           pt.yPct += pt.vy;
+          pt.vy += pt.gravity || 0.004;
           pt.life -= 0.022;
           if (pt.life <= 0) { studioFxParticles.splice(i, 1); continue; }
-          sctx.fillStyle = hexAlpha(pt.col, pt.life);
+          sctx.save();
+          sctx.globalAlpha = Math.max(0, pt.life);
+          sctx.fillStyle = pt.col;
           sctx.fillText(pt.sym, (pt.xPct / 100) * sw, (pt.yPct / 100) * sh);
+          sctx.restore();
+        }
+
+        // Dynamic Comedy Speech Bubble Above Isayat
+        const bubbleTopY = footY - (actor.dragging ? 124 : 116) * u;
+        if (actor.dragging) {
+          drawSpeechBubble(sctx, footX, bubbleTopY, actor.dragQuip, '#D83F87');
+        } else if (actor.mode === 'run') {
+          drawSpeechBubble(sctx, footX, bubbleTopY, `🏃 On my way to ${stActive.label}!`, stActive.color);
+        } else {
+          const activeQuip = actor.boostTimer > 0 ? stActive.boostQuip : stActive.quips[actor.quipIdx % stActive.quips.length];
+          drawSpeechBubble(sctx, footX, bubbleTopY, activeQuip, stActive.color);
+        }
+
+        // Subtle Animated Grab-Hand Onboarding Indicator (shows until user drags/clicks once!)
+        if (!userInteractedStudio) {
+          const demoP = (Math.sin(stick * 1.1) + 1) * 0.5;
+          const gx = footX + (demoP * -36 * u);
+          const gy = footY - 68 * u - Math.sin(demoP * Math.PI) * 14 * u;
+          sctx.save();
+          sctx.globalAlpha = 0.86;
+          sctx.strokeStyle = 'rgba(10, 97, 201, 0.55)';
+          sctx.lineWidth = 2 * u;
+          sctx.setLineDash([4, 4]);
+          sctx.beginPath();
+          sctx.moveTo(footX, footY - 68 * u);
+          sctx.lineTo(gx, gy);
+          sctx.stroke();
+          sctx.setLineDash([]);
+          sctx.font = `${Math.round(20 * u)}px sans-serif`;
+          sctx.fillText('🤚', gx - 10 * u, gy + 6 * u);
+          sctx.restore();
         }
       }
-      requestAnimationFrame(renderStudioCartoon);
+
+      requestAnimationFrame(renderStudioGame);
     };
-    requestAnimationFrame(renderStudioCartoon);
+    requestAnimationFrame(renderStudioGame);
   }
 
   /* ---------------- DYNAMIC THINKING STRATEGIC AI TALENT MANAGER ---------------- */

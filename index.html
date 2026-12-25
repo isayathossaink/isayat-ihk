@@ -561,15 +561,15 @@
     </section>
 
     <!-- ========================================================================
-         CHAPTER 03 · INTERACTIVE ANIMATED CARTOON STUDIO & 360° MASCOT SHOWCASE
+         CHAPTER 03 · PLAYABLE 2D/3D CARTOON STUDIO GAME & STRATEGIC AI MANAGER
          ======================================================================== -->
     <section class="section section--blueprint chapter-sec" id="mascot-ai" data-chapter="mascot-ai" data-page="mascot">
       <div class="container">
         <div class="sec-header sec-header--dark">
           <div>
-            <span class="eyebrow eyebrow--dark"><span class="eyebrow-dot"></span>CH.03 // INTERACTIVE ANIMATED CARTOON STUDIO &amp; STRATEGIC AI MANAGER</span>
-            <h2>Tap any object to watch <span>Isayat in live action</span>.</h2>
-            <p>Click directly on the guitar, Yamaha piano, Cichlid fish tank, cinema camera, strategy whiteboard, editing laptop, or Power BI desk — my animated 3D character walks over and performs live!</p>
+            <span class="eyebrow eyebrow--dark"><span class="eyebrow-dot"></span>CH.03 // PLAYABLE CARTOON STUDIO MINI-GAME &amp; STRATEGIC AI MANAGER</span>
+            <h2>Grab &amp; pull Isayat to <span>play every station live</span>.</h2>
+            <p>Drag Isayat by his blazer collar and drop him onto the Yamaha keyboard, acoustic guitar, strategy whiteboard, Cichlid tank, camera, editing laptop, or Power BI desk — or tap any object / press <code>WASD</code> to watch hilarious cartoon animations!</p>
           </div>
           <button type="button" class="btn btn-aegean btn-sm js-open-ai-widget">
             <svg class="ico"><use href="#i-spark"/></svg><span>Interview Isayat’s AI Manager ✦</span>
@@ -577,76 +577,47 @@
         </div>
 
         <div class="studio-mascot-split">
-          <!-- Left: Dynamic Interactive Animated Cartoon Studio (Zero Numbers Blocking Objects!) -->
+          <!-- Left: Playable Ragdoll & Multi-Limb Animated Cartoon Game -->
           <div class="pstudio-card" id="personalityStudioCard">
             <div class="pstudio-topbar">
-              <span class="tt-badge"><svg class="ico"><use href="#i-spark"/></svg><span>👆 TAP ANY INSTRUMENT, TANK OR DESK TO ANIMATE</span></span>
+              <div class="pstudio-game-stats">
+                <span class="tt-badge pstudio-quest-badge" id="psQuestBadge"><svg class="ico"><use href="#i-gamepad"/></svg><span id="psQuestText">QUEST: 1 / 7 STATIONS · HYPE 140 XP</span></span>
+              </div>
               <div class="pstudio-ctl-group">
-                <button type="button" class="tt-btn" id="psAutoTourBtn" title="Auto-play all 7 cartoon actions">▶ Auto-Play</button>
-                <button type="button" class="tt-btn on" id="psSoundBtn" title="Toggle Studio Instrument & Action Sound FX">🔊 SFX</button>
+                <button type="button" class="tt-btn tt-btn--gag" id="psGagBoostBtn" title="Trigger hilarious over-the-top cartoon comedy gag!">⚡ Comedy Boost!</button>
+                <button type="button" class="tt-btn" id="psAutoTourBtn" title="Auto-play all 7 cartoon skits">▶ Auto-Cartoon</button>
+                <button type="button" class="tt-btn on" id="psSoundBtn" title="Toggle Studio Instrument & Cartoon Sound FX">🔊 SFX</button>
               </div>
             </div>
 
-            <div class="pstudio-diorama" id="pstudioDiorama">
-              <img src="assets/mascot/studio-room-empty.jpg" alt="Isayat Hossain Khan 3D Interactive Cartoon Studio with Acoustic Guitar, Digital Piano, Cichlid Fish Tank, Cinema Camera, Strategy Whiteboard, Video Editing Laptop and Dual-Monitor Power BI Desk" draggable="false" />
+            <div class="pstudio-diorama" id="pstudioDiorama" tabindex="0" aria-label="Interactive Cartoon Studio Game: Drag and drop Isayat onto any instrument, whiteboard, fish tank, camera, laptop or desk">
+              <img src="assets/mascot/studio-room-empty.jpg" alt="Isayat Hossain Khan Interactive Cartoon Game Room with Guitar, Keyboard, Cichlid Fish Tank, Cinema Camera, Whiteboard, Video Editing Laptop and Power BI Desk" draggable="false" />
 
-              <!-- 60fps Pro Cartoon Animation & Object Aura VFX Canvas (Fishes, Notes, Bulbs, Timeline, BI Bars) -->
-              <canvas id="studioCartoonCanvas" class="studio-cartoon-canvas" aria-hidden="true"></canvas>
+              <!-- 60fps Interactive Cartoon Ragdoll & Multi-Limb Puppet Game Canvas -->
+              <canvas id="studioCartoonCanvas" class="studio-cartoon-canvas"></canvas>
 
-              <!-- Dynamic Walking & Performing 3D Cartoon Character -->
-              <div class="studio-actor-wrap act-aquarium" id="studioActorWrap" style="left:31.5%;top:62.5%;">
-                <span class="studio-actor-shadow" aria-hidden="true"></span>
-                <span class="studio-actor-bubble" id="studioActorBubble">🐠 Feeding Cichlids!</span>
-                <div class="studio-actor-flip" id="studioActorFlip">
-                  <img id="studioActorImg" class="studio-actor-img" src="assets/mascot/pose-aquarium.png" alt="Isayat Animated Cartoon Action Character" draggable="false" />
-                </div>
-              </div>
-
-              <!-- 7 Unobstructed Full-Object Interactive Hitboxes (Zero Number Circles Hiding Art!) -->
-              <button type="button" class="ps-zone" data-st="guitar" style="left:13.8%;top:57.5%;width:11.5%;height:29%;" aria-label="Tap Guitar to see Isayat play acoustic guitar">
-                <span class="ps-zone-cue">🎸 Play Guitar</span>
-              </button>
-              <button type="button" class="ps-zone" data-st="piano" style="left:24.5%;top:50.5%;width:15.5%;height:24%;" aria-label="Tap Piano to see Isayat play keyboard">
-                <span class="ps-zone-cue">🎹 Play Piano</span>
-              </button>
-              <button type="button" class="ps-zone active" data-st="aquarium" style="left:36.8%;top:37.5%;width:15%;height:27%;" aria-label="Tap Cichlid Fish Tank to see Isayat feed his Cichlid fishes">
-                <span class="ps-zone-cue">🐠 Feed Fishes</span>
-              </button>
-              <button type="button" class="ps-zone" data-st="camera" style="left:37.4%;top:66%;width:12%;height:29%;" aria-label="Tap Cinema Camera to see Isayat shoot TVC">
-                <span class="ps-zone-cue">🎬 Shoot Camera</span>
-              </button>
-              <button type="button" class="ps-zone" data-st="whiteboard" style="left:62.2%;top:37%;width:15.5%;height:31%;" aria-label="Tap Standing Whiteboard to see Isayat brainstorm">
-                <span class="ps-zone-cue">💡 Brainstorm</span>
-              </button>
-              <button type="button" class="ps-zone" data-st="editing" style="left:63.8%;top:69.5%;width:15.5%;height:25%;" aria-label="Tap Laptop Table to see Isayat edit video reels">
-                <span class="ps-zone-cue">💻 Edit Video</span>
-              </button>
-              <button type="button" class="ps-zone" data-st="bidesk" style="left:78.5%;top:50.5%;width:18.5%;height:29%;" aria-label="Tap Dual-Monitor Desk to see Isayat run Power BI analytics">
-                <span class="ps-zone-cue">📊 BI Analytics</span>
-              </button>
-
-              <!-- Sleek Non-Obstructing Tap Instruction Ribbon -->
+              <!-- Sleek Non-Obstructing Game Controls Hint -->
               <div class="pstudio-tap-hint" id="pstudioTapHint" aria-hidden="true">
-                <span class="tap-finger">👆</span><span>Tap any object inside the room to animate Isayat!</span>
+                <span class="tap-finger">✋</span><span><strong>Drag &amp; Pull Isayat</strong> onto the keyboard, guitar or whiteboard — or tap any object!</span>
               </div>
             </div>
 
             <!-- 7 Number-Free Interactive Action Pills -->
             <div class="pstudio-pills" id="pstudioPills">
-              <button type="button" class="pspill on" data-st="aquarium">🐠 Feed Fishes</button>
-              <button type="button" class="pspill" data-st="piano">🎹 Play Piano</button>
-              <button type="button" class="pspill" data-st="guitar">🎸 Play Guitar</button>
-              <button type="button" class="pspill" data-st="camera">🎬 Shoot Camera</button>
+              <button type="button" class="pspill" data-st="piano">🎹 Play Keyboard</button>
+              <button type="button" class="pspill" data-st="guitar">🎸 Shred Guitar</button>
               <button type="button" class="pspill" data-st="whiteboard">💡 Brainstorm</button>
-              <button type="button" class="pspill" data-st="editing">💻 Edit Video</button>
-              <button type="button" class="pspill" data-st="bidesk">📊 BI Analytics</button>
+              <button type="button" class="pspill on" data-st="aquarium">🐠 Feed Fishes</button>
+              <button type="button" class="pspill" data-st="camera">🎬 Direct TVC</button>
+              <button type="button" class="pspill" data-st="editing">💻 Edit Reels</button>
+              <button type="button" class="pspill" data-st="bidesk">📊 Crunch BI</button>
             </div>
 
             <!-- Active Station Story HUD -->
             <div class="pstudio-hud" id="pstudioHud">
               <div class="pstudio-hud-copy">
-                <span class="pstudio-hud-kicker" id="psHudKicker">LIVE ACTION // FEEDING AFRICAN CICHLID AQUARIUM</span>
-                <h3 id="psHudTitle">Vibrant Cichlid Fish Tank — Precision, Patience &amp; Calm Focus</h3>
+                <span class="pstudio-hud-kicker" id="psHudKicker">CARTOON SKIT // FEEDING AFRICAN CICHLID AQUARIUM</span>
+                <h3 id="psHudTitle">Vibrant Cichlid Fish Tank — Watch Out for the Splash!</h3>
                 <p id="psHudDesc">Keeping colorful African Cichlid fishes brings living color and calm analytical focus to my room — and inspired the aquatic craftsmanship behind FishMingo.</p>
               </div>
               <div class="pstudio-hud-actions">
