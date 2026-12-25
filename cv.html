@@ -562,15 +562,15 @@
     </section>
 
     <!-- ========================================================================
-         CHAPTER 03 · PLAYABLE 2D/3D CARTOON STUDIO GAME & STRATEGIC AI MANAGER
+         CHAPTER 03 · REAL-TIME 360° 3D WEBGL PENTHOUSE STUDIO & AI MANAGER
          ======================================================================== -->
     <section class="section section--blueprint chapter-sec" id="mascot-ai" data-chapter="mascot-ai" data-page="mascot">
       <div class="container">
         <div class="sec-header sec-header--dark">
           <div>
-            <span class="eyebrow eyebrow--dark"><span class="eyebrow-dot"></span>CH.03 // PLAYABLE CARTOON STUDIO MINI-GAME &amp; STRATEGIC AI MANAGER</span>
-            <h2>Grab &amp; pull Isayat to <span>play every station live</span>.</h2>
-            <p>Drag Isayat by his blazer collar and drop him onto the Yamaha keyboard, acoustic guitar, strategy whiteboard, Cichlid tank, camera, editing laptop, or Power BI desk — or tap any object / press <code>WASD</code> to watch hilarious cartoon animations!</p>
+            <span class="eyebrow eyebrow--dark"><span class="eyebrow-dot"></span>CH.03 // REAL-TIME 360° 3D WEBGL PENTHOUSE STUDIO &amp; STRATEGIC AI MANAGER</span>
+            <h2>Explore my <span>360° 3D studio world</span> live.</h2>
+            <p>A real-time 3D WebGL environment with dynamic shadows, GTA-style third-person follow camera &amp; 360° free orbit — drag Isayat across the 3D floor, click any 3D station, or walk freely with <code>WASD</code> / Arrow keys.</p>
           </div>
           <button type="button" class="btn btn-aegean btn-sm js-open-ai-widget">
             <svg class="ico"><use href="#i-spark"/></svg><span>Interview Isayat’s AI Manager ✦</span>
@@ -578,48 +578,46 @@
         </div>
 
         <div class="studio-mascot-split">
-          <!-- Left: Playable Ragdoll & Multi-Limb Animated Cartoon Game -->
+          <!-- Left: Real-Time 360° 3D WebGL / Three.js Penthouse Studio Game -->
           <div class="pstudio-card" id="personalityStudioCard">
             <div class="pstudio-topbar">
               <div class="pstudio-game-stats">
-                <span class="tt-badge pstudio-quest-badge" id="psQuestBadge"><svg class="ico"><use href="#i-gamepad"/></svg><span id="psQuestText">QUEST: 1 / 7 STATIONS · HYPE 140 XP</span></span>
+                <span class="tt-badge pstudio-quest-badge" id="psQuestBadge"><svg class="ico"><use href="#i-gamepad"/></svg><span id="psQuestText">🎮 3D STUDIO: 1 / 7 STATIONS · 150 XP</span></span>
               </div>
               <div class="pstudio-ctl-group">
-                <button type="button" class="tt-btn tt-btn--gag" id="psGagBoostBtn" title="Trigger hilarious over-the-top cartoon comedy gag!">⚡ Comedy Boost!</button>
-                <button type="button" class="tt-btn" id="psAutoTourBtn" title="Auto-play all 7 cartoon skits">▶ Auto-Cartoon</button>
-                <button type="button" class="tt-btn on" id="psSoundBtn" title="Toggle Studio Instrument & Cartoon Sound FX">🔊 SFX</button>
+                <button type="button" class="tt-btn tt-btn--gag" id="psGagBoostBtn" title="Trigger Isayat’s signature move at this 3D station">✦ Signature Move</button>
+                <button type="button" class="tt-btn" id="psAutoTourBtn" title="Auto-tour all 7 3D stations">▶ Auto-Tour</button>
+                <button type="button" class="tt-btn on" id="psSoundBtn" title="Toggle Studio Instrument Audio">🔊 SFX</button>
               </div>
             </div>
 
-            <div class="pstudio-diorama" id="pstudioDiorama" tabindex="0" aria-label="Interactive Cartoon Studio Game: Drag and drop Isayat onto any instrument, whiteboard, fish tank, camera, laptop or desk">
-              <img src="assets/mascot/studio-room-empty.jpg" alt="Isayat Hossain Khan Interactive Cartoon Game Room with Guitar, Keyboard, Cichlid Fish Tank, Cinema Camera, Whiteboard, Video Editing Laptop and Power BI Desk" draggable="false" />
-
-              <!-- 60fps Interactive Cartoon Ragdoll & Multi-Limb Puppet Game Canvas -->
+            <div class="pstudio-diorama pstudio-diorama--webgl" id="pstudioDiorama" tabindex="0" aria-label="Real-Time 360 3D Studio: Drag Isayat, orbit 360 degrees, click any 3D station or use WASD keys">
+              <!-- Real-Time 60fps Three.js WebGL PBR 3D Viewport -->
               <canvas id="studioCartoonCanvas" class="studio-cartoon-canvas"></canvas>
 
-              <!-- Sleek Non-Obstructing Game Controls Hint -->
+              <!-- Sleek Minimalist 3D Controls Bar -->
               <div class="pstudio-tap-hint" id="pstudioTapHint" aria-hidden="true">
-                <span class="tap-finger">✋</span><span><strong>Drag &amp; Pull Isayat</strong> onto the keyboard, guitar or whiteboard — or tap any object!</span>
+                <span class="tap-finger">🌐</span><span><strong>Drag Isayat</strong> · <strong>Swipe to Orbit 360°</strong> · Click any 3D station or press <strong>WASD</strong></span>
               </div>
             </div>
 
-            <!-- 7 Number-Free Interactive Action Pills -->
+            <!-- 7 Number-Free 3D Station Selectors -->
             <div class="pstudio-pills" id="pstudioPills">
-              <button type="button" class="pspill" data-st="piano">🎹 Play Keyboard</button>
-              <button type="button" class="pspill" data-st="guitar">🎸 Shred Guitar</button>
-              <button type="button" class="pspill" data-st="whiteboard">💡 Brainstorm</button>
-              <button type="button" class="pspill on" data-st="aquarium">🐠 Feed Fishes</button>
-              <button type="button" class="pspill" data-st="camera">🎬 Direct TVC</button>
-              <button type="button" class="pspill" data-st="editing">💻 Edit Reels</button>
-              <button type="button" class="pspill" data-st="bidesk">📊 Crunch BI</button>
+              <button type="button" class="pspill" data-st="piano">🎹 Yamaha Piano</button>
+              <button type="button" class="pspill" data-st="guitar">🎸 Acoustic Guitar</button>
+              <button type="button" class="pspill" data-st="whiteboard">💡 IMC Whiteboard</button>
+              <button type="button" class="pspill on" data-st="aquarium">🐠 Cichlid Tank</button>
+              <button type="button" class="pspill" data-st="camera">🎬 4K Camera Rig</button>
+              <button type="button" class="pspill" data-st="editing">💻 Post-Production</button>
+              <button type="button" class="pspill" data-st="bidesk">📊 Power BI Desk</button>
             </div>
 
             <!-- Active Station Story HUD -->
             <div class="pstudio-hud" id="pstudioHud">
               <div class="pstudio-hud-copy">
-                <span class="pstudio-hud-kicker" id="psHudKicker">CARTOON SKIT // FEEDING AFRICAN CICHLID AQUARIUM</span>
-                <h3 id="psHudTitle">Vibrant Cichlid Fish Tank — Watch Out for the Splash!</h3>
-                <p id="psHudDesc">Keeping colorful African Cichlid fishes brings living color and calm analytical focus to my room — and inspired the aquatic craftsmanship behind FishMingo.</p>
+                <span class="pstudio-hud-kicker" id="psHudKicker">3D STUDIO // LIVING AQUATIC ECOSYSTEM &amp; CALM FOCUS</span>
+                <h3 id="psHudTitle">Rimless African Cichlid Tank — Patience, Precision &amp; FishMingo Roots</h3>
+                <p id="psHudDesc">Maintaining a thriving aquarium of colorful African Cichlid fishes brings calm analytical focus to my workspace — and inspired FishMingo.</p>
               </div>
               <div class="pstudio-hud-actions">
                 <button type="button" class="btn btn-bronze btn-xs" id="psHudAskBtn" data-ask="How do Isayat's Cichlid fish tank, music, and studio passions reflect his work ethic for our team?">
@@ -1642,8 +1640,10 @@
 
   <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
+  <script src="assets/vendor/three.min.js"></script>
   <script src="data/portfolio-data.js"></script>
   <script src="data/dashboards-data.js"></script>
   <script src="app.js"></script>
+  <script src="studio-3d-game.js"></script>
 </body>
 </html>

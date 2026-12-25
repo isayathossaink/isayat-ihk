@@ -1998,35 +1998,82 @@ body:not(.multipage-mode) .page-portal-stepper {
 }
 
 .tt-btn--gag {
-  background: linear-gradient(135deg, #F59E0B 0%, #D83F87 100%) !important;
+  background: linear-gradient(135deg, #0A61C9 0%, #0E94B2 100%) !important;
   color: #FFFFFF !important;
   border-color: transparent !important;
-  box-shadow: 0 6px 16px -4px rgba(216, 63, 135, 0.48);
-  animation: gagPulse 2.4s ease-in-out infinite;
+  box-shadow: 0 6px 16px -4px rgba(10, 97, 201, 0.38);
 }
 
 .tt-btn--gag:hover {
-  transform: translateY(-1px) scale(1.04);
-}
-
-@keyframes gagPulse {
-  0%, 100% { box-shadow: 0 6px 16px -4px rgba(216, 63, 135, 0.45); }
-  50%      { box-shadow: 0 8px 22px -2px rgba(245, 158, 11, 0.62); }
+  transform: translateY(-1px) scale(1.03);
 }
 
 .pstudio-diorama {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 9.8;
+  min-height: 330px;
   border-radius: 16px;
   overflow: hidden;
-  background: #F4F9FC;
+  background: #EAF3FA;
   border: 2px solid rgba(10, 97, 201, 0.22);
-  box-shadow: inset 0 0 28px rgba(10, 97, 201, 0.06), 0 12px 28px -12px rgba(7, 40, 82, 0.18);
+  box-shadow: inset 0 0 28px rgba(10, 97, 201, 0.06), 0 14px 32px -12px rgba(7, 40, 82, 0.20);
   user-select: none;
   touch-action: none;
   cursor: grab;
   outline: none;
+}
+
+/* Understated Executive 3D Cinema Subtitle Pill (Compact Top-Right/Left — Never Overlaps Character Head!) */
+.studio3d-subtitle {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  max-width: min(360px, calc(100% - 16px));
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(11, 28, 52, 0.66);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 6px 18px rgba(7, 28, 58, 0.18);
+  pointer-events: none;
+}
+
+.studio3d-subtitle strong {
+  font-family: var(--font-display);
+  font-size: 10.4px;
+  font-weight: 800;
+  color: #38BDF8;
+  letter-spacing: 0.02em;
+}
+
+.studio3d-subtitle span {
+  font-size: 10.6px;
+  color: rgba(248, 251, 255, 0.94);
+  line-height: 1.32;
+}
+
+@media (max-width: 640px) {
+  .pstudio-diorama {
+    min-height: 248px;
+    aspect-ratio: 16 / 10.6;
+  }
+  .studio3d-subtitle {
+    top: 7px;
+    left: 7px;
+    right: 7px;
+    padding: 5px 9px;
+  }
+  .studio3d-subtitle strong {
+    font-size: 10px;
+  }
+  .studio3d-subtitle span {
+    font-size: 10.2px;
+  }
 }
 
 .pstudio-diorama.is-grabbing {

@@ -1519,6 +1519,10 @@
   }
 
   function selectStudioStation(key, userTriggered = false, instantSnap = false) {
+    if (window.__selectStudio3DStation) {
+      window.__selectStudio3DStation(key, userTriggered);
+      return;
+    }
     const nextKey = STUDIO_STATIONS[key] ? key : 'aquarium';
     const st = STUDIO_STATIONS[nextKey];
     currentStudioKey = nextKey;
@@ -1662,7 +1666,7 @@
 
   const studioCanvas = $('#studioCartoonCanvas');
   const studioDiorama = $('#pstudioDiorama');
-  if (studioCanvas && studioDiorama) {
+  if (!window.THREE && studioCanvas && studioDiorama) {
     const sctx = studioCanvas.getContext('2d');
     let sw = 640, sh = 360, stick = 0;
 
