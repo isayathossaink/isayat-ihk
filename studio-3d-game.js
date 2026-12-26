@@ -1,8 +1,8 @@
 /* ============================================================================
-   ISAYAT HOSSAIN KHAN (IHK) — REAL-TIME 360° 3D WEBGL / THREE.JS STUDIO ENGINE
-   Next-Gen Third-Person Interactive 3D Penthouse Studio (GTA Follow Cam + 360°
-   Free Orbit + Direct 3D Raycast Drag + WASD/Joystick Movement + 7 Physically
-   Aligned 3D Stations with Live CanvasTextures, PBR Materials & Soft Shadows)
+   ISAYAT HOSSAIN KHAN (IHK) — NEXT-GEN 360° 3D WEBGL / THREE.JS STUDIO ENGINE
+   Photo-Scanned Real Likeness UV Head · Anatomical PBR Executive Suit Rig ·
+   PMREM Studio Reflections · GTA Chase / Rockstar Orbit / 360° Free Cam ·
+   Smooth Exponential Bone Blending · Interactive GTA Mini-Radar & Touch Stick
    ============================================================================ */
 (() => {
   'use strict';
@@ -17,7 +17,7 @@
   const canvas = $('#studioCartoonCanvas');
   if (!container || !canvas) return;
 
-  /* ---------------- 1. STATION DEFINITIONS (EXACT 3D METER COORDINATES) ---------------- */
+  /* ---------------- 1. 7 PHYSICALLY ALIGNED 3D STATIONS (HERO 3/4 CAMERAS!) ---------------- */
   const STATION_KEYS = ['piano', 'guitar', 'whiteboard', 'aquarium', 'camera', 'editing', 'bidesk'];
 
   const STATIONS = {
@@ -25,11 +25,12 @@
       key: 'piano',
       name: 'Yamaha 88-Key Stage Piano',
       short: '🎹 Yamaha 88-Key Stage Piano',
-      wit: '“Yamaha-trained — usually Chopin, unless a campaign deadline calls for Interstellar.”',
-      objPos: new THREE.Vector3(-3.20, 0, -1.55),
-      standPos: new THREE.Vector3(-2.72, 0, -0.94),
-      lookAt: new THREE.Vector3(-3.24, 0.85, -1.60),
-      camOffset: new THREE.Vector3(2.25, 1.72, 0.65),
+      wit: '“Yamaha-trained — usually Chopin, unless a launch week calls for Interstellar.”',
+      objPos: new THREE.Vector3(-3.22, 0, -1.52),
+      standPos: new THREE.Vector3(-2.74, 0, -0.92),
+      lookAt: new THREE.Vector3(-3.26, 0.88, -1.58),
+      // Hero 3/4 side-front concert angle with generous headroom showing Isayat's real face + hands on keys!
+      camOffset: new THREE.Vector3(2.15, 1.66, -0.82),
       color: 0x0a61c9,
       hex: '#0A61C9',
       kicker: '3D STUDIO // YAMAHA CERTIFIED PIANIST & APAC MUSIC EXEC',
@@ -44,10 +45,10 @@
       name: 'Dreadnought Acoustic Guitar',
       short: '🎸 Acoustic Stage Guitar',
       wit: '“2× Inter-University Music Fest Champion — still fine-tuning the G-string between briefs.”',
-      objPos: new THREE.Vector3(-4.05, 0, 0.95),
-      standPos: new THREE.Vector3(-3.25, 0, 0.98),
-      lookAt: new THREE.Vector3(-1.10, 1.05, 2.50),
-      camOffset: new THREE.Vector3(2.55, 1.78, 2.65),
+      objPos: new THREE.Vector3(-4.08, 0, 0.96),
+      standPos: new THREE.Vector3(-3.20, 0, 1.02),
+      lookAt: new THREE.Vector3(-1.05, 1.15, 2.48),
+      camOffset: new THREE.Vector3(2.55, 1.68, 2.65),
       color: 0xd99b26,
       hex: '#D99B26',
       kicker: '3D STUDIO // AIUB PERFORMING ARTS CLUB (APAC) LEADERSHIP',
@@ -62,10 +63,11 @@
       name: 'IMC Strategy Glassboard',
       short: '💡 IMC Strategy Whiteboard',
       wit: '“90% Eid social TTL conversion beats a 5% cold leaflet — the funnel math never lies.”',
-      objPos: new THREE.Vector3(1.35, 0, -2.72),
-      standPos: new THREE.Vector3(1.12, 0, -1.96),
-      lookAt: new THREE.Vector3(1.35, 1.38, -2.72),
-      camOffset: new THREE.Vector3(-1.85, 1.85, 2.45),
+      objPos: new THREE.Vector3(1.42, 0, -2.72),
+      standPos: new THREE.Vector3(0.86, 0, -1.96),
+      lookAt: new THREE.Vector3(1.52, 1.40, -2.52),
+      // 3/4 presenter angle showing both Isayat's real face/profile & the live IMC funnel whiteboard
+      camOffset: new THREE.Vector3(2.05, 1.70, 2.15),
       color: 0x4f46e5,
       hex: '#4F46E5',
       kicker: '3D STUDIO // BRAND ACTIVATION & IMC FUNNEL ARCHITECTURE',
@@ -80,10 +82,11 @@
       name: 'African Cichlid Aquarium',
       short: '🐠 African Cichlid Aquarium',
       wit: '“Even my African Cichlids track their feeding schedule better than most spreadsheets.”',
-      objPos: new THREE.Vector3(-1.15, 0, -2.80),
-      standPos: new THREE.Vector3(-1.52, 0, -1.98),
-      lookAt: new THREE.Vector3(-1.15, 1.22, -2.80),
-      camOffset: new THREE.Vector3(1.85, 1.82, 2.45),
+      objPos: new THREE.Vector3(-1.12, 0, -2.78),
+      standPos: new THREE.Vector3(-1.76, 0, -1.98),
+      lookAt: new THREE.Vector3(-1.02, 1.24, -2.58),
+      // Hero 3/4 side-front angle capturing Isayat's real profile/smile + glowing Cichlid tank
+      camOffset: new THREE.Vector3(2.25, 1.68, 1.95),
       color: 0x0ea5e9,
       hex: '#0EA5E9',
       kicker: '3D STUDIO // LIVING AQUATIC ECOSYSTEM & CALM FOCUS',
@@ -101,7 +104,8 @@
       objPos: new THREE.Vector3(-0.85, 0, 1.05),
       standPos: new THREE.Vector3(-0.34, 0, 1.48),
       lookAt: new THREE.Vector3(-1.35, 1.20, 0.65),
-      camOffset: new THREE.Vector3(2.10, 1.80, 2.15),
+      // Front-side operator angle showing Isayat's face behind the cinema matte box!
+      camOffset: new THREE.Vector3(-2.15, 1.66, 1.58),
       color: 0xd83f87,
       hex: '#D83F87',
       kicker: '3D STUDIO // CINEMATOGRAPHY & COMMERCIAL TVC DIRECTION',
@@ -117,9 +121,10 @@
       short: '💻 Post-Production Suite',
       wit: '“Exporting Final_Cut_v3.mp4 — quietly promising myself there won’t be a v4.”',
       objPos: new THREE.Vector3(1.62, 0, 1.38),
-      standPos: new THREE.Vector3(1.62, 0, 2.04),
-      lookAt: new THREE.Vector3(1.62, 0.95, 1.38),
-      camOffset: new THREE.Vector3(-2.05, 1.88, 2.10),
+      standPos: new THREE.Vector3(1.62, 0, 2.02),
+      lookAt: new THREE.Vector3(1.62, 0.96, 1.38),
+      // Cinematic 3/4 front-left angle showing headphones, real face, and live MacBook screen
+      camOffset: new THREE.Vector3(-2.15, 1.66, -1.78),
       color: 0x059669,
       hex: '#059669',
       kicker: '3D STUDIO // COMMERCIAL REEL & POST-PRODUCTION SUITE',
@@ -136,8 +141,8 @@
       wit: '“15,368 FMCG rows modeled — turning noisy channel data into Monday-morning clarity.”',
       objPos: new THREE.Vector3(3.58, 0, -0.55),
       standPos: new THREE.Vector3(2.82, 0, -0.22),
-      lookAt: new THREE.Vector3(3.62, 1.15, -0.58),
-      camOffset: new THREE.Vector3(-2.35, 1.85, 2.25),
+      lookAt: new THREE.Vector3(2.45, 1.18, 1.25),
+      camOffset: new THREE.Vector3(-2.45, 1.72, 2.35),
       color: 0x0e94b2,
       hex: '#0E94B2',
       kicker: '3D STUDIO // BUSINESS ANALYTICS & POWER BI COMMAND DESK',
@@ -149,7 +154,7 @@
     }
   };
 
-  /* ---------------- 2. THREE.JS SCENE, RENDERER, CAMERA & LIGHTING ---------------- */
+  /* ---------------- 2. THREE.JS WEBGL RENDERER, PMREM ENVIRONMENT & LIGHTING ---------------- */
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({
@@ -165,83 +170,214 @@
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.10;
   if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
   }
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xeaf3fa);
-  scene.fog = new THREE.FogExp2(0xeaf3fa, 0.022);
+  scene.background = new THREE.Color(0xe9f3fb);
+  scene.fog = new THREE.FogExp2(0xe9f3fb, 0.019);
 
-  const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.15, 65);
-  camera.position.set(0.4, 4.35, 7.25);
+  const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.12, 70);
+  camera.position.set(0.4, 3.8, 6.2);
 
-  // Studio Daylight + Sun Shadow Rig
-  const hemiLight = new THREE.HemisphereLight(0xf7fbff, 0xdfd3c3, 1.05);
-  hemiLight.position.set(0, 8, 0);
+  // Build Procedural Studio HDR Environment Reflections via PMREMGenerator!
+  try {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0xdbeafe);
+    const envSky = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+    );
+    envSky.position.set(0, 8, 0);
+    envSky.rotation.x = Math.PI / 2;
+    envScene.add(envSky);
+    const warmPanel = new THREE.Mesh(
+      new THREE.PlaneGeometry(14, 10),
+      new THREE.MeshBasicMaterial({ color: 0xfff3d6, side: THREE.DoubleSide })
+    );
+    warmPanel.position.set(8, 4, 6);
+    warmPanel.lookAt(0, 0, 0);
+    envScene.add(warmPanel);
+    const coolPanel = new THREE.Mesh(
+      new THREE.PlaneGeometry(14, 10),
+      new THREE.MeshBasicMaterial({ color: 0xbfe8ff, side: THREE.DoubleSide })
+    );
+    coolPanel.position.set(-8, 4, -5);
+    coolPanel.lookAt(0, 0, 0);
+    envScene.add(coolPanel);
+    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+    pmrem.dispose();
+  } catch (_) {}
+
+  // Cinematic 4-Point Architectural Penthouse Lighting
+  const hemiLight = new THREE.HemisphereLight(0xf6fbff, 0xded0bc, 0.92);
+  hemiLight.position.set(0, 9, 0);
   scene.add(hemiLight);
 
-  const sunLight = new THREE.DirectionalLight(0xfffaf0, 2.05);
-  sunLight.position.set(5.8, 8.8, 5.4);
+  const sunLight = new THREE.DirectionalLight(0xfff6e5, 2.25);
+  sunLight.position.set(5.6, 8.6, 5.2);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.width = 2048;
   sunLight.shadow.mapSize.height = 2048;
   sunLight.shadow.camera.near = 1.0;
-  sunLight.shadow.camera.far = 24.0;
-  sunLight.shadow.camera.left = -6.4;
-  sunLight.shadow.camera.right = 6.4;
-  sunLight.shadow.camera.top = 6.0;
-  sunLight.shadow.camera.bottom = -6.0;
-  sunLight.shadow.bias = -0.00045;
+  sunLight.shadow.camera.far = 25.0;
+  sunLight.shadow.camera.left = -6.5;
+  sunLight.shadow.camera.right = 6.5;
+  sunLight.shadow.camera.top = 6.2;
+  sunLight.shadow.camera.bottom = -6.2;
+  sunLight.shadow.bias = -0.0004;
   scene.add(sunLight);
 
-  const rimLight = new THREE.DirectionalLight(0xc7e6ff, 0.72);
-  rimLight.position.set(-6.2, 4.8, -4.5);
+  const rimLight = new THREE.DirectionalLight(0xbae6fd, 0.85);
+  rimLight.position.set(-6.0, 4.6, -4.4);
   scene.add(rimLight);
 
-  const tankGlow = new THREE.PointLight(0x22d3ee, 1.15, 3.6);
-  tankGlow.position.set(-1.15, 1.32, -2.65);
+  const fillLight = new THREE.DirectionalLight(0xfef3c7, 0.45);
+  fillLight.position.set(0, 3.2, 6.5);
+  scene.add(fillLight);
+
+  const tankGlow = new THREE.PointLight(0x22d3ee, 1.25, 3.8);
+  tankGlow.position.set(-1.12, 1.32, -2.62);
   scene.add(tankGlow);
 
-  /* ---------------- 3. PROCEDURAL HIGH-DPI PBR TEXTURES ---------------- */
+  const biGlow = new THREE.PointLight(0x38bdf8, 0.72, 3.2);
+  biGlow.position.set(3.25, 1.25, -0.45);
+  scene.add(biGlow);
+
+  /* ---------------- 3. HIGH-DPI PROCEDURAL PBR TEXTURES & REAL PHOTO LOADER ---------------- */
+  const texLoader = new THREE.TextureLoader();
+
+  const faceUVTex = texLoader.load('assets/mascot/isayat-face-uv.jpg');
+  if ('colorSpace' in faceUVTex && THREE.SRGBColorSpace) faceUVTex.colorSpace = THREE.SRGBColorSpace;
+  faceUVTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() || 4);
+
+  const framedChampTex = texLoader.load('assets/pro/pro_06.jpg');
+  if ('colorSpace' in framedChampTex && THREE.SRGBColorSpace) framedChampTex.colorSpace = THREE.SRGBColorSpace;
+
   function makeOakFloorTexture() {
     const c = document.createElement('canvas');
     c.width = 512;
     c.height = 512;
     const g = c.getContext('2d');
-    g.fillStyle = '#DCC4A4';
+    g.fillStyle = '#D9BE9C';
     g.fillRect(0, 0, 512, 512);
     const rows = 8;
     const rh = 512 / rows;
-    const tones = ['#DFC7A7', '#D6BC9A', '#E3CCAEE0', '#D9C09E', '#E0C9AA'];
+    const tones = ['#DEC4A3', '#D4B792', '#E2C9AA', '#D7BC99', '#DFC6A6'];
     for (let r = 0; r < rows; r++) {
       const y = r * rh;
       const offset = (r % 2) * 128;
       for (let x = -128; x < 512; x += 256) {
-        g.fillStyle = tones[(r + Math.abs(x)) % tones.length].slice(0, 7);
+        g.fillStyle = tones[(r + Math.abs(x)) % tones.length];
         g.fillRect(x + offset, y, 255, rh - 1.5);
-        // Subtle wood grain lines
-        g.strokeStyle = 'rgba(138, 98, 58, 0.10)';
+        g.strokeStyle = 'rgba(130, 88, 48, 0.12)';
         g.lineWidth = 1;
-        for (let k = 0; k < 5; k++) {
+        for (let k = 0; k < 6; k++) {
           g.beginPath();
-          g.moveTo(x + offset, y + 8 + k * 11);
-          g.bezierCurveTo(x + offset + 85, y + 5 + k * 11, x + offset + 170, y + 12 + k * 11, x + offset + 254, y + 8 + k * 11);
+          g.moveTo(x + offset, y + 6 + k * 9.5);
+          g.bezierCurveTo(x + offset + 85, y + 4 + k * 9.5, x + offset + 170, y + 11 + k * 9.5, x + offset + 254, y + 7 + k * 9.5);
           g.stroke();
         }
       }
-      g.fillStyle = 'rgba(115, 82, 48, 0.22)';
+      g.fillStyle = 'rgba(108, 76, 42, 0.24)';
       g.fillRect(0, y + rh - 1.5, 512, 1.5);
     }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(4.5, 3.5);
+    tex.repeat.set(4.8, 3.6);
     if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
   }
 
-  // Live Dynamic Whiteboard Texture (Updates in real time as Isayat sketches!)
+  function makeSuitFabricBumpTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const g = c.getContext('2d');
+    g.fillStyle = '#808080';
+    g.fillRect(0, 0, 128, 128);
+    g.strokeStyle = '#9A9A9A';
+    g.lineWidth = 1;
+    for (let i = -128; i < 256; i += 4) {
+      g.beginPath();
+      g.moveTo(i, 0);
+      g.lineTo(i + 128, 128);
+      g.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(6, 6);
+    return tex;
+  }
+
+  function makePolkaSilkTieTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 256;
+    const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 128, 256);
+    gr.addColorStop(0, '#0E7CA6');
+    gr.addColorStop(0.5, '#195499');
+    gr.addColorStop(1, '#103D78');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 128, 256);
+    g.fillStyle = 'rgba(218, 246, 255, 0.78)';
+    for (let y = 8; y < 256; y += 16) {
+      for (let x = (y % 32 === 8 ? 8 : 16); x < 128; x += 16) {
+        g.beginPath();
+        g.arc(x, y, 2.2, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  function makeSkylineBackdropTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 512;
+    const g = c.getContext('2d');
+    const sky = g.createLinearGradient(0, 0, 0, 512);
+    sky.addColorStop(0, '#8CC7F6');
+    sky.addColorStop(0.48, '#D8EEFC');
+    sky.addColorStop(0.80, '#FFF1DA');
+    sky.addColorStop(1, '#F6DFC3');
+    g.fillStyle = sky;
+    g.fillRect(0, 0, 1024, 512);
+
+    // Warm golden sun halo
+    const sg = g.createRadialGradient(780, 150, 12, 780, 150, 220);
+    sg.addColorStop(0, 'rgba(255, 252, 232, 0.95)');
+    sg.addColorStop(0.4, 'rgba(255, 238, 198, 0.45)');
+    sg.addColorStop(1, 'rgba(255, 238, 198, 0)');
+    g.fillStyle = sg;
+    g.fillRect(0, 0, 1024, 512);
+
+    // Soft distant architectural skyline silhouettes (Dhaka Gulshan / Banani modern glass towers)
+    const towers = [
+      [40, 290, 55, 222], [110, 250, 48, 262], [172, 210, 62, 302], [250, 270, 52, 242],
+      [320, 195, 58, 317], [395, 235, 70, 277], [485, 265, 54, 247], [560, 180, 66, 332],
+      [645, 225, 58, 287], [720, 255, 62, 257], [805, 205, 56, 307], [880, 240, 74, 272]
+    ];
+    towers.forEach(([x, y, w, h], idx) => {
+      g.fillStyle = idx % 2 === 0 ? 'rgba(130, 165, 202, 0.42)' : 'rgba(154, 186, 218, 0.36)';
+      g.fillRect(x, y, w, h);
+      g.fillStyle = 'rgba(255, 252, 240, 0.35)';
+      for (let wy = y + 14; wy < 480; wy += 16) {
+        g.fillRect(x + 8, wy, w - 16, 4);
+      }
+    });
+    const tex = new THREE.CanvasTexture(c);
+    if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  // Dynamic Live Whiteboard, NLE MacBook & Dual Power BI Textures
   const wbCanvas = document.createElement('canvas');
   wbCanvas.width = 512;
   wbCanvas.height = 320;
@@ -252,18 +388,14 @@
   function updateWhiteboardCanvas(t, active) {
     wbCtx.fillStyle = '#F9FCFF';
     wbCtx.fillRect(0, 0, 512, 320);
-    // Subtle blueprint dot grid
-    wbCtx.fillStyle = 'rgba(10, 97, 201, 0.10)';
+    wbCtx.fillStyle = 'rgba(10, 97, 201, 0.09)';
     for (let x = 24; x < 500; x += 24) {
-      for (let y = 24; y < 304; y += 24) {
-        wbCtx.fillRect(x, y, 2, 2);
-      }
+      for (let y = 24; y < 304; y += 24) wbCtx.fillRect(x, y, 2, 2);
     }
     wbCtx.fillStyle = '#072852';
     wbCtx.font = 'bold 17px sans-serif';
     wbCtx.fillText('IMC BRAND ACTIVATION & E-COMMERCE FUNNEL', 24, 34);
 
-    // Campaign boxes
     const boxes = [
       { x: 26, y: 62, w: 120, h: 64, col: '#0A61C9', t1: 'NESTLÉ & PVM', t2: 'Campus Reach' },
       { x: 190, y: 62, w: 124, h: 64, col: '#0E94B2', t1: 'CONTENT & TVC', t2: '+83% Views' },
@@ -282,7 +414,6 @@
       wbCtx.fillText(b.t2, b.x + 10, b.y + 47);
     });
 
-    // Animated connector arrows & live ROI growth curve
     const prog = active ? 0.35 + 0.65 * ((Math.sin(t * 1.8) + 1) * 0.5) : 1.0;
     wbCtx.strokeStyle = '#4F46E5';
     wbCtx.lineWidth = 3.5;
@@ -293,7 +424,6 @@
     wbCtx.lineTo(356, 94);
     wbCtx.stroke();
 
-    // Funnel growth curve at bottom
     wbCtx.strokeStyle = '#D83F87';
     wbCtx.lineWidth = 4;
     wbCtx.beginPath();
@@ -306,12 +436,10 @@
     }
     wbCtx.stroke();
 
-    // Sticky notes on right
-    const stickies = [
+    [
       { x: 374, y: 158, c: '#FEF08A', txt: '35+ Vendors' },
       { x: 374, y: 222, c: '#BAE6FD', txt: '100% Sell-Out' }
-    ];
-    stickies.forEach((s) => {
+    ].forEach((s) => {
       wbCtx.fillStyle = s.c;
       wbCtx.fillRect(s.x, s.y, 106, 50);
       wbCtx.fillStyle = '#0F172A';
@@ -321,7 +449,6 @@
     wbTexture.needsUpdate = true;
   }
 
-  // Live NLE Editing Screen Texture & Dual Power BI Monitor Texture
   const nleCanvas = document.createElement('canvas');
   nleCanvas.width = 256;
   nleCanvas.height = 160;
@@ -335,15 +462,13 @@
   const biTexture = new THREE.CanvasTexture(biCanvas);
 
   function updateScreens(t) {
-    // MacBook Pro NLE Multi-Track Timeline
     nleCtx.fillStyle = '#0B1526';
     nleCtx.fillRect(0, 0, 256, 160);
     nleCtx.fillStyle = '#162844';
     nleCtx.fillRect(10, 10, 145, 74);
     nleCtx.fillStyle = '#22B8CF';
     nleCtx.fillRect(165, 10, 80, 74);
-    const tracks = ['#0EA5E9', '#EC4899', '#F59E0B', '#10B981'];
-    tracks.forEach((col, i) => {
+    ['#0EA5E9', '#EC4899', '#F59E0B', '#10B981'].forEach((col, i) => {
       nleCtx.fillStyle = col;
       nleCtx.fillRect(12, 95 + i * 14, 150 + Math.sin(t * 2 + i) * 35, 9);
     });
@@ -352,7 +477,6 @@
     nleCtx.fillRect(ph, 90, 2, 64);
     nleTexture.needsUpdate = true;
 
-    // Power BI Executive Dual Monitor Dashboard
     biCtx.fillStyle = '#F4F9FD';
     biCtx.fillRect(0, 0, 320, 180);
     biCtx.fillStyle = '#0A61C9';
@@ -366,7 +490,6 @@
       biCtx.fillStyle = bCols[i];
       biCtx.fillRect(18 + i * 30, 158 - bh, 20, bh);
     }
-    // Donut chart on right
     biCtx.strokeStyle = '#0E94B2';
     biCtx.lineWidth = 14;
     biCtx.beginPath();
@@ -379,11 +502,11 @@
     biTexture.needsUpdate = true;
   }
 
-  /* ---------------- 4. 3D PENTHOUSE ARCHITECTURE & ALL 7 3D STATIONS ---------------- */
+  /* ---------------- 4. 3D PENTHOUSE ARCHITECTURE, SKYLINE & 7 DETAILED STATIONS ---------------- */
   const worldGroup = new THREE.Group();
   scene.add(worldGroup);
 
-  const interactiveTargets = []; // Meshes tagged with userData.stationKey
+  const interactiveTargets = [];
   function tagStation(root, key) {
     root.traverse((obj) => {
       if (obj.isMesh) {
@@ -393,111 +516,138 @@
     });
   }
 
-  // 4.1 Floor & Architectural Plinth (Exact top surface Y = 0.000!)
+  // Polished Scandinavian Oak Hardwood Floor (Exact Y = 0.000)
   const floorMat = new THREE.MeshStandardMaterial({
     map: makeOakFloorTexture(),
-    roughness: 0.38,
-    metalness: 0.04
+    roughness: 0.30,
+    metalness: 0.06
   });
-  const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.18, 7.8), floorMat);
+  const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.18, 8.0), floorMat);
   floorMesh.position.set(0, -0.09, 0);
   floorMesh.receiveShadow = true;
   worldGroup.add(floorMesh);
 
   const plinthTrim = new THREE.Mesh(
-    new THREE.BoxGeometry(10.76, 0.06, 7.96),
-    new THREE.MeshStandardMaterial({ color: 0xcbd8e6, roughness: 0.5 })
+    new THREE.BoxGeometry(11.0, 0.08, 8.2),
+    new THREE.MeshStandardMaterial({ color: 0xc2d3e5, roughness: 0.35, metalness: 0.25 })
   );
-  plinthTrim.position.set(0, -0.19, 0);
+  plinthTrim.position.set(0, -0.20, 0);
   worldGroup.add(plinthTrim);
 
-  // Subtle Penthouse Back & Left Cutaway Walls with Panoramic Daylight Windows
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xf6f9fc, roughness: 0.78 });
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0xd0dCE8, roughness: 0.45, metalness: 0.15 });
-  const skyGlassMat = new THREE.MeshBasicMaterial({ color: 0xdff1ff, transparent: true, opacity: 0.58 });
+  // Penthouse Back & Left Architectural Walls + Panoramic Dhaka Skyline Windows
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xf7fafd, roughness: 0.72 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.3, metalness: 0.65 });
+  const skylineBackdrop = new THREE.Mesh(
+    new THREE.PlaneGeometry(11.4, 3.8),
+    new THREE.MeshBasicMaterial({ map: makeSkylineBackdropTexture() })
+  );
+  skylineBackdrop.position.set(0, 1.72, -4.35);
+  worldGroup.add(skylineBackdrop);
 
-  // Back wall (Z = -3.82) with two large architectural window bays
   const backWall = new THREE.Group();
-  const bwPillars = [
-    [-4.3, 1.55, -3.82, 2.0, 3.1, 0.16],
-    [-0.1, 1.55, -3.82, 1.7, 3.1, 0.16],
-    [4.2, 1.55, -3.82, 2.2, 3.1, 0.16],
-    [0, 2.85, -3.82, 10.6, 0.5, 0.16],
-    [0, 0.28, -3.82, 10.6, 0.56, 0.16]
-  ];
-  bwPillars.forEach(([x, y, z, w, h, d]) => {
+  [
+    [-4.35, 1.60, -3.86, 2.1, 3.2, 0.18],
+    [-0.08, 1.60, -3.86, 1.65, 3.2, 0.18],
+    [4.28, 1.60, -3.86, 2.25, 3.2, 0.18],
+    [0, 2.92, -3.86, 10.8, 0.56, 0.18],
+    [0, 0.26, -3.86, 10.8, 0.52, 0.18]
+  ].forEach(([x, y, z, w, h, d]) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
     m.position.set(x, y, z);
     m.receiveShadow = true;
     m.castShadow = true;
     backWall.add(m);
   });
-  [-2.1, 2.05].forEach((wx) => {
-    const glass = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 2.05), skyGlassMat);
-    glass.position.set(wx, 1.58, -3.80);
+  const glassPaneMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe6f5ff,
+    transparent: true,
+    opacity: 0.16,
+    roughness: 0.05,
+    metalness: 0.15
+  });
+  [-2.12, 2.08].forEach((wx) => {
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(2.45, 2.14), glassPaneMat);
+    glass.position.set(wx, 1.58, -3.84);
     backWall.add(glass);
     for (let k = -1; k <= 1; k++) {
-      const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.05, 0.06), frameMat);
-      mullion.position.set(wx + k * 0.78, 1.58, -3.78);
-      backWall.add(mullion);
+      const mul = new THREE.Mesh(new THREE.BoxGeometry(0.036, 2.14, 0.06), frameMat);
+      mul.position.set(wx + k * 0.80, 1.58, -3.82);
+      backWall.add(mul);
     }
   });
+  // Recessed warm LED ceiling cove strip
+  const coveLed = new THREE.Mesh(
+    new THREE.BoxGeometry(10.6, 0.04, 0.08),
+    new THREE.MeshBasicMaterial({ color: 0xfff3d1 })
+  );
+  coveLed.position.set(0, 3.16, -3.74);
+  backWall.add(coveLed);
   worldGroup.add(backWall);
 
-  // Left acoustic-slat accent wall (X = -5.22)
-  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.1, 7.8), wallMat);
-  leftWall.position.set(-5.22, 1.55, 0);
+  // Left Wall with Walnut Acoustic Slats & Framed Champion Portrait!
+  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.2, 8.0), wallMat);
+  leftWall.position.set(-5.30, 1.60, 0);
   leftWall.receiveShadow = true;
   worldGroup.add(leftWall);
 
-  const slatMat = new THREE.MeshStandardMaterial({ color: 0xc59b6d, roughness: 0.55 });
-  for (let i = 0; i < 14; i++) {
-    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.55, 0.10), slatMat);
-    slat.position.set(-5.12, 1.42, -2.6 + i * 0.34);
+  const slatMat = new THREE.MeshStandardMaterial({ color: 0xb98b5b, roughness: 0.48 });
+  for (let i = 0; i < 15; i++) {
+    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.042, 2.65, 0.10), slatMat);
+    slat.position.set(-5.18, 1.44, -2.75 + i * 0.34);
     slat.castShadow = true;
     worldGroup.add(slat);
   }
 
-  // Station Floor Aura Beacons (Subtle glowing 3D rings on the hardwood floor — zero numbers!)
+  // Framed Real Photo of Isayat Holding TVC Champion Trophy on Left-Back Wall!
+  const frameOuter = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.78, 0.04), frameMat);
+  frameOuter.position.set(-0.08, 1.88, -3.74);
+  frameOuter.castShadow = true;
+  worldGroup.add(frameOuter);
+  const framePhoto = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.54, 0.70),
+    new THREE.MeshBasicMaterial({ map: framedChampTex })
+  );
+  framePhoto.position.set(-0.08, 1.88, -3.716);
+  worldGroup.add(framePhoto);
+
+  // Station Floor Aura Rings (Clean interactive markers on oak floor)
   const stationRings = {};
   STATION_KEYS.forEach((k) => {
     const st = STATIONS[k];
-    const ringGeo = new THREE.RingGeometry(0.46, 0.54, 40);
-    ringGeo.rotateX(-Math.PI / 2);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: st.color,
-      transparent: true,
-      opacity: 0.35,
-      side: THREE.DoubleSide
-    });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.42, 0.49, 44).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: st.color, transparent: true, opacity: 0.34, side: THREE.DoubleSide })
+    );
     ring.position.set(st.standPos.x, 0.006, st.standPos.z);
     worldGroup.add(ring);
     stationRings[k] = ring;
   });
 
-  // ---- STATION 1: 88-KEY YAMAHA DIGITAL STAGE PIANO ----
+  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1b2332, roughness: 0.32, metalness: 0.68 });
+  const whiteKeyMat = new THREE.MeshStandardMaterial({ color: 0xfbfdff, roughness: 0.18 });
+  const blackKeyMat = new THREE.MeshStandardMaterial({ color: 0x0f141d, roughness: 0.24 });
+  const aluMat = new THREE.MeshStandardMaterial({ color: 0xc2cfde, roughness: 0.28, metalness: 0.78 });
+  const oakTopMat = new THREE.MeshStandardMaterial({ color: 0xd6b082, roughness: 0.36 });
+  const whiteLegMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.35, metalness: 0.25 });
+  const plantMat = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.50 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.20, metalness: 0.88 });
+
+  // ---- STATION 1: 88-KEY YAMAHA DIGITAL STAGE PIANO + BENCH ----
   const pianoGroup = new THREE.Group();
   pianoGroup.position.copy(STATIONS.piano.objPos);
   pianoGroup.rotation.y = 0.42;
-  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1a2230, roughness: 0.42, metalness: 0.55 });
-  const whiteKeyMat = new THREE.MeshStandardMaterial({ color: 0xfafcff, roughness: 0.22 });
-  const blackKeyMat = new THREE.MeshStandardMaterial({ color: 0x11161f, roughness: 0.28 });
-
-  // Z-Stand legs & crossbar
   [-0.58, 0.58].forEach((lx) => {
     const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.74, 0.42), darkMetal);
     leg.position.set(lx, 0.37, 0);
     leg.castShadow = true;
     pianoGroup.add(leg);
   });
-  const pianoBody = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.11, 0.40), darkMetal);
+  const pianoBody = new THREE.Mesh(new THREE.BoxGeometry(1.50, 0.11, 0.40), darkMetal);
   pianoBody.position.set(0, 0.77, 0);
   pianoBody.castShadow = true;
   pianoBody.receiveShadow = true;
   pianoGroup.add(pianoBody);
-
-  const musicRest = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.24, 0.02), darkMetal);
+  const musicRest = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.24, 0.02), darkMetal);
   musicRest.position.set(0, 0.94, -0.13);
   musicRest.rotation.x = -0.22;
   pianoGroup.add(musicRest);
@@ -517,47 +667,39 @@
   tagStation(pianoGroup, 'piano');
   worldGroup.add(pianoGroup);
 
-  // ---- STATION 2: ACOUSTIC GUITAR ON STAND + STUDIO AMP ----
+  // ---- STATION 2: DREADNOUGHT ACOUSTIC GUITAR + VINTAGE AMP ----
   const guitarStationGroup = new THREE.Group();
   guitarStationGroup.position.copy(STATIONS.guitar.objPos);
   guitarStationGroup.rotation.y = 0.65;
-
-  const standBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.04, 20), darkMetal);
+  const standBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.04, 24), darkMetal);
   standBase.position.y = 0.02;
   guitarStationGroup.add(standBase);
-  const standStem = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.72, 12), darkMetal);
+  const standStem = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.024, 0.72, 12), darkMetal);
   standStem.position.set(0, 0.38, -0.06);
   guitarStationGroup.add(standStem);
-
-  // Vintage studio amp beside guitar stand
-  const ampBox = new THREE.Mesh(
-    new THREE.BoxGeometry(0.44, 0.38, 0.26),
-    new THREE.MeshStandardMaterial({ color: 0x273244, roughness: 0.65 })
-  );
-  ampBox.position.set(-0.46, 0.19, -0.18);
+  const ampBox = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.40, 0.28), darkMetal);
+  ampBox.position.set(-0.48, 0.20, -0.18);
   ampBox.castShadow = true;
   guitarStationGroup.add(ampBox);
 
-  // Sculpted 3D Acoustic Guitar Mesh (moves seamlessly from stand into Isayat's hands!)
   function createAcousticGuitarMesh() {
     const g = new THREE.Group();
-    const spruce = new THREE.MeshStandardMaterial({ color: 0xd8973c, roughness: 0.34, metalness: 0.05 });
-    const mahogany = new THREE.MeshStandardMaterial({ color: 0x5c2c12, roughness: 0.45 });
-    const ebony = new THREE.MeshStandardMaterial({ color: 0x1b1918, roughness: 0.35 });
+    const spruce = new THREE.MeshStandardMaterial({ color: 0xda9b3f, roughness: 0.28, metalness: 0.08 });
+    const mahogany = new THREE.MeshStandardMaterial({ color: 0x5c2c12, roughness: 0.38 });
+    const ebony = new THREE.MeshStandardMaterial({ color: 0x181615, roughness: 0.30 });
 
-    const lowerBout = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.095, 24), spruce);
+    const lowerBout = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.095, 28), spruce);
     lowerBout.rotation.x = Math.PI / 2;
-    lowerBout.position.set(0, 0, 0);
     lowerBout.castShadow = true;
     g.add(lowerBout);
 
-    const upperBout = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.092, 24), spruce);
+    const upperBout = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.092, 28), spruce);
     upperBout.rotation.x = Math.PI / 2;
-    upperBout.position.set(0, 0.20, 0);
+    upperBout.position.y = 0.20;
     upperBout.castShadow = true;
     g.add(upperBout);
 
-    const soundHole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.098, 20), ebony);
+    const soundHole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.098, 22), ebony);
     soundHole.rotation.x = Math.PI / 2;
     soundHole.position.set(0, 0.12, 0.002);
     g.add(soundHole);
@@ -581,108 +723,81 @@
   standGuitarMesh.position.set(0, 0.30, 0.04);
   standGuitarMesh.rotation.x = -0.16;
   guitarStationGroup.add(standGuitarMesh);
-
   tagStation(guitarStationGroup, 'guitar');
   worldGroup.add(guitarStationGroup);
 
   // ---- STATION 3: RIMLESS GLASS AFRICAN CICHLID AQUARIUM ----
   const aquariumGroup = new THREE.Group();
   aquariumGroup.position.copy(STATIONS.aquarium.objPos);
-
-  const cabMat = new THREE.MeshStandardMaterial({ color: 0xf4f7fb, roughness: 0.45 });
-  const cabinet = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.86, 0.52), cabMat);
+  const cabinet = new THREE.Mesh(
+    new THREE.BoxGeometry(1.40, 0.86, 0.52),
+    new THREE.MeshStandardMaterial({ color: 0xf5f8fc, roughness: 0.38 })
+  );
   cabinet.position.y = 0.43;
   cabinet.castShadow = true;
   cabinet.receiveShadow = true;
   aquariumGroup.add(cabinet);
 
   const waterVolume = new THREE.Mesh(
-    new THREE.BoxGeometry(1.30, 0.56, 0.46),
-    new THREE.MeshPhysicalMaterial({
-      color: 0x18b4d8,
-      transparent: true,
-      opacity: 0.44,
-      roughness: 0.08,
-      metalness: 0.02
-    })
+    new THREE.BoxGeometry(1.32, 0.56, 0.46),
+    new THREE.MeshPhysicalMaterial({ color: 0x16b5da, transparent: true, opacity: 0.42, roughness: 0.06 })
   );
   waterVolume.position.y = 1.16;
   aquariumGroup.add(waterVolume);
 
   const glassTank = new THREE.Mesh(
-    new THREE.BoxGeometry(1.33, 0.64, 0.49),
-    new THREE.MeshPhysicalMaterial({
-      color: 0xe6f8ff,
-      transparent: true,
-      opacity: 0.24,
-      roughness: 0.05,
-      metalness: 0.1
-    })
+    new THREE.BoxGeometry(1.35, 0.64, 0.49),
+    new THREE.MeshPhysicalMaterial({ color: 0xebfaff, transparent: true, opacity: 0.22, roughness: 0.04, metalness: 0.15 })
   );
   glassTank.position.y = 1.19;
   aquariumGroup.add(glassTank);
 
   const sandBed = new THREE.Mesh(
-    new THREE.BoxGeometry(1.28, 0.06, 0.44),
-    new THREE.MeshStandardMaterial({ color: 0xe5d3b3, roughness: 0.85 })
+    new THREE.BoxGeometry(1.30, 0.06, 0.44),
+    new THREE.MeshStandardMaterial({ color: 0xe6d4b5, roughness: 0.85 })
   );
   sandBed.position.y = 0.89;
   aquariumGroup.add(sandBed);
 
-  // Aquatic plants & rocks inside tank
-  const plantMat = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.55 });
-  [-0.45, -0.18, 0.26, 0.48].forEach((px, idx) => {
+  [-0.46, -0.18, 0.25, 0.48].forEach((px, idx) => {
     const plant = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.28 + (idx % 2) * 0.09, 8), plantMat);
-    plant.position.set(px, 1.04, (idx % 2 === 0 ? -0.10 : 0.08));
+    plant.position.set(px, 1.04, idx % 2 === 0 ? -0.10 : 0.08);
     aquariumGroup.add(plant);
   });
 
-  const ledHood = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.035, 0.16), darkMetal);
+  const ledHood = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.036, 0.16), darkMetal);
   ledHood.position.y = 1.58;
   aquariumGroup.add(ledHood);
 
-  // 7 Real 3D Swimming Cichlid Fishes + Falling 3D Pellets
   const fishes3D = [];
-  const fishColors = [0xfbbf24, 0x0ea5e9, 0xf43f5e, 0x38bdf8, 0x34d399, 0xa855f7, 0xf59e0b];
-  fishColors.forEach((col, i) => {
+  [0xfbbf24, 0x0ea5e9, 0xf43f5e, 0x38bdf8, 0x34d399, 0xa855f7, 0xf59e0b].forEach((col, i) => {
     const fg = new THREE.Group();
-    const fMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.28, metalness: 0.12 });
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 10), fMat);
-    body.scale.set(1.55, 0.85, 0.48);
+    const fMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.22, metalness: 0.18 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.046, 16, 12), fMat);
+    body.scale.set(1.58, 0.85, 0.48);
     fg.add(body);
-    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.065, 4), fMat);
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.066, 4), fMat);
     tail.rotation.z = Math.PI / 2;
     tail.position.x = -0.075;
     fg.add(tail);
-    fg.position.set(-0.45 + (i * 0.15), 1.05 + (i % 3) * 0.12, (i % 2 ? 0.08 : -0.08));
+    fg.position.set(-0.45 + i * 0.15, 1.05 + (i % 3) * 0.12, i % 2 ? 0.08 : -0.08);
     aquariumGroup.add(fg);
-    fishes3D.push({
-      group: fg,
-      tail,
-      vx: (i % 2 === 0 ? 1 : -1) * (0.28 + (i % 3) * 0.08),
-      baseY: 1.02 + (i % 4) * 0.09,
-      phase: i * 1.1
-    });
+    fishes3D.push({ group: fg, tail, vx: (i % 2 === 0 ? 1 : -1) * (0.28 + (i % 3) * 0.08), baseY: 1.02 + (i % 4) * 0.09, phase: i * 1.1 });
   });
 
   const pellets3D = Array.from({ length: 5 }, (_, i) => {
-    const pm = new THREE.Mesh(
-      new THREE.SphereGeometry(0.016, 8, 8),
-      new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.4 })
-    );
+    const pm = new THREE.Mesh(new THREE.SphereGeometry(0.015, 8, 8), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
     pm.position.set(-0.20 + i * 0.09, 1.48 - i * 0.08, 0.04);
     pm.visible = false;
     aquariumGroup.add(pm);
     return pm;
   });
-
   tagStation(aquariumGroup, 'aquarium');
   worldGroup.add(aquariumGroup);
 
-  // ---- STATION 4: 4K CINEMA CAMERA ON FLUID TRIPOD ----
+  // ---- STATION 4: 4K CINEMA CAMERA ON CARBON TRIPOD ----
   const cameraGroup = new THREE.Group();
   cameraGroup.position.copy(STATIONS.camera.objPos);
-
   for (let i = 0; i < 3; i++) {
     const ang = (i * Math.PI * 2) / 3 + 0.3;
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 1.18, 10), darkMetal);
@@ -695,70 +810,51 @@
   const cameraHeadGroup = new THREE.Group();
   cameraHeadGroup.position.y = 1.16;
   cameraHeadGroup.rotation.y = -0.65;
-
   const camBody = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.16, 0.26), darkMetal);
   camBody.castShadow = true;
   cameraHeadGroup.add(camBody);
-
   const matteBox = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.10), blackKeyMat);
   matteBox.position.set(0, 0, -0.20);
   cameraHeadGroup.add(matteBox);
-
-  const lcdScreen = new THREE.Mesh(
-    new THREE.BoxGeometry(0.15, 0.095, 0.015),
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
-  );
+  const lcdScreen = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.095, 0.015), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
   lcdScreen.position.set(-0.17, 0.05, 0.02);
   lcdScreen.rotation.y = 0.45;
   cameraHeadGroup.add(lcdScreen);
-
   cameraGroup.add(cameraHeadGroup);
   tagStation(cameraGroup, 'camera');
   worldGroup.add(cameraGroup);
 
-  // ---- STATION 5: ROLLING GLASS & ALUMINUM IMC STRATEGY WHITEBOARD ----
+  // ---- STATION 5: ROLLING IMC STRATEGY WHITEBOARD ----
   const wbGroup = new THREE.Group();
   wbGroup.position.copy(STATIONS.whiteboard.objPos);
   wbGroup.rotation.y = -0.18;
-
-  const aluMat = new THREE.MeshStandardMaterial({ color: 0xbac7d6, roughness: 0.35, metalness: 0.65 });
   [-0.78, 0.78].forEach((px) => {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.84, 12), aluMat);
-    post.position.set(px, 0.92, 0);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.86, 12), aluMat);
+    post.position.set(px, 0.93, 0);
     post.castShadow = true;
     wbGroup.add(post);
     const foot = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.56), aluMat);
     foot.position.set(px, 0.02, 0);
     wbGroup.add(foot);
   });
-  const wbFrame = new THREE.Mesh(new THREE.BoxGeometry(1.58, 1.02, 0.04), aluMat);
+  const wbFrame = new THREE.Mesh(new THREE.BoxGeometry(1.60, 1.04, 0.04), aluMat);
   wbFrame.position.set(0, 1.38, 0);
   wbFrame.castShadow = true;
   wbGroup.add(wbFrame);
-
-  const wbBoardFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.50, 0.94),
-    new THREE.MeshBasicMaterial({ map: wbTexture })
-  );
+  const wbBoardFace = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 0.96), new THREE.MeshBasicMaterial({ map: wbTexture }));
   wbBoardFace.position.set(0, 1.38, 0.024);
   wbGroup.add(wbBoardFace);
-
   tagStation(wbGroup, 'whiteboard');
   worldGroup.add(wbGroup);
 
   // ---- STATION 6: MACBOOK PRO POST-PRODUCTION DESK ----
   const editGroup = new THREE.Group();
   editGroup.position.copy(STATIONS.editing.objPos);
-
-  const oakTopMat = new THREE.MeshStandardMaterial({ color: 0xd7b388, roughness: 0.42 });
-  const whiteLegMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4, metalness: 0.2 });
-
-  const editTop = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.05, 0.66), oakTopMat);
+  const editTop = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.05, 0.66), oakTopMat);
   editTop.position.y = 0.74;
   editTop.castShadow = true;
   editTop.receiveShadow = true;
   editGroup.add(editTop);
-
   [-0.56, 0.56].forEach((lx) => {
     [-0.26, 0.26].forEach((lz) => {
       const leg = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.72, 0.045), whiteLegMat);
@@ -767,12 +863,9 @@
       editGroup.add(leg);
     });
   });
-
-  // Open Space-Silver MacBook Pro facing +Z (where Isayat stands at Z = 2.04)
   const macBase = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.016, 0.25), aluMat);
   macBase.position.set(0, 0.775, 0.04);
   editGroup.add(macBase);
-
   const macLid = new THREE.Group();
   macLid.position.set(0, 0.78, -0.08);
   macLid.rotation.x = -0.24;
@@ -780,35 +873,28 @@
   macBack.position.y = 0.12;
   macBack.castShadow = true;
   macLid.add(macBack);
-  const macDisp = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.335, 0.215),
-    new THREE.MeshBasicMaterial({ map: nleTexture })
-  );
+  const macDisp = new THREE.Mesh(new THREE.PlaneGeometry(0.335, 0.215), new THREE.MeshBasicMaterial({ map: nleTexture }));
   macDisp.position.set(0, 0.12, 0.008);
   macLid.add(macDisp);
   editGroup.add(macLid);
-
   const deskCoffeeMug = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.036, 0.032, 0.085, 14),
-    new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 })
+    new THREE.CylinderGeometry(0.036, 0.032, 0.085, 16),
+    new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.25 })
   );
   deskCoffeeMug.position.set(0.36, 0.805, 0.10);
   editGroup.add(deskCoffeeMug);
-
   tagStation(editGroup, 'editing');
   worldGroup.add(editGroup);
 
-  // ---- STATION 7: DUAL-CURVED-MONITOR POWER BI COMMAND DESK ----
+  // ---- STATION 7: DUAL-CURVED-MONITOR POWER BI DESK ----
   const biGroup = new THREE.Group();
   biGroup.position.copy(STATIONS.bidesk.objPos);
   biGroup.rotation.y = -1.22;
-
-  const biTop = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.055, 0.76), oakTopMat);
+  const biTop = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.055, 0.78), oakTopMat);
   biTop.position.y = 0.75;
   biTop.castShadow = true;
   biTop.receiveShadow = true;
   biGroup.add(biTop);
-
   [-0.78, 0.78].forEach((lx) => {
     [-0.30, 0.30].forEach((lz) => {
       const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.73, 0.05), whiteLegMat);
@@ -817,104 +903,88 @@
       biGroup.add(leg);
     });
   });
-
-  // Two Angled 27" Executive BI Monitors
   [-0.36, 0.36].forEach((mx, idx) => {
     const monGroup = new THREE.Group();
     monGroup.position.set(mx, 0.78, -0.14);
     monGroup.rotation.y = idx === 0 ? 0.20 : -0.20;
-    const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 0.22, 10), aluMat);
+    const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 0.22, 12), aluMat);
     stand.position.y = 0.11;
     monGroup.add(stand);
     const panel = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.38, 0.022), darkMetal);
     panel.position.y = 0.34;
     panel.castShadow = true;
     monGroup.add(panel);
-    const scr = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.60, 0.34),
-      new THREE.MeshBasicMaterial({ map: biTexture })
-    );
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.60, 0.34), new THREE.MeshBasicMaterial({ map: biTexture }));
     scr.position.set(0, 0.34, 0.013);
     monGroup.add(scr);
     biGroup.add(monGroup);
   });
-
-  // Floating Holographic 3D BI Bars above Desk when active!
   const holoBarsGroup = new THREE.Group();
   holoBarsGroup.position.set(0, 0.88, 0.16);
   const holoBars = [0x0a61c9, 0x0e94b2, 0x10b981, 0xd99b26].map((col, idx) => {
     const bm = new THREE.Mesh(
       new THREE.BoxGeometry(0.075, 0.26, 0.075),
-      new THREE.MeshStandardMaterial({
-        color: col,
-        emissive: col,
-        emissiveIntensity: 0.38,
-        transparent: true,
-        opacity: 0.86
-      })
+      new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.42, transparent: true, opacity: 0.88 })
     );
     bm.position.set(-0.18 + idx * 0.12, 0.13, 0);
     holoBarsGroup.add(bm);
     return bm;
   });
   biGroup.add(holoBarsGroup);
-
   tagStation(biGroup, 'bidesk');
   worldGroup.add(biGroup);
 
-  // Decorative Studio Rug, Volumetric Sunlight Shafts, Wall Trophy Shelf & Greenery
-  const rugGeo = new THREE.PlaneGeometry(4.4, 2.9);
-  rugGeo.rotateX(-Math.PI / 2);
-  const rugMat = new THREE.MeshStandardMaterial({ color: 0xe6eff7, roughness: 0.92 });
-  const rugMesh = new THREE.Mesh(rugGeo, rugMat);
+  // Area Rug, Golden Wall Trophy Shelf, Volumetric Sunbeams, Floating Dust Motes & Planters
+  const rugMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.4, 2.9).rotateX(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: 0xe6eff7, roughness: 0.90 })
+  );
   rugMesh.position.set(0.35, 0.003, 0.25);
   rugMesh.receiveShadow = true;
   worldGroup.add(rugMesh);
 
-  const rugBorder = new THREE.Mesh(
-    new THREE.RingGeometry(1.75, 1.82, 4).rotateX(-Math.PI / 2).rotateY(Math.PI / 4),
-    new THREE.MeshBasicMaterial({ color: 0x0e94b2, transparent: true, opacity: 0.22 })
-  );
-  rugBorder.scale.set(1.45, 1, 0.95);
-  rugBorder.position.set(0.35, 0.004, 0.25);
-  worldGroup.add(rugBorder);
-
-  // Executive Wall Trophy Shelf with Golden 1st Place TVC Trophy & PVM Elevate Crest!
-  const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.04, 0.24), oakTopMat);
-  shelf.position.set(-4.15, 1.82, -3.66);
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.04, 0.24), oakTopMat);
+  shelf.position.set(-4.15, 1.84, -3.68);
   shelf.castShadow = true;
   worldGroup.add(shelf);
-  const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.22, metalness: 0.85 });
   [-0.32, 0.0, 0.32].forEach((tx, idx) => {
     const base = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.05, 0.10), darkMetal);
-    base.position.set(-4.15 + tx, 1.865, -3.64);
+    base.position.set(-4.15 + tx, 1.885, -3.66);
     worldGroup.add(base);
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.022, 0.15 + (idx === 1 ? 0.05 : 0), 14), goldMat);
-    cup.position.set(-4.15 + tx, 1.97, -3.64);
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.022, 0.15 + (idx === 1 ? 0.05 : 0), 16), goldMat);
+    cup.position.set(-4.15 + tx, 1.99, -3.66);
     cup.castShadow = true;
     worldGroup.add(cup);
   });
 
-  // Soft Diagonal Volumetric Window Sunbeams
-  const beamMat = new THREE.MeshBasicMaterial({
-    color: 0xfff9e6,
-    transparent: true,
-    opacity: 0.075,
-    depthWrite: false,
-    side: THREE.DoubleSide
-  });
-  [-2.0, 2.1].forEach((bx) => {
-    const beam = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 3.6), beamMat);
-    beam.position.set(bx + 0.35, 1.45, -2.55);
+  const beamMat = new THREE.MeshBasicMaterial({ color: 0xfff8e1, transparent: true, opacity: 0.068, depthWrite: false, side: THREE.DoubleSide });
+  [-2.05, 2.10].forEach((bx) => {
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 3.65), beamMat);
+    beam.position.set(bx + 0.32, 1.48, -2.56);
     beam.rotation.x = -0.58;
     beam.rotation.y = 0.16;
     worldGroup.add(beam);
   });
 
-  // 3D Floating Harmonic Aura Rings (visible above Piano / Guitar when playing!)
+  // Floating sunlit atmospheric dust motes inside the penthouse
+  const dustCount = 48;
+  const dustGeo = new THREE.BufferGeometry();
+  const dustPos = new Float32Array(dustCount * 3);
+  for (let i = 0; i < dustCount; i++) {
+    dustPos[i * 3] = (Math.random() - 0.5) * 9.0;
+    dustPos[i * 3 + 1] = 0.4 + Math.random() * 2.4;
+    dustPos[i * 3 + 2] = (Math.random() - 0.5) * 6.0;
+  }
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  const dustPoints = new THREE.Points(
+    dustGeo,
+    new THREE.PointsMaterial({ color: 0xfff7dc, size: 0.045, transparent: true, opacity: 0.55 })
+  );
+  worldGroup.add(dustPoints);
+
   const musicAuraRings = Array.from({ length: 3 }, () => {
     const mr = new THREE.Mesh(
-      new THREE.TorusGeometry(0.16, 0.010, 8, 28),
+      new THREE.TorusGeometry(0.17, 0.010, 8, 32),
       new THREE.MeshBasicMaterial({ color: 0x22b8cf, transparent: true, opacity: 0 })
     );
     mr.rotation.x = Math.PI / 2;
@@ -922,17 +992,13 @@
     return mr;
   });
 
-  // Decorative Studio Greenery Planters
-  [[-4.7, -3.1], [4.6, -2.9], [4.6, 2.8]].forEach(([px, pz]) => {
-    const pot = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.20, 0.16, 0.34, 16),
-      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
-    );
+  [[-4.72, -3.12], [4.62, -2.92], [4.62, 2.82]].forEach(([px, pz]) => {
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.16, 0.34, 18), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.36 }));
     pot.position.set(px, 0.17, pz);
     pot.castShadow = true;
     worldGroup.add(pot);
     for (let l = 0; l < 5; l++) {
-      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), plantMat);
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), plantMat);
       leaf.scale.set(0.8, 1.45, 0.5);
       leaf.position.set(px + Math.cos(l * 1.25) * 0.11, 0.48 + (l % 2) * 0.14, pz + Math.sin(l * 1.25) * 0.11);
       leaf.castShadow = true;
@@ -940,306 +1006,289 @@
     }
   });
 
-  /* ---------------- 5. HIGH-CRAFT ANATOMICAL 3D ISAYAT CHARACTER RIG ---------------- */
-  function buildIsayat3DCharacter() {
+  /* ---------------- 5. ACCURATE PHOTO-SCANNED & ANATOMICAL 3D ISAYAT RIG ---------------- */
+  function buildIsayatAccurate3D() {
     const root = new THREE.Group();
 
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xc6865e, roughness: 0.48, metalness: 0.02 });
-    const hairMat = new THREE.MeshStandardMaterial({ color: 0x161414, roughness: 0.42, metalness: 0.08 });
-    const suitMat = new THREE.MeshStandardMaterial({ color: 0x1c58a6, roughness: 0.62, metalness: 0.05 });
-    const suitDarkMat = new THREE.MeshStandardMaterial({ color: 0x144280, roughness: 0.66 });
-    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf8fbff, roughness: 0.38 });
-    const tieMat = new THREE.MeshStandardMaterial({ color: 0x1fb6d0, roughness: 0.28, metalness: 0.10 });
-    const shoeMat = new THREE.MeshStandardMaterial({ color: 0x7a3e16, roughness: 0.32, metalness: 0.08 });
-    const soleMat = new THREE.MeshStandardMaterial({ color: 0x1e1b18, roughness: 0.7 });
-    const glassFrameMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.25, metalness: 0.3 });
-    const lensMat = new THREE.MeshPhysicalMaterial({
-      color: 0xdff4ff,
-      transparent: true,
-      opacity: 0.28,
-      roughness: 0.05,
-      metalness: 0.1
+    const suitBump = makeSuitFabricBumpTexture();
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xc79276, roughness: 0.48, metalness: 0.02 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x161417, roughness: 0.40, metalness: 0.12 });
+    // Deep Executive Navy-Azure Suit matching pro_01.jpg + micro-weave wool bump map!
+    const suitMat = new THREE.MeshStandardMaterial({
+      color: 0x193f75,
+      roughness: 0.58,
+      metalness: 0.08,
+      bumpMap: suitBump,
+      bumpScale: 0.004
     });
+    const suitDarkMat = new THREE.MeshStandardMaterial({
+      color: 0x13325e,
+      roughness: 0.62,
+      metalness: 0.06,
+      bumpMap: suitBump,
+      bumpScale: 0.003
+    });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xfafcff, roughness: 0.35 });
+    const tieMat = new THREE.MeshStandardMaterial({ map: makePolkaSilkTieTexture(), roughness: 0.30, metalness: 0.10 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0x733915, roughness: 0.26, metalness: 0.12 });
+    const soleMat = new THREE.MeshStandardMaterial({ color: 0x1b1917, roughness: 0.68 });
+    const watchMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.22, metalness: 0.72 });
 
-    // Pelvis / Hips Pivot at exact anatomical leg height (y = 0.84m)
+    // Hips Pivot (Exact anatomical leg length = 0.85m)
     const hips = new THREE.Group();
-    hips.position.y = 0.84;
+    hips.position.y = 0.85;
     root.add(hips);
 
-    const pelvisMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.132, 0.15, 20), suitDarkMat);
-    pelvisMesh.scale.set(1.12, 1, 0.78);
+    const pelvisMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.158, 0.146, 0.16, 24), suitDarkMat);
+    pelvisMesh.scale.set(1.16, 1, 0.80);
     pelvisMesh.castShadow = true;
     hips.add(pelvisMesh);
 
-    // Belt + Gold Buckle
     const belt = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.148, 0.148, 0.036, 20),
-      new THREE.MeshStandardMaterial({ color: 0x4a250d, roughness: 0.4 })
+      new THREE.CylinderGeometry(0.161, 0.161, 0.036, 24),
+      new THREE.MeshStandardMaterial({ color: 0x45220b, roughness: 0.34 })
     );
-    belt.scale.set(1.13, 1, 0.79);
-    belt.position.y = 0.065;
+    belt.scale.set(1.17, 1, 0.81);
+    belt.position.y = 0.068;
     hips.add(belt);
-    const buckle = new THREE.Mesh(
-      new THREE.BoxGeometry(0.045, 0.04, 0.02),
-      new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.25, metalness: 0.8 })
-    );
-    buckle.position.set(0, 0.065, 0.118);
+    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.038, 0.018), goldMat);
+    buckle.position.set(0, 0.068, 0.132);
     hips.add(buckle);
 
-    // Upper Torso / Spine Pivot
+    // Sculpted Athletic Broad-Shouldered Blazer Torso via THREE.LatheGeometry (Zero raw cylinder!)
     const spine = new THREE.Group();
-    spine.position.y = 0.07;
+    spine.position.y = 0.075;
     hips.add(spine);
 
-    const chestMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.176, 0.144, 0.44, 24), suitMat);
-    chestMesh.scale.set(1.15, 1, 0.76);
-    chestMesh.position.y = 0.22;
+    const torsoPts = [
+      new THREE.Vector2(0.172, -0.09),
+      new THREE.Vector2(0.158, 0.02),
+      new THREE.Vector2(0.152, 0.12),
+      new THREE.Vector2(0.176, 0.26),
+      new THREE.Vector2(0.194, 0.37),
+      new THREE.Vector2(0.184, 0.43),
+      new THREE.Vector2(0.110, 0.455),
+      new THREE.Vector2(0.062, 0.46)
+    ];
+    const chestGeo = new THREE.LatheGeometry(torsoPts, 28);
+    const chestMesh = new THREE.Mesh(chestGeo, suitMat);
+    chestMesh.scale.set(1.16, 1.0, 0.74);
     chestMesh.castShadow = true;
+    chestMesh.receiveShadow = true;
     spine.add(chestMesh);
 
-    // Tailored Blazer Skirt Hem
-    const coatSkirt = new THREE.Mesh(new THREE.CylinderGeometry(0.148, 0.162, 0.15, 22), suitMat);
-    coatSkirt.scale.set(1.14, 1, 0.79);
-    coatSkirt.position.y = -0.04;
-    coatSkirt.castShadow = true;
-    spine.add(coatSkirt);
-
-    // White Dress Shirt V-Placket & Collar
-    const shirtFront = new THREE.Mesh(new THREE.ConeGeometry(0.092, 0.26, 4), shirtMat);
+    // Crisp White Spread-Collar Shirt Front & Structured Blazer Lapels
+    const shirtFront = new THREE.Mesh(new THREE.ConeGeometry(0.098, 0.28, 4), shirtMat);
     shirtFront.rotation.z = Math.PI;
     shirtFront.rotation.y = Math.PI / 4;
-    shirtFront.scale.set(1.0, 1.0, 0.35);
-    shirtFront.position.set(0, 0.31, 0.116);
+    shirtFront.scale.set(1.0, 1.0, 0.32);
+    shirtFront.position.set(0, 0.32, 0.128);
     spine.add(shirtFront);
 
-    // Notched Blazer Lapels
     [-1, 1].forEach((s) => {
-      const lapel = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.24, 0.022), suitDarkMat);
-      lapel.position.set(s * 0.068, 0.30, 0.125);
-      lapel.rotation.z = s * -0.24;
+      const lapel = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.25, 0.020), suitDarkMat);
+      lapel.position.set(s * 0.072, 0.30, 0.136);
+      lapel.rotation.z = s * -0.25;
       spine.add(lapel);
     });
 
-    // Articulated Cyan Silk Tie
+    // Pocket square accent & 2 executive suit buttons
+    const pocketSq = new THREE.Mesh(
+      new THREE.BoxGeometry(0.048, 0.018, 0.008),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35 })
+    );
+    pocketSq.position.set(-0.115, 0.30, 0.136);
+    pocketSq.rotation.z = 0.08;
+    spine.add(pocketSq);
+
+    [0.14, 0.06].forEach((by) => {
+      const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.008, 12), darkMetal);
+      btn.rotation.x = Math.PI / 2;
+      btn.position.set(0.008, by, 0.138);
+      spine.add(btn);
+    });
+
+    // Patterned Navy-Cyan Silk Tie matching pro_01.jpg
     const tiePivot = new THREE.Group();
-    tiePivot.position.set(0, 0.41, 0.128);
-    const tieKnot = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.032, 0.022), tieMat);
+    tiePivot.position.set(0, 0.42, 0.138);
+    const tieKnot = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.032, 0.022), tieMat);
     tiePivot.add(tieKnot);
-    const tieBlade = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.23, 0.014), tieMat);
-    tieBlade.position.set(0, -0.125, 0.004);
+    const tieBlade = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.24, 0.012), tieMat);
+    tieBlade.position.set(0, -0.13, 0.004);
     tiePivot.add(tieBlade);
     spine.add(tiePivot);
 
-    // Chest Guitar Mount (Used when Isayat picks up the 3D guitar from the stand!)
+    // Chest Guitar Mount
     const heldGuitar = createAcousticGuitarMesh();
-    heldGuitar.position.set(0.03, 0.14, 0.185);
-    heldGuitar.rotation.z = -1.12;
+    heldGuitar.position.set(0.03, 0.15, 0.195);
+    heldGuitar.rotation.z = -1.10;
     heldGuitar.rotation.y = 0.12;
     heldGuitar.visible = false;
     spine.add(heldGuitar);
 
-    // Neck & Sculpted 3D Head Group
+    // ---- NECK & PHOTO-SCANNED REAL LIKENESS 3D HEAD (pro_06.jpg UV!) ----
     const neckGroup = new THREE.Group();
-    neckGroup.position.set(0, 0.45, 0.01);
+    neckGroup.position.set(0, 0.455, 0.01);
     spine.add(neckGroup);
 
-    const neckCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.064, 0.09, 16), skinMat);
-    neckCyl.position.y = 0.035;
+    const neckCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.060, 0.068, 0.095, 20), skinMat);
+    neckCyl.position.y = 0.04;
     neckGroup.add(neckCyl);
 
-    const collarRing = new THREE.Mesh(new THREE.CylinderGeometry(0.070, 0.078, 0.05, 18), shirtMat);
-    collarRing.position.y = 0.012;
+    const collarRing = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.084, 0.052, 20), shirtMat);
+    collarRing.position.y = 0.015;
     neckGroup.add(collarRing);
 
     const headGroup = new THREE.Group();
-    headGroup.position.y = 0.175;
+    headGroup.position.y = 0.185;
     neckGroup.add(headGroup);
 
-    // Cranium + Sculpted Jaw
-    const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.132, 26, 22), skinMat);
-    cranium.scale.set(0.94, 1.08, 0.98);
+    // Real Photo-Scanned UV 3D Head Mesh (rotation.y = -PI/2 maps u=0.50 dead-center +Z!)
+    const headPhotoMat = new THREE.MeshStandardMaterial({
+      map: faceUVTex,
+      roughness: 0.48,
+      metalness: 0.02
+    });
+    const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.136, 48, 36), headPhotoMat);
+    cranium.rotation.y = -Math.PI / 2;
+    cranium.scale.set(0.95, 1.11, 0.99);
     cranium.castShadow = true;
     headGroup.add(cranium);
 
-    // Ears
+    // Sculpted 3D Ears matching sampled skin tone + 3D Matte-Black Spectacle Temple Arms
     [-1, 1].forEach((s) => {
-      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 10), skinMat);
-      ear.scale.set(0.55, 1.15, 0.8);
-      ear.position.set(s * 0.124, -0.005, -0.005);
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.027, 14, 12), skinMat);
+      ear.scale.set(0.50, 1.22, 0.78);
+      ear.position.set(s * 0.128, -0.008, -0.006);
       headGroup.add(ear);
+
+      // Thin 3D eyeglass temple arm bridging from the real photo-scanned glasses frame to ear!
+      const temple = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.007, 0.105), blackKeyMat);
+      temple.position.set(s * 0.108, 0.014, 0.046);
+      temple.rotation.y = s * -0.18;
+      headGroup.add(temple);
     });
 
-    // Sculpted Nose
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.020, 0.052, 12), skinMat);
-    nose.rotation.x = Math.PI * 0.42;
-    nose.position.set(0, -0.010, 0.130);
-    headGroup.add(nose);
-
-    // Refined Tapered Chin Goatee & Neatly Trimmed Mustache (Warm cheeks & smile clearly visible!)
-    const beardMat = new THREE.MeshStandardMaterial({ color: 0x231c18, roughness: 0.55 });
-    const goatee = new THREE.Mesh(new THREE.SphereGeometry(0.064, 18, 14), beardMat);
-    goatee.scale.set(1.12, 0.62, 0.88);
-    goatee.position.set(0, -0.095, 0.068);
-    headGroup.add(goatee);
-
-    const jawStrap = new THREE.Mesh(new THREE.TorusGeometry(0.096, 0.014, 10, 20, Math.PI), beardMat);
-    jawStrap.rotation.x = Math.PI * 0.62;
-    jawStrap.position.set(0, -0.058, 0.028);
-    headGroup.add(jawStrap);
-
-    const mustache = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.011, 0.020), beardMat);
-    mustache.position.set(0, -0.043, 0.122);
-    headGroup.add(mustache);
-
-    const smileMouth = new THREE.Mesh(
-      new THREE.BoxGeometry(0.046, 0.013, 0.016),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 })
-    );
-    smileMouth.position.set(0, -0.058, 0.120);
-    headGroup.add(smileMouth);
-
-    // Expressive Glossy 3D Eyes + Blinking Eyelids + Eyebrows
-    const eyelids = [];
-    const eyebrows = [];
+    // Subtle Glossy Anti-Glare Lens Specular Reflection Overlay right over real glasses!
+    const lensSheenMat = new THREE.MeshPhysicalMaterial({
+      color: 0xcbeeff,
+      transparent: true,
+      opacity: 0.12,
+      roughness: 0.04,
+      metalness: 0.25
+    });
     [-1, 1].forEach((s) => {
-      const sclera = new THREE.Mesh(
-        new THREE.SphereGeometry(0.022, 14, 12),
-        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.15 })
-      );
-      sclera.scale.set(1.05, 0.95, 0.65);
-      sclera.position.set(s * 0.046, 0.016, 0.114);
-      headGroup.add(sclera);
-
-      const iris = new THREE.Mesh(
-        new THREE.SphereGeometry(0.012, 12, 10),
-        new THREE.MeshStandardMaterial({ color: 0x1e130c, roughness: 0.1 })
-      );
-      iris.position.set(s * 0.046, 0.016, 0.126);
-      headGroup.add(iris);
-
-      const lid = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.028, 0.022), skinMat);
-      lid.position.set(s * 0.046, 0.032, 0.118);
-      lid.scale.y = 0.08;
-      headGroup.add(lid);
-      eyelids.push(lid);
-
-      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.012, 0.018), hairMat);
-      brow.position.set(s * 0.048, 0.048, 0.122);
-      brow.rotation.z = s * -0.06;
-      headGroup.add(brow);
-      eyebrows.push(brow);
+      const sheen = new THREE.Mesh(new THREE.PlaneGeometry(0.052, 0.036), lensSheenMat);
+      sheen.position.set(s * 0.044, 0.014, 0.136);
+      sheen.rotation.y = s * 0.22;
+      headGroup.add(sheen);
     });
 
-    // Precision 3D Rectangular Designer Eyeglasses
-    const glasses = new THREE.Group();
-    glasses.position.set(0, 0.016, 0.132);
-    [-1, 1].forEach((s) => {
-      const rim = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.044, 0.010), glassFrameMat);
-      rim.position.x = s * 0.048;
-      // Cutout lens interior look via recessed physical glass pane
-      const lens = new THREE.Mesh(new THREE.PlaneGeometry(0.052, 0.034), lensMat);
-      lens.position.set(s * 0.048, 0, 0.006);
-      glasses.add(lens);
-      // 4 thin rim bars per lens so eyes remain 100% visible through the glasses!
-      const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.006, 0.010), glassFrameMat);
-      topBar.position.set(s * 0.048, 0.020, 0);
-      const botBar = new THREE.Mesh(new THREE.BoxGeometry(0.060, 0.005, 0.009), glassFrameMat);
-      botBar.position.set(s * 0.048, -0.020, 0);
-      const outBar = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.044, 0.010), glassFrameMat);
-      outBar.position.set(s * 0.077, 0, 0);
-      const inBar = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.042, 0.010), glassFrameMat);
-      inBar.position.set(s * 0.019, 0, 0);
-      glasses.add(topBar, botBar, outBar, inBar);
-
-      const temple = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.006, 0.125), glassFrameMat);
-      temple.position.set(s * 0.080, 0.006, -0.062);
-      glasses.add(temple);
-    });
-    const bridgeBar = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.006, 0.010), glassFrameMat);
-    bridgeBar.position.y = 0.008;
-    glasses.add(bridgeBar);
-    headGroup.add(glasses);
-
-    // Multi-Lock Sculpted Wavy Dark Hair
-    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.136, 22, 18), hairMat);
-    hairCap.scale.set(0.98, 1.02, 1.02);
-    hairCap.position.set(0, 0.028, -0.018);
-    hairCap.castShadow = true;
-    headGroup.add(hairCap);
-
-    const hairWaves = [
-      [-0.05, 0.128, 0.055, 0.058, 1.3, 0.7, 0.9],
-      [0.01, 0.138, 0.062, 0.062, 1.4, 0.75, 0.95],
-      [0.065, 0.124, 0.048, 0.054, 1.2, 0.7, 0.9],
-      [-0.098, 0.085, 0.015, 0.048, 0.7, 1.2, 1.1],
-      [0.098, 0.085, 0.015, 0.048, 0.7, 1.2, 1.1]
+    // Sculpted 3D Voluminous Wavy Executive Quiff, Side Sweeps & Full Nape Hair matching pro_06.jpg!
+    const hairLocks = [
+      // Elevated swept wavy front quiff crest
+      [-0.048, 0.146, 0.056, 0.062, 1.36, 0.88, 1.05],
+      [0.018, 0.160, 0.058, 0.068, 1.48, 0.92, 1.10],
+      [0.074, 0.142, 0.042, 0.056, 1.26, 0.84, 1.00],
+      // Full layered crown dome
+      [0.0, 0.144, -0.022, 0.104, 1.24, 0.86, 1.10],
+      // Side temple sweeps & tapered sideburns
+      [-0.108, 0.088, 0.004, 0.052, 0.68, 1.25, 1.18],
+      [0.108, 0.088, 0.004, 0.052, 0.68, 1.25, 1.18],
+      [-0.114, 0.030, -0.010, 0.036, 0.52, 1.12, 0.95],
+      [0.114, 0.030, -0.010, 0.036, 0.52, 1.12, 0.95],
+      // Full natural back occipital & tapered nape coverage (looks clean from 180° behind!)
+      [0, 0.072, -0.106, 0.094, 1.26, 1.12, 0.72],
+      [0, 0.006, -0.100, 0.076, 1.16, 0.92, 0.62]
     ];
-    hairWaves.forEach(([x, y, z, r, sx, sy, sz]) => {
-      const lock = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 12), hairMat);
-      lock.scale.set(sx, sy, sz);
-      lock.position.set(x, y, z);
-      lock.castShadow = true;
-      headGroup.add(lock);
+    hairLocks.forEach(([x, y, z, r, sx, sy, sz]) => {
+      const lk = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), hairMat);
+      lk.scale.set(sx, sy, sz);
+      lk.position.set(x, y, z);
+      lk.castShadow = true;
+      headGroup.add(lk);
     });
 
-    // Studio Headphones Accessory (Visible when editing video reels!)
+    // Subtle Skin-Tone Blinking Eyelid Shutters
+    const eyelids = [-1, 1].map((s) => {
+      const lid = new THREE.Mesh(new THREE.PlaneGeometry(0.038, 0.020), skinMat);
+      lid.position.set(s * 0.043, 0.017, 0.135);
+      lid.rotation.y = s * 0.22;
+      lid.visible = false;
+      headGroup.add(lid);
+      return lid;
+    });
+
+    // Studio Headphones (Visible during Post-Production editing!)
     const headphones = new THREE.Group();
-    const hpMat = new THREE.MeshStandardMaterial({ color: 0x0e94b2, roughness: 0.3, metalness: 0.5 });
-    const hpBand = new THREE.Mesh(new THREE.TorusGeometry(0.142, 0.012, 10, 24, Math.PI), hpMat);
-    hpBand.position.y = 0.015;
+    const hpMat = new THREE.MeshStandardMaterial({ color: 0x0e94b2, roughness: 0.25, metalness: 0.60 });
+    const hpBand = new THREE.Mesh(new THREE.TorusGeometry(0.146, 0.012, 10, 26, Math.PI), hpMat);
+    hpBand.position.y = 0.018;
     headphones.add(hpBand);
     [-1, 1].forEach((s) => {
-      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.028, 16), darkMetal);
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.028, 18), darkMetal);
       cup.rotation.z = Math.PI / 2;
-      cup.position.set(s * 0.138, -0.004, 0);
+      cup.position.set(s * 0.142, -0.006, 0);
       headphones.add(cup);
     });
     headphones.visible = false;
     headGroup.add(headphones);
 
-    // ---- ARTICULATED ARMS (Shoulder -> UpperArm -> Elbow -> Forearm -> Cuff -> Hand + Props) ----
+    // ---- SMOOTH ANATOMICAL CAPSULE ARMS + SMARTWATCH + 5-FINGERED HANDS (ZERO BULGING BALLS!) ----
     function buildArm(side) {
       const shoulder = new THREE.Group();
-      shoulder.position.set(side * 0.215, 0.40, 0);
+      shoulder.position.set(side * 0.228, 0.395, 0);
       spine.add(shoulder);
 
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.064, 16, 14), suitMat);
-      cap.castShadow = true;
-      shoulder.add(cap);
-
-      const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.049, 0.26, 16), suitMat);
-      upper.position.y = -0.13;
+      // Smooth deltoid cap blending seamlessly into tailored blazer shoulder
+      const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.18, 10, 18), suitMat);
+      upper.position.y = -0.125;
       upper.castShadow = true;
       shoulder.add(upper);
 
       const elbow = new THREE.Group();
-      elbow.position.y = -0.26;
+      elbow.position.y = -0.255;
       shoulder.add(elbow);
 
-      const eJoint = new THREE.Mesh(new THREE.SphereGeometry(0.048, 14, 12), suitMat);
-      elbow.add(eJoint);
-
-      const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.039, 0.24, 16), suitMat);
-      fore.position.y = -0.12;
+      const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.17, 10, 16), suitMat);
+      fore.position.y = -0.115;
       fore.castShadow = true;
       elbow.add(fore);
 
-      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.041, 0.026, 14), shirtMat);
-      cuff.position.y = -0.235;
+      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.040, 0.028, 16), shirtMat);
+      cuff.position.y = -0.232;
       elbow.add(cuff);
 
+      // Signature Square Black Smartwatch on Right Wrist (matching pro_01.jpg!)
+      if (side === 1) {
+        const strap = new THREE.Mesh(new THREE.CylinderGeometry(0.043, 0.043, 0.022, 16), watchMat);
+        strap.position.y = -0.246;
+        elbow.add(strap);
+        const dial = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.036, 0.012), watchMat);
+        dial.position.set(0, -0.246, 0.040);
+        elbow.add(dial);
+      }
+
       const wrist = new THREE.Group();
-      wrist.position.y = -0.265;
+      wrist.position.y = -0.268;
       elbow.add(wrist);
 
-      const palm = new THREE.Mesh(new THREE.SphereGeometry(0.036, 14, 12), skinMat);
-      palm.scale.set(0.85, 1.15, 0.65);
+      // Sculpted Palm + Curled Fingers + Thumb
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.068, 0.028), skinMat);
+      palm.position.y = -0.022;
       palm.castShadow = true;
       wrist.add(palm);
 
-      const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.010, 0.035, 8), skinMat);
-      thumb.position.set(side * -0.024, -0.005, 0.016);
-      thumb.rotation.x = 0.5;
+      for (let f = 0; f < 4; f++) {
+        const finger = new THREE.Mesh(new THREE.CapsuleGeometry(0.0068, 0.026, 6, 8), skinMat);
+        finger.position.set(-0.018 + f * 0.012, -0.064, 0.006);
+        finger.rotation.x = 0.25;
+        wrist.add(finger);
+      }
+      const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.008, 0.024, 6, 8), skinMat);
+      thumb.position.set(side * -0.030, -0.026, 0.018);
+      thumb.rotation.z = side * 0.45;
+      thumb.rotation.x = 0.35;
       wrist.add(thumb);
 
       return { shoulder, elbow, wrist };
@@ -1248,75 +1297,78 @@
     const armL = buildArm(-1);
     const armR = buildArm(1);
 
-    // Handheld 3D Props attached to hands (toggled per station!)
+    // Handheld 3D Props
     const markerProp = new THREE.Mesh(
       new THREE.CylinderGeometry(0.009, 0.009, 0.11, 10),
-      new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.3 })
+      new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.28 })
     );
     markerProp.rotation.x = Math.PI / 2;
-    markerProp.position.set(0, -0.02, 0.045);
+    markerProp.position.set(0, -0.03, 0.05);
     markerProp.visible = false;
     armR.wrist.add(markerProp);
 
     const fishTinProp = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.032, 0.032, 0.085, 14),
-      new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35 })
+      new THREE.CylinderGeometry(0.032, 0.032, 0.085, 16),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.32 })
     );
-    fishTinProp.position.set(0, -0.02, 0.035);
+    fishTinProp.position.set(0, -0.03, 0.04);
     fishTinProp.visible = false;
     armL.wrist.add(fishTinProp);
 
     const tabletProp = new THREE.Mesh(
-      new THREE.BoxGeometry(0.16, 0.22, 0.012),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25, metalness: 0.5 })
+      new THREE.BoxGeometry(0.17, 0.23, 0.012),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.22, metalness: 0.55 })
     );
-    tabletProp.position.set(0.02, -0.04, 0.05);
-    tabletProp.rotation.x = -0.6;
+    tabletProp.position.set(0.02, -0.04, 0.055);
+    tabletProp.rotation.x = -0.58;
     tabletProp.visible = false;
     armL.wrist.add(tabletProp);
 
-    // ---- ARTICULATED LEGS (Hip -> Thigh -> Knee -> Calf -> Cognac Leather Oxford Shoe) ----
+    // ---- SEAMLESS TAILORED TROUSER LEGS & COGNAC OXFORD SHOES (ZERO KNEE GAPS!) ----
     function buildLeg(side) {
       const hip = new THREE.Group();
-      hip.position.set(side * 0.088, -0.02, 0);
+      hip.position.set(side * 0.094, -0.02, 0);
       hips.add(hip);
 
-      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.060, 0.40, 18), suitDarkMat);
+      // Tailored tapered trouser thigh
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.081, 0.068, 0.42, 20), suitDarkMat);
       thigh.position.y = -0.20;
       thigh.castShadow = true;
       hip.add(thigh);
 
       const knee = new THREE.Group();
-      knee.position.y = -0.40;
+      knee.position.y = -0.405;
       hip.add(knee);
 
-      const kJoint = new THREE.Mesh(new THREE.SphereGeometry(0.059, 14, 12), suitDarkMat);
-      knee.add(kJoint);
+      // Smooth tailored knee blend sphere so bending never reveals a gap
+      const kneeJoin = new THREE.Mesh(new THREE.SphereGeometry(0.067, 16, 14), suitDarkMat);
+      kneeJoin.castShadow = true;
+      knee.add(kneeJoin);
 
-      const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.046, 0.38, 18), suitDarkMat);
+      // Tailored tapered trouser lower leg + crisp hem break above Oxford shoe
+      const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.054, 0.39, 20), suitDarkMat);
       calf.position.y = -0.19;
       calf.castShadow = true;
       knee.add(calf);
 
       const ankle = new THREE.Group();
-      ankle.position.y = -0.38;
+      ankle.position.y = -0.385;
       knee.add(ankle);
 
-      // Sculpted Cognac Oxford Dress Shoe (Exact bottom at y = -0.04 relative to ankle => 0.84-0.02-0.40-0.38-0.04 = 0.000m!)
       const shoeGroup = new THREE.Group();
-      const upperShoe = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.052, 0.21), shoeMat);
-      upperShoe.position.set(0, -0.012, 0.038);
+      const upperShoe = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.054, 0.215), shoeMat);
+      upperShoe.position.set(0, -0.012, 0.040);
       upperShoe.castShadow = true;
       shoeGroup.add(upperShoe);
 
-      const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 10), shoeMat);
-      toeCap.scale.set(1.0, 0.58, 1.35);
-      toeCap.position.set(0, -0.016, 0.13);
+      const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.047, 16, 12), shoeMat);
+      toeCap.scale.set(1.0, 0.58, 1.38);
+      toeCap.position.set(0, -0.016, 0.134);
       toeCap.castShadow = true;
       shoeGroup.add(toeCap);
 
-      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.014, 0.235), soleMat);
-      sole.position.set(0, -0.035, 0.042);
+      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.014, 0.24), soleMat);
+      sole.position.set(0, -0.036, 0.044);
       shoeGroup.add(sole);
 
       ankle.add(shoeGroup);
@@ -1327,47 +1379,30 @@
     const legR = buildLeg(1);
 
     return {
-      root,
-      hips,
-      spine,
-      neckGroup,
-      headGroup,
-      tiePivot,
-      eyelids,
-      eyebrows,
-      armL,
-      armR,
-      legL,
-      legR,
-      heldGuitar,
-      headphones,
-      markerProp,
-      fishTinProp,
-      tabletProp
+      root, hips, spine, neckGroup, headGroup, tiePivot, eyelids,
+      armL, armR, legL, legR,
+      heldGuitar, headphones, markerProp, fishTinProp, tabletProp
     };
   }
 
-  const char = buildIsayat3DCharacter();
+  const char = buildIsayatAccurate3D();
   scene.add(char.root);
 
-  // Invisible Drag Hit Cylinder around Isayat for effortless 3D Grab & Pull!
   const charHitCylinder = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.42, 0.42, 1.85, 12),
+    new THREE.CylinderGeometry(0.45, 0.45, 1.90, 12),
     new THREE.MeshBasicMaterial({ visible: false })
   );
-  charHitCylinder.position.y = 0.92;
+  charHitCylinder.position.y = 0.95;
   char.root.add(charHitCylinder);
 
-  // Glowing 3D Drag Target Ring under Isayat when Moving / Pulling
   const dragRing = new THREE.Mesh(
-    new THREE.RingGeometry(0.32, 0.40, 36).rotateX(-Math.PI / 2),
+    new THREE.RingGeometry(0.32, 0.41, 40).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ color: 0x22b8cf, transparent: true, opacity: 0.0, side: THREE.DoubleSide })
   );
-  dragRing.position.y = 0.01;
+  dragRing.position.y = 0.012;
   scene.add(dragRing);
 
-  /* ---------------- 6. UI OVERLAY: CAMERA MODE, WIT SUBTITLE & TOUCH STICK ---------------- */
-  // Inject sleek non-obstructing 3D HUD overlay inside #pstudioDiorama
+  /* ---------------- 6. GTA HUD: SUBTITLE, 3-MODE CAMERA & INTERACTIVE MINI-RADAR ---------------- */
   let subtitleEl = $('#studio3dSubtitle');
   if (!subtitleEl) {
     subtitleEl = document.createElement('div');
@@ -1376,22 +1411,42 @@
     container.appendChild(subtitleEl);
   }
 
+  // Interactive GTA Corner Mini-Radar HUD!
+  let radarCanvas = $('#studioMiniRadar');
+  if (!radarCanvas) {
+    radarCanvas = document.createElement('canvas');
+    radarCanvas.id = 'studioMiniRadar';
+    radarCanvas.className = 'studio-mini-radar';
+    radarCanvas.width = 112;
+    radarCanvas.height = 84;
+    radarCanvas.title = 'GTA Studio Radar — Click any station blip to walk Isayat there';
+    container.appendChild(radarCanvas);
+  }
+  const rctx = radarCanvas.getContext('2d');
+
+  // 3-Mode Camera Switcher: GTA Chase Cam -> Rockstar Orbit -> 360° Free Cam
+  const CAM_MODES = [
+    { id: 'chase', label: '🎥 GTA Chase Cam' },
+    { id: 'cinematic', label: '🎬 Rockstar Orbit' },
+    { id: 'free', label: '🌐 360° Free Cam' }
+  ];
+  let camModeIdx = 0;
+
   let camModeBtn = $('#psCamModeBtn');
   if (!camModeBtn && $('.pstudio-ctl-group')) {
     camModeBtn = document.createElement('button');
     camModeBtn.type = 'button';
     camModeBtn.id = 'psCamModeBtn';
     camModeBtn.className = 'tt-btn on';
-    camModeBtn.textContent = '🎥 GTA Follow Cam';
-    camModeBtn.title = 'Switch between GTA Third-Person Follow Cam and 360° Free Orbit Cam';
+    camModeBtn.textContent = CAM_MODES[0].label;
+    camModeBtn.title = 'Cycle Camera: GTA Chase Cam → Rockstar Orbit → 360° Free Cam';
     $('.pstudio-ctl-group').prepend(camModeBtn);
   }
 
-  // Update Gag Boost button label to sleek "✦ Action Riff" (classy, not comedy slapstick!)
   const boostBtn = $('#psGagBoostBtn');
   if (boostBtn) {
     boostBtn.textContent = '✦ Signature Move';
-    boostBtn.title = 'Trigger Isayat’s signature move at the current station';
+    boostBtn.title = 'Trigger Isayat’s signature performance move';
   }
 
   const visited = new Set(['aquarium']);
@@ -1404,12 +1459,12 @@
     qEl.textContent = `${tag}: ${n} / 7 STATIONS · ${studioXp} XP`;
   }
 
-  function setSubtitle(stationObj) {
-    if (!subtitleEl || !stationObj) return;
-    subtitleEl.innerHTML = `<strong>${stationObj.short}</strong><span>${stationObj.wit}</span>`;
+  function setSubtitle(st) {
+    if (!subtitleEl || !st) return;
+    subtitleEl.innerHTML = `<strong>${st.short}</strong><span>${st.wit}</span>`;
   }
 
-  /* ---------------- 7. SOUND SYNTHESIZER (SUBTLE INSTRUMENT & UI AUDIO) ---------------- */
+  /* ---------------- 7. WEB AUDIO STUDIO INSTRUMENT SYNTH ---------------- */
   let soundOn = true;
   let audioCtx = null;
   const psSoundBtn = $('#psSoundBtn');
@@ -1432,7 +1487,7 @@
       if (!audioCtx) audioCtx = new AC();
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const now = audioCtx.currentTime;
-      const note = (freq, t0, dur, type = 'sine', vol = 0.042) => {
+      const note = (freq, t0, dur, type = 'sine', vol = 0.040) => {
         const o = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         o.type = type;
@@ -1445,24 +1500,15 @@
         o.start(now + t0);
         o.stop(now + t0 + dur + 0.02);
       };
-      if (key === 'piano') {
-        [261.63, 329.63, 392.0, 493.88, 587.33].forEach((f, i) => note(f, i * 0.08, 0.45, 'sine', 0.048));
-      } else if (key === 'guitar') {
-        [196.0, 246.94, 293.66, 392.0, 493.88].forEach((f, i) => note(f, i * 0.045, 0.42, 'triangle', 0.045));
-      } else if (key === 'aquarium') {
-        [540, 760, 960].forEach((f, i) => note(f, i * 0.08, 0.14, 'sine', 0.035));
-      } else if (key === 'whiteboard') {
-        [523.25, 659.25, 783.99].forEach((f, i) => note(f, i * 0.06, 0.24, 'sine', 0.038));
-      } else if (key === 'camera') {
-        note(1320, 0, 0.05, 'sine', 0.035);
-        note(1760, 0.07, 0.07, 'sine', 0.035);
-      } else {
-        [440, 554.37, 659.25].forEach((f, i) => note(f, i * 0.06, 0.22, 'triangle', 0.036));
-      }
+      if (key === 'piano') [261.63, 329.63, 392.0, 493.88, 587.33].forEach((f, i) => note(f, i * 0.08, 0.45, 'sine', 0.046));
+      else if (key === 'guitar') [196.0, 246.94, 293.66, 392.0, 493.88].forEach((f, i) => note(f, i * 0.045, 0.42, 'triangle', 0.044));
+      else if (key === 'aquarium') [540, 760, 960].forEach((f, i) => note(f, i * 0.08, 0.14, 'sine', 0.034));
+      else if (key === 'whiteboard') [523.25, 659.25, 783.99].forEach((f, i) => note(f, i * 0.06, 0.24, 'sine', 0.036));
+      else [440, 554.37, 659.25].forEach((f, i) => note(f, i * 0.06, 0.22, 'triangle', 0.035));
     } catch (_) {}
   }
 
-  /* ---------------- 8. CHARACTER STATE, GTA CAMERA & 360° ORBIT CONTROLS ---------------- */
+  /* ---------------- 8. CHARACTER CONTROLLER & SPRING-INERTIA CAMERA STATE ---------------- */
   const state = {
     station: 'aquarium',
     pos: STATIONS.aquarium.standPos.clone(),
@@ -1473,13 +1519,16 @@
     ),
     targetYaw: 0,
     speed: 0,
-    mode: 'perform', // 'perform' | 'walk' | 'drag'
+    sprinting: false,
+    mode: 'perform',
     signatureTimer: 0,
-    followCam: true,
-    orbitYaw: 0.18,
-    orbitPitch: 0.46,
-    orbitDist: 6.4,
-    camLook: new THREE.Vector3(-0.6, 1.05, -0.8),
+    camMode: 'chase',
+    orbitYaw: 0.28,
+    orbitPitch: 0.42,
+    orbitDist: 5.6,
+    orbitYawVel: 0,
+    orbitPitchVel: 0,
+    camLook: new THREE.Vector3(-1.35, 1.15, -2.35),
     draggingChar: false,
     orbitingCam: false,
     ptrDownX: 0,
@@ -1528,10 +1577,8 @@
     $('#pstudioTapHint')?.classList.add('is-dimmed');
   }
 
-  // Expose global hook so AI Manager & Station Pills drive the 3D Character seamlessly!
   window.__selectStudio3DStation = (key, userTriggered) => goToStation3D(key, Boolean(userTriggered), false);
 
-  // Intercept station pills, Auto-Tour & Signature Move cleanly
   $$('.pspill').forEach((btn) => {
     btn.addEventListener(
       'click',
@@ -1558,16 +1605,32 @@
   );
 
   camModeBtn?.addEventListener('click', () => {
-    state.followCam = !state.followCam;
-    camModeBtn.classList.toggle('on', state.followCam);
-    camModeBtn.textContent = state.followCam ? '🎥 GTA Follow Cam' : '🌐 360° Free Orbit';
-    if (!state.followCam) {
-      state.orbitDist = 7.6;
-      state.orbitPitch = 0.52;
-    } else {
-      state.orbitDist = 5.4;
-      state.orbitPitch = 0.40;
+    camModeIdx = (camModeIdx + 1) % CAM_MODES.length;
+    const m = CAM_MODES[camModeIdx];
+    state.camMode = m.id;
+    camModeBtn.textContent = m.label;
+    camModeBtn.classList.toggle('on', m.id !== 'free');
+    if (m.id === 'free') {
+      state.orbitDist = 7.4;
+      state.orbitPitch = 0.50;
+    } else if (m.id === 'cinematic') {
+      state.orbitDist = 4.2;
+      state.orbitPitch = 0.34;
     }
+  });
+
+  // Mini-Radar Click-to-Navigate
+  radarCanvas.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    const r = radarCanvas.getBoundingClientRect();
+    const rx = ((e.clientX - r.left) / r.width) * 112;
+    const ry = ((e.clientY - r.top) / r.height) * 84;
+    const worldX = ((rx / 112) - 0.5) * 10.6;
+    const worldZ = ((ry / 84) - 0.5) * 7.8;
+    const hitPt = new THREE.Vector3(worldX, 0, worldZ);
+    const nearK = findNearestStation3D(hitPt, 1.5);
+    stopAutoTour();
+    if (nearK) goToStation3D(nearK, true, false);
   });
 
   let autoTimer = null;
@@ -1585,9 +1648,8 @@
       'click',
       (e) => {
         e.stopImmediatePropagation();
-        if (state.autoTour) {
-          stopAutoTour();
-        } else {
+        if (state.autoTour) stopAutoTour();
+        else {
           state.autoTour = true;
           autoBtn.classList.add('on');
           autoBtn.textContent = '⏸ Touring 3D';
@@ -1596,14 +1658,14 @@
           autoTimer = setInterval(() => {
             const k = STATION_KEYS[(STATION_KEYS.indexOf(state.station) + 1) % STATION_KEYS.length];
             goToStation3D(k, false, false);
-          }, 4500);
+          }, 4600);
         }
       },
       true
     );
   }
 
-  /* ---------------- 9. 3D RAYCASTING: DRAG CHARACTER, CLICK OBJECT, OR 360° ORBIT ---------------- */
+  /* ---------------- 9. 3D RAYCASTING, DRAG CHARACTER & INERTIAL 360° ORBIT ---------------- */
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -1615,28 +1677,25 @@
     ndc.y = -((e.clientY - r.top) / Math.max(1, r.height)) * 2 + 1;
   }
 
-  function findNearestStation3D(pt, maxDist = 1.35) {
+  function findNearestStation3D(pt, maxDist = 1.38) {
     let best = null;
     let bestD = maxDist;
     for (const k of STATION_KEYS) {
       const st = STATIONS[k];
       const d = Math.min(pt.distanceTo(st.standPos), pt.distanceTo(st.objPos) * 0.85);
-      if (d < bestD) {
-        bestD = d;
-        best = k;
-      }
+      if (d < bestD) { bestD = d; best = k; }
     }
     return best;
   }
 
   container.addEventListener('pointerdown', (e) => {
+    if (e.target === radarCanvas) return;
     setNdcFromEvent(e);
     raycaster.setFromCamera(ndc, camera);
     state.ptrDownX = e.clientX;
     state.ptrDownY = e.clientY;
     state.ptrMoved = false;
 
-    // 1. Did user grab Isayat directly? -> Pull/Guide him across the 3D floor!
     const hitChar = raycaster.intersectObject(charHitCylinder, false);
     if (hitChar.length > 0) {
       stopAutoTour();
@@ -1649,7 +1708,6 @@
       return;
     }
 
-    // 2. Otherwise start smooth 360° camera orbit (if user releases without dragging, treat as 3D click!)
     state.orbitingCam = true;
     container.setPointerCapture?.(e.pointerId);
   });
@@ -1664,26 +1722,25 @@
       raycaster.setFromCamera(ndc, camera);
       if (raycaster.ray.intersectPlane(floorPlane, hitPoint)) {
         const nx = Math.max(-4.5, Math.min(4.2, hitPoint.x));
-        const nz = Math.max(-2.6, Math.min(3.2, hitPoint.z));
+        const nz = Math.max(-2.5, Math.min(3.2, hitPoint.z));
         const moveDx = nx - state.pos.x;
         const moveDz = nz - state.pos.z;
-        if (Math.hypot(moveDx, moveDz) > 0.02) {
-          state.targetYaw = Math.atan2(moveDx, moveDz);
-        }
+        if (Math.hypot(moveDx, moveDz) > 0.02) state.targetYaw = Math.atan2(moveDx, moveDz);
         state.pos.set(nx, 0, nz);
         state.targetPos.copy(state.pos);
-        state.hoverStation = findNearestStation3D(state.pos, 1.38);
+        state.hoverStation = findNearestStation3D(state.pos, 1.42);
       }
       return;
     }
 
     if (state.orbitingCam && state.ptrMoved) {
-      state.orbitYaw -= (e.movementX || 0) * 0.0075;
-      state.orbitPitch = Math.max(0.18, Math.min(1.15, state.orbitPitch + (e.movementY || 0) * 0.0055));
+      state.orbitYawVel = -(e.movementX || 0) * 0.0085;
+      state.orbitPitchVel = (e.movementY || 0) * 0.0062;
+      state.orbitYaw += state.orbitYawVel;
+      state.orbitPitch = Math.max(0.16, Math.min(1.12, state.orbitPitch + state.orbitPitchVel));
       return;
     }
 
-    // Hover cursor feedback on 3D stations & character
     raycaster.setFromCamera(ndc, camera);
     const overChar = raycaster.intersectObject(charHitCylinder, false).length > 0;
     const overSt = !overChar && raycaster.intersectObjects(interactiveTargets, false).length > 0;
@@ -1696,12 +1753,9 @@
     if (state.draggingChar) {
       state.draggingChar = false;
       container.classList.remove('is-grabbing');
-      const snapKey = findNearestStation3D(state.pos, 1.45);
-      if (snapKey) {
-        goToStation3D(snapKey, true, false);
-      } else {
-        state.mode = 'perform';
-      }
+      const snapKey = findNearestStation3D(state.pos, 1.48);
+      if (snapKey) goToStation3D(snapKey, true, false);
+      else state.mode = 'perform';
       state.hoverStation = null;
       return;
     }
@@ -1709,32 +1763,25 @@
     if (state.orbitingCam) {
       state.orbitingCam = false;
       if (!state.ptrMoved) {
-        // Clean 3D Click/Tap: Check 3D furniture first, then 3D hardwood floor!
         setNdcFromEvent(e);
         raycaster.setFromCamera(ndc, camera);
         const hits = raycaster.intersectObjects(interactiveTargets, false);
         if (hits.length > 0 && hits[0].object.userData.stationKey) {
           stopAutoTour();
-          const clickedKey = hits[0].object.userData.stationKey;
-          if (clickedKey === state.station && state.mode === 'perform') {
+          const ck = hits[0].object.userData.stationKey;
+          if (ck === state.station && state.mode === 'perform') {
             state.signatureTimer = 2.6;
-            play3DSfx(clickedKey);
+            play3DSfx(ck);
           } else {
-            goToStation3D(clickedKey, true, false);
+            goToStation3D(ck, true, false);
           }
           return;
         }
         if (raycaster.ray.intersectPlane(floorPlane, hitPoint)) {
           const nearKey = findNearestStation3D(hitPoint, 1.15);
           stopAutoTour();
-          if (nearKey) {
-            goToStation3D(nearKey, true, false);
-          } else if (
-            hitPoint.x >= -4.6 &&
-            hitPoint.x <= 4.3 &&
-            hitPoint.z >= -2.6 &&
-            hitPoint.z <= 3.3
-          ) {
+          if (nearKey) goToStation3D(nearKey, true, false);
+          else if (hitPoint.x >= -4.6 && hitPoint.x <= 4.3 && hitPoint.z >= -2.5 && hitPoint.z <= 3.3) {
             state.targetPos.set(hitPoint.x, 0, hitPoint.z);
             state.mode = 'walk';
             $('#pstudioTapHint')?.classList.add('is-dimmed');
@@ -1746,19 +1793,17 @@
   container.addEventListener('pointerup', onPointerRelease);
   container.addEventListener('pointercancel', onPointerRelease);
 
-  // Smooth Mouse-Wheel Zoom (only when hovering with Ctrl/Alt or non-scrolling focus, or clamp politely)
   container.addEventListener(
     'wheel',
     (e) => {
-      if (!state.followCam || e.ctrlKey) {
+      if (state.camMode === 'free' || e.ctrlKey) {
         e.preventDefault();
-        state.orbitDist = Math.max(3.2, Math.min(10.5, state.orbitDist + e.deltaY * 0.004));
+        state.orbitDist = Math.max(2.9, Math.min(10.5, state.orbitDist + e.deltaY * 0.004));
       }
     },
     { passive: false }
   );
 
-  // Third-Person GTA WASD / Arrow Keys Movement!
   const keys = new Set();
   container.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
@@ -1775,7 +1820,7 @@
   });
   container.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 
-  /* ---------------- 10. BIOMECHANICAL 3D SKELETAL ANIMATION & RENDER LOOP ---------------- */
+  /* ---------------- 10. SMOOTH EXPONENTIAL BONE BLENDING & GTA MINI-RADAR LOOP ---------------- */
   function resize3D() {
     const r = container.getBoundingClientRect();
     if (r.width < 20 || r.height < 20) return;
@@ -1788,28 +1833,70 @@
   addEventListener('resize', resize3D, { passive: true });
   if ('ResizeObserver' in window) new ResizeObserver(resize3D).observe(container);
 
+  function damp(cur, target, lambda, dt) {
+    return cur + (target - cur) * (1 - Math.exp(-lambda * dt));
+  }
+
+  function dampEuler(rot, tx, ty, tz, lambda, dt) {
+    const f = 1 - Math.exp(-lambda * dt);
+    rot.x += (tx - rot.x) * f;
+    rot.y += (ty - rot.y) * f;
+    rot.z += (tz - rot.z) * f;
+  }
+
   function lerpAngle(a, b, t) {
     let diff = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
     if (diff < -Math.PI) diff += Math.PI * 2;
     return a + diff * t;
   }
 
-  function resetPoseNeutral() {
-    char.hips.position.set(0, 0.84, 0);
-    char.hips.rotation.set(0, 0, 0);
-    char.spine.rotation.set(0, 0, 0);
-    char.neckGroup.rotation.set(0, 0, 0);
-    char.tiePivot.rotation.set(0, 0, 0);
-    char.armL.shoulder.rotation.set(0, 0, 0.08);
-    char.armL.elbow.rotation.set(0, 0, 0);
-    char.armR.shoulder.rotation.set(0, 0, -0.08);
-    char.armR.elbow.rotation.set(0, 0, 0);
-    char.legL.hip.rotation.set(0, 0, 0);
-    char.legL.knee.rotation.set(0, 0, 0);
-    char.legL.ankle.rotation.set(0, 0, 0);
-    char.legR.hip.rotation.set(0, 0, 0);
-    char.legR.knee.rotation.set(0, 0, 0);
-    char.legR.ankle.rotation.set(0, 0, 0);
+  function drawMiniRadar() {
+    if (!rctx) return;
+    rctx.clearRect(0, 0, 112, 84);
+    rctx.fillStyle = 'rgba(11, 26, 48, 0.80)';
+    rctx.fillRect(0, 0, 112, 84);
+
+    // Subtle radar grid
+    rctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+    rctx.lineWidth = 1;
+    rctx.strokeRect(4, 4, 104, 76);
+    rctx.beginPath();
+    rctx.moveTo(56, 4); rctx.lineTo(56, 80);
+    rctx.moveTo(4, 42); rctx.lineTo(108, 42);
+    rctx.stroke();
+
+    // 7 Station blips
+    STATION_KEYS.forEach((k) => {
+      const st = STATIONS[k];
+      const bx = ((st.objPos.x / 10.6) + 0.5) * 112;
+      const by = ((st.objPos.z / 7.8) + 0.5) * 84;
+      const isAct = state.station === k;
+      rctx.fillStyle = st.hex;
+      rctx.beginPath();
+      rctx.arc(bx, by, isAct ? 4.2 : 2.8, 0, Math.PI * 2);
+      rctx.fill();
+      if (isAct) {
+        rctx.strokeStyle = '#FFFFFF';
+        rctx.lineWidth = 1.2;
+        rctx.stroke();
+      }
+    });
+
+    // Live GTA Player Directional Arrow!
+    const px = ((state.pos.x / 10.6) + 0.5) * 112;
+    const py = ((state.pos.z / 7.8) + 0.5) * 84;
+    rctx.save();
+    rctx.translate(px, py);
+    rctx.rotate(Math.PI - state.yaw);
+    rctx.fillStyle = '#FFFFFF';
+    rctx.beginPath();
+    rctx.moveTo(0, -6);
+    rctx.lineTo(4.2, 4.5);
+    rctx.lineTo(0, 2.2);
+    rctx.lineTo(-4.2, 4.5);
+    rctx.closePath();
+    rctx.fill();
+    rctx.restore();
   }
 
   let clockPrev = performance.now();
@@ -1825,28 +1912,37 @@
     elapsed += dt;
     if (state.signatureTimer > 0) state.signatureTimer = Math.max(0, state.signatureTimer - dt);
 
-    // 1. Third-Person WASD / Waypoint Navigation
-    let moveVecX = 0;
-    let moveVecZ = 0;
+    // Inertial camera orbit coasting
+    if (!state.orbitingCam) {
+      state.orbitYaw += state.orbitYawVel;
+      state.orbitPitch = Math.max(0.16, Math.min(1.12, state.orbitPitch + state.orbitPitchVel));
+      state.orbitYawVel *= Math.exp(-7.5 * dt);
+      state.orbitPitchVel *= Math.exp(-7.5 * dt);
+    }
+
+    // 1. Third-Person WASD + Shift Sprint & Waypoint Navigation
+    state.sprinting = false;
     if (keys.size > 0 && !state.draggingChar) {
       const fwdX = -Math.sin(state.orbitYaw);
       const fwdZ = -Math.cos(state.orbitYaw);
       const rightX = Math.cos(state.orbitYaw);
       const rightZ = -Math.sin(state.orbitYaw);
-      if (keys.has('w') || keys.has('arrowup')) { moveVecX += fwdX; moveVecZ += fwdZ; }
-      if (keys.has('s') || keys.has('arrowdown')) { moveVecX -= fwdX; moveVecZ -= fwdZ; }
-      if (keys.has('d') || keys.has('arrowright')) { moveVecX += rightX; moveVecZ += rightZ; }
-      if (keys.has('a') || keys.has('arrowleft')) { moveVecX -= rightX; moveVecZ -= rightZ; }
-      const len = Math.hypot(moveVecX, moveVecZ);
+      let mx = 0, mz = 0;
+      if (keys.has('w') || keys.has('arrowup')) { mx += fwdX; mz += fwdZ; }
+      if (keys.has('s') || keys.has('arrowdown')) { mx -= fwdX; mz -= fwdZ; }
+      if (keys.has('d') || keys.has('arrowright')) { mx += rightX; mz += rightZ; }
+      if (keys.has('a') || keys.has('arrowleft')) { mx -= rightX; mz -= rightZ; }
+      const len = Math.hypot(mx, mz);
       if (len > 0.01) {
-        const sprint = keys.has('shift') ? 3.5 : 2.35;
-        state.pos.x = Math.max(-4.5, Math.min(4.2, state.pos.x + (moveVecX / len) * sprint * dt));
-        state.pos.z = Math.max(-2.5, Math.min(3.2, state.pos.z + (moveVecZ / len) * sprint * dt));
+        state.sprinting = keys.has('shift');
+        const spd = state.sprinting ? 3.55 : 2.35;
+        state.pos.x = Math.max(-4.5, Math.min(4.2, state.pos.x + (mx / len) * spd * dt));
+        state.pos.z = Math.max(-2.45, Math.min(3.2, state.pos.z + (mz / len) * spd * dt));
         state.targetPos.copy(state.pos);
-        state.targetYaw = Math.atan2(moveVecX, moveVecZ);
+        state.targetYaw = Math.atan2(mx, mz);
         state.mode = 'walk';
-        state.speed = sprint;
-        const near = findNearestStation3D(state.pos, 0.78);
+        state.speed = spd;
+        const near = findNearestStation3D(state.pos, 0.80);
         if (near && near !== state.station) updateStationHud(near, true);
       } else if (state.mode === 'walk') {
         state.mode = 'perform';
@@ -1855,8 +1951,8 @@
       const dx = state.targetPos.x - state.pos.x;
       const dz = state.targetPos.z - state.pos.z;
       const dist = Math.hypot(dx, dz);
-      if (dist > 0.06) {
-        const walkSpd = Math.min(2.65, Math.max(1.25, dist * 1.9));
+      if (dist > 0.05) {
+        const walkSpd = Math.min(2.75, Math.max(1.20, dist * 1.95));
         const step = Math.min(dist, walkSpd * dt);
         state.pos.x += (dx / dist) * step;
         state.pos.z += (dz / dist) * step;
@@ -1865,9 +1961,7 @@
       } else {
         state.pos.copy(state.targetPos);
         const st = STATIONS[state.station];
-        if (st) {
-          state.targetYaw = Math.atan2(st.lookAt.x - st.standPos.x, st.lookAt.z - st.standPos.z);
-        }
+        if (st) state.targetYaw = Math.atan2(st.lookAt.x - st.standPos.x, st.lookAt.z - st.standPos.z);
         state.mode = 'perform';
         state.speed = 0;
       }
@@ -1875,11 +1969,20 @@
       state.speed = 0;
     }
 
-    state.yaw = lerpAngle(state.yaw, state.targetYaw, Math.min(1, dt * 11));
+    // Smooth GTA Dynamic FOV Kick on Sprint!
+    const targetFov = state.sprinting ? 43.5 : 38.0;
+    if (Math.abs(camera.fov - targetFov) > 0.05) {
+      camera.fov = damp(camera.fov, targetFov, 7, dt);
+      camera.updateProjectionMatrix();
+    }
+
+    const prevYaw = state.yaw;
+    state.yaw = lerpAngle(state.yaw, state.targetYaw, 1 - Math.exp(-10.5 * dt));
+    const turnLead = Math.max(-0.35, Math.min(0.35, (state.targetYaw - prevYaw) * 0.45));
     char.root.position.copy(state.pos);
     char.root.rotation.y = state.yaw;
 
-    // 2. Toggle Station-Specific Props with 100% Physical Consistency
+    // 2. Physical Prop Ownership
     const atGuitar = state.mode === 'perform' && state.station === 'guitar';
     char.heldGuitar.visible = atGuitar;
     standGuitarMesh.visible = !atGuitar;
@@ -1889,158 +1992,135 @@
     char.tabletProp.visible = state.mode === 'perform' && state.station === 'bidesk';
     holoBarsGroup.visible = state.station === 'bidesk';
 
-    // 3. Biomechanical 3D Skeletal Articulation
-    resetPoseNeutral();
+    // 3. Smooth Exponential Skeletal Pose Targets (Zero 1-frame snaps!)
     const sig = state.signatureTimer > 0 ? 1.55 : 1.0;
+    const blinkNow = (elapsed % 4.3) > 4.16;
+    char.eyelids.forEach((l) => { l.visible = blinkNow; });
 
-    // Natural eye blink every ~4.2s
-    const blinkPhase = elapsed % 4.2;
-    const lidScale = blinkPhase > 4.04 ? 1.0 : 0.08;
-    char.eyelids.forEach((l) => { l.scale.y = lidScale; });
+    let hipY = 0.85, hipRX = 0, hipRY = 0, hipRZ = 0;
+    let spRX = 0, spRY = 0, spRZ = 0;
+    let nkRX = 0, nkRY = turnLead, nkRZ = 0;
+    let tieRX = 0;
+    let alSX = 0, alSY = 0, alSZ = 0.09, alEX = -0.10, alEY = 0;
+    let arSX = 0, arSY = 0, arSZ = -0.09, arEX = -0.10, arEY = 0;
+    let llHX = 0, llHZ = 0, llKX = 0, llAX = 0;
+    let rlHX = 0, rlHZ = 0, rlKX = 0, rlAX = 0;
 
     if (state.mode === 'walk' || state.mode === 'drag') {
-      // Smooth Third-Person GTA Biomechanical Stride Cycle!
-      const freq = state.mode === 'drag' ? 10.5 : 8.6;
+      const freq = state.sprinting ? 12.2 : state.mode === 'drag' ? 10.2 : 8.5;
       const ph = elapsed * freq;
-      const stride = state.mode === 'drag' ? 0.42 : 0.58;
+      const stride = state.sprinting ? 0.72 : state.mode === 'drag' ? 0.42 : 0.56;
 
-      char.hips.position.y = 0.84 - Math.abs(Math.cos(ph)) * 0.032;
-      char.hips.rotation.y = Math.sin(ph) * 0.08;
-      char.hips.rotation.z = Math.cos(ph) * 0.035;
-      char.spine.rotation.x = 0.07; // Subtle athletic forward momentum lean
-      char.spine.rotation.y = -Math.sin(ph) * 0.09;
-      char.tiePivot.rotation.x = -0.10 - Math.abs(Math.sin(ph)) * 0.08;
+      hipY = 0.85 - Math.abs(Math.cos(ph)) * (state.sprinting ? 0.045 : 0.030);
+      hipRY = Math.sin(ph) * 0.08;
+      hipRZ = Math.cos(ph) * 0.036;
+      spRX = state.sprinting ? 0.14 : 0.07;
+      spRY = -Math.sin(ph) * 0.09;
+      tieRX = -0.10 - Math.abs(Math.sin(ph)) * 0.08;
 
-      // Left & Right Leg Hip + Knee + Ankle Heel-to-Toe Articulation
-      char.legL.hip.rotation.x = -Math.sin(ph) * stride;
-      char.legL.knee.rotation.x = Math.max(0, Math.sin(ph + 0.7)) * stride * 1.28;
-      char.legL.ankle.rotation.x = -Math.sin(ph) * 0.18;
+      llHX = -Math.sin(ph) * stride;
+      llKX = Math.max(0, Math.sin(ph + 0.7)) * stride * 1.28;
+      llAX = -Math.sin(ph) * 0.18;
 
-      char.legR.hip.rotation.x = Math.sin(ph) * stride;
-      char.legR.knee.rotation.x = Math.max(0, -Math.sin(ph + 0.7)) * stride * 1.28;
-      char.legR.ankle.rotation.x = Math.sin(ph) * 0.18;
+      rlHX = Math.sin(ph) * stride;
+      rlKX = Math.max(0, -Math.sin(ph + 0.7)) * stride * 1.28;
+      rlAX = Math.sin(ph) * 0.18;
 
-      // Natural Counter-Swinging Arms with Bent Elbows
-      char.armL.shoulder.rotation.x = Math.sin(ph) * stride * 0.75;
-      char.armL.elbow.rotation.x = -0.28 - Math.max(0, -Math.sin(ph)) * 0.25;
-      char.armR.shoulder.rotation.x = -Math.sin(ph) * stride * 0.75;
-      char.armR.elbow.rotation.x = -0.28 - Math.max(0, Math.sin(ph)) * 0.25;
+      alSX = Math.sin(ph) * stride * 0.75;
+      alEX = -0.32 - Math.max(0, -Math.sin(ph)) * 0.28;
+      arSX = -Math.sin(ph) * stride * 0.75;
+      arEX = -0.32 - Math.max(0, Math.sin(ph)) * 0.28;
     } else {
-      // 7 Physically Aligned 3D Station Animations!
-      const breath = Math.sin(elapsed * 2.1) * 0.012;
-      char.hips.position.y = 0.84 + breath * 0.4;
+      const breath = Math.sin(elapsed * 2.1) * 0.008;
+      hipY = 0.85 + breath;
 
       if (state.station === 'piano') {
-        // Poised over the 88-key bed; forearms & wrists articulate smoothly across bass & treble octaves
-        char.spine.rotation.x = 0.12 + Math.sin(elapsed * 2.4 * sig) * 0.04;
-        char.neckGroup.rotation.x = 0.18;
-        char.neckGroup.rotation.z = Math.sin(elapsed * 1.7 * sig) * 0.08;
-        char.legL.knee.rotation.x = 0.10;
-        char.legR.knee.rotation.x = 0.10;
-        char.hips.position.y = 0.825;
-
-        char.armL.shoulder.rotation.set(-0.68, 0.14 + Math.sin(elapsed * 2.2 * sig) * 0.14, 0.10);
-        char.armL.elbow.rotation.x = -0.78 + Math.sin(elapsed * 11 * sig) * 0.11;
-        char.armR.shoulder.rotation.set(-0.68, -0.14 + Math.cos(elapsed * 2.5 * sig) * 0.16, -0.10);
-        char.armR.elbow.rotation.x = -0.78 + Math.cos(elapsed * 12.5 * sig) * 0.12;
-
-        // Depress corresponding 3D piano keys!
+        spRX = 0.12 + Math.sin(elapsed * 2.4 * sig) * 0.038;
+        nkRX = 0.16;
+        nkRZ = Math.sin(elapsed * 1.7 * sig) * 0.08;
+        llKX = 0.08; rlKX = 0.08;
+        hipY = 0.835;
+        alSX = -0.68; alSY = 0.14 + Math.sin(elapsed * 2.2 * sig) * 0.14; alSZ = 0.10;
+        alEX = -0.78 + Math.sin(elapsed * 11 * sig) * 0.11;
+        arSX = -0.68; arSY = -0.14 + Math.cos(elapsed * 2.5 * sig) * 0.16; arSZ = -0.10;
+        arEX = -0.78 + Math.cos(elapsed * 12.5 * sig) * 0.12;
         pianoKeys3D.forEach((k, idx) => {
-          const hit = Math.sin(elapsed * 8 * sig + idx * 0.9) > 0.72;
-          k.position.y = hit ? 0.824 : 0.835;
+          k.position.y = Math.sin(elapsed * 8 * sig + idx * 0.9) > 0.70 ? 0.823 : 0.835;
         });
       } else if (state.station === 'guitar') {
-        // Holding 3D acoustic guitar on chest: Left hand frets neck; Right forearm strums strings!
-        char.hips.rotation.y = -0.12;
-        char.spine.rotation.z = Math.sin(elapsed * 2.8 * sig) * 0.045;
-        char.neckGroup.rotation.x = 0.10 + Math.sin(elapsed * 5.6 * sig) * 0.05;
-        char.legL.hip.rotation.z = -0.06;
-        char.legR.hip.rotation.z = 0.08;
-
-        // Left arm reaches across to support & fret the guitar neck
-        char.armL.shoulder.rotation.set(-0.78, -0.34 + Math.sin(elapsed * 1.8) * 0.10, 0.22);
-        char.armL.elbow.rotation.set(-0.92, 0.25, 0);
-
-        // Right arm pivots over guitar bout & strums cleanly across strings
+        hipRY = -0.10;
+        spRZ = Math.sin(elapsed * 2.8 * sig) * 0.042;
+        nkRX = 0.08 + Math.sin(elapsed * 5.6 * sig) * 0.045;
+        llHZ = -0.05; rlHZ = 0.07;
+        alSX = -0.76; alSY = -0.34 + Math.sin(elapsed * 1.8) * 0.10; alSZ = 0.20;
+        alEX = -0.90; alEY = 0.24;
         const strum = Math.sin(elapsed * 9.5 * sig);
-        char.armR.shoulder.rotation.set(-0.52 + strum * 0.10, 0.36, -0.22);
-        char.armR.elbow.rotation.set(-0.95 + strum * 0.26, -0.35, 0);
+        arSX = -0.50 + strum * 0.10; arSY = 0.34; arSZ = -0.20;
+        arEX = -0.92 + strum * 0.25; arEY = -0.32;
       } else if (state.station === 'whiteboard') {
-        // Sketching strategy diagrams directly onto the 3D whiteboard surface!
-        const writeCycle = elapsed % 5.5;
-        if (writeCycle < 3.7) {
-          char.spine.rotation.y = Math.sin(elapsed * 2.2) * 0.08;
-          char.neckGroup.rotation.x = -0.08;
-          char.armL.shoulder.rotation.set(-0.25, 0.18, 0.14);
-          char.armL.elbow.rotation.x = -0.85;
-          char.armR.shoulder.rotation.set(
-            -1.18 + Math.sin(elapsed * 4.8 * sig) * 0.18,
-            -0.12 + Math.cos(elapsed * 3.4 * sig) * 0.22,
-            -0.12
-          );
-          char.armR.elbow.rotation.x = -0.42 + Math.sin(elapsed * 6.0) * 0.12;
+        const wc = elapsed % 5.6;
+        if (wc < 3.8) {
+          spRY = Math.sin(elapsed * 2.2) * 0.08;
+          nkRX = -0.07;
+          alSX = -0.24; alSY = 0.16; alSZ = 0.12; alEX = -0.82;
+          arSX = -1.16 + Math.sin(elapsed * 4.8 * sig) * 0.18;
+          arSY = -0.12 + Math.cos(elapsed * 3.4 * sig) * 0.22;
+          arSZ = -0.10;
+          arEX = -0.42 + Math.sin(elapsed * 6.0) * 0.12;
         } else {
-          // Thoughtful executive pause — hand to chin reviewing the funnel
-          char.neckGroup.rotation.x = -0.12;
-          char.neckGroup.rotation.y = 0.10;
-          char.armR.shoulder.rotation.set(-0.95, 0.25, -0.15);
-          char.armR.elbow.rotation.x = -1.35;
+          nkRX = -0.10; nkRY = 0.14;
+          arSX = -0.94; arSY = 0.24; arSZ = -0.14; arEX = -1.32;
         }
         updateWhiteboardCanvas(elapsed, true);
       } else if (state.station === 'aquarium') {
-        // Left hand holds pellet tin; Right hand reaches up over tank rim sprinkling pellets
-        char.spine.rotation.x = 0.05;
-        char.neckGroup.rotation.x = -0.08;
-        char.armL.shoulder.rotation.set(-0.48, 0.22, 0.12);
-        char.armL.elbow.rotation.x = -0.92;
-
-        const sprinkle = Math.sin(elapsed * 8.5 * sig);
-        char.armR.shoulder.rotation.set(-1.26 + sprinkle * 0.08, -0.16, -0.10);
-        char.armR.elbow.rotation.x = -0.36 + sprinkle * 0.12;
+        spRX = 0.04; nkRX = -0.06;
+        alSX = -0.46; alSY = 0.20; alSZ = 0.12; alEX = -0.90;
+        const sp = Math.sin(elapsed * 8.5 * sig);
+        arSX = -1.24 + sp * 0.08; arSY = -0.16; arSZ = -0.10; arEX = -0.36 + sp * 0.12;
       } else if (state.station === 'camera') {
-        // Operating fluid-head 4K cinema camera: hands pan cameraHeadGroup in exact sync!
-        const panWave = Math.sin(elapsed * 1.15 * sig) * 0.28;
-        cameraHeadGroup.rotation.y = -0.65 + panWave;
-        char.spine.rotation.x = 0.14;
-        char.spine.rotation.y = panWave * 0.45;
-        char.neckGroup.rotation.x = 0.10;
-        char.armL.shoulder.rotation.set(-0.88, -0.15 + panWave * 0.3, 0.12);
-        char.armL.elbow.rotation.x = -0.56;
-        char.armR.shoulder.rotation.set(-0.76, 0.12 + panWave * 0.3, -0.12);
-        char.armR.elbow.rotation.x = -0.64;
+        const pan = Math.sin(elapsed * 1.15 * sig) * 0.28;
+        cameraHeadGroup.rotation.y = -0.65 + pan;
+        spRX = 0.13; spRY = pan * 0.45; nkRX = 0.08;
+        alSX = -0.86; alSY = -0.14 + pan * 0.28; alSZ = 0.12; alEX = -0.54;
+        arSX = -0.74; arSY = 0.12 + pan * 0.28; arSZ = -0.12; arEX = -0.62;
       } else if (state.station === 'editing') {
-        // Wearing 3D headphones at MacBook Pro; keyboard shortcuts + periodic calm espresso sip!
-        const sipCycle = elapsed % 6.4;
-        char.spine.rotation.x = 0.14;
-        char.neckGroup.rotation.x = 0.18 + Math.sin(elapsed * 3.2) * 0.03;
-        char.armL.shoulder.rotation.set(-0.62, 0.16, 0.08);
-        char.armL.elbow.rotation.x = -0.86 + Math.sin(elapsed * 13 * sig) * 0.06;
-
-        if (sipCycle > 4.7 && sipCycle < 6.0) {
+        const sip = elapsed % 6.4;
+        spRX = 0.13; nkRX = 0.15 + Math.sin(elapsed * 3.2) * 0.03;
+        alSX = -0.60; alSY = 0.16; alSZ = 0.08; alEX = -0.86 + Math.sin(elapsed * 13 * sig) * 0.06;
+        if (sip > 4.7 && sip < 6.0) {
           deskCoffeeMug.visible = false;
-          char.armR.shoulder.rotation.set(-1.05, 0.26, -0.12);
-          char.armR.elbow.rotation.x = -1.28;
-          char.neckGroup.rotation.x = -0.06;
+          arSX = -1.04; arSY = 0.24; arSZ = -0.12; arEX = -1.28; nkRX = -0.05;
         } else {
           deskCoffeeMug.visible = true;
-          char.armR.shoulder.rotation.set(-0.60, -0.14 + Math.sin(elapsed * 2.4) * 0.08, -0.08);
-          char.armR.elbow.rotation.x = -0.84;
+          arSX = -0.58; arSY = -0.14 + Math.sin(elapsed * 2.4) * 0.08; arSZ = -0.08; arEX = -0.84;
         }
       } else if (state.station === 'bidesk') {
-        // Executive BI presentation: tablet in left hand, smooth gesture toward 3D holographic bars!
-        char.neckGroup.rotation.y = Math.sin(elapsed * 1.3) * 0.16;
-        char.armL.shoulder.rotation.set(-0.52, 0.22, 0.12);
-        char.armL.elbow.rotation.x = -0.98;
-        char.armR.shoulder.rotation.set(
-          -0.84 + Math.sin(elapsed * 2.2 * sig) * 0.18,
-          -0.28 + Math.cos(elapsed * 1.8) * 0.16,
-          -0.18
-        );
-        char.armR.elbow.rotation.x = -0.48;
+        nkRY = Math.sin(elapsed * 1.3) * 0.18;
+        alSX = -0.50; alSY = 0.22; alSZ = 0.12; alEX = -0.96;
+        arSX = -0.82 + Math.sin(elapsed * 2.2 * sig) * 0.18;
+        arSY = -0.26 + Math.cos(elapsed * 1.8) * 0.16;
+        arSZ = -0.16; arEX = -0.46;
       }
     }
 
-    // 4. Update 3D Aquarium Fishes, Pellets, Hologram Bars, Floor Beacons & Screens
+    const blendSpd = state.mode === 'walk' ? 16 : 11;
+    char.hips.position.y = damp(char.hips.position.y, hipY, blendSpd, dt);
+    dampEuler(char.hips.rotation, hipRX, hipRY, hipRZ, blendSpd, dt);
+    dampEuler(char.spine.rotation, spRX, spRY, spRZ, blendSpd, dt);
+    dampEuler(char.neckGroup.rotation, nkRX, nkRY, nkRZ, blendSpd, dt);
+    char.tiePivot.rotation.x = damp(char.tiePivot.rotation.x, tieRX, blendSpd, dt);
+    dampEuler(char.armL.shoulder.rotation, alSX, alSY, alSZ, blendSpd, dt);
+    dampEuler(char.armL.elbow.rotation, alEX, alEY, 0, blendSpd, dt);
+    dampEuler(char.armR.shoulder.rotation, arSX, arSY, arSZ, blendSpd, dt);
+    dampEuler(char.armR.elbow.rotation, arEX, arEY, 0, blendSpd, dt);
+    dampEuler(char.legL.hip.rotation, llHX, 0, llHZ, blendSpd, dt);
+    char.legL.knee.rotation.x = damp(char.legL.knee.rotation.x, llKX, blendSpd, dt);
+    char.legL.ankle.rotation.x = damp(char.legL.ankle.rotation.x, llAX, blendSpd, dt);
+    dampEuler(char.legR.hip.rotation, rlHX, 0, rlHZ, blendSpd, dt);
+    char.legR.knee.rotation.x = damp(char.legR.knee.rotation.x, rlKX, blendSpd, dt);
+    char.legR.ankle.rotation.x = damp(char.legR.ankle.rotation.x, rlAX, blendSpd, dt);
+
+    // 4. Update 3D Aquarium Fishes, Pellets, Dust Motes, Harmonic Rings, Holo Bars & Screens
     const feedingNow = state.mode === 'perform' && state.station === 'aquarium';
     fishes3D.forEach((f, idx) => {
       f.group.position.x += f.vx * (feedingNow ? 1.75 : 1.0) * dt;
@@ -2051,7 +2131,6 @@
       f.group.position.y += (ty - f.group.position.y) * 0.06 + Math.sin(elapsed * 2.4 + f.phase) * 0.0015;
       f.tail.rotation.y = Math.sin(elapsed * 11 + f.phase) * 0.42;
     });
-
     pellets3D.forEach((p, idx) => {
       p.visible = feedingNow;
       if (feedingNow) {
@@ -2060,25 +2139,23 @@
       }
     });
 
-    // Subtle 3D Rising Harmonic Rings when playing Yamaha Piano or Acoustic Guitar
+    dustPoints.rotation.y = elapsed * 0.025;
+
     const playingMusic = state.mode === 'perform' && (state.station === 'piano' || state.station === 'guitar');
     musicAuraRings.forEach((mr, idx) => {
-      if (!playingMusic) {
-        mr.material.opacity = 0;
-        return;
-      }
+      if (!playingMusic) { mr.material.opacity = 0; return; }
       const prog = (elapsed * 0.65 + idx * 0.33) % 1;
       const srcPos = state.station === 'piano' ? STATIONS.piano.objPos : state.pos;
-      mr.position.set(srcPos.x, 0.95 + prog * 0.85, srcPos.z);
-      mr.scale.setScalar(0.65 + prog * 1.45);
+      mr.position.set(srcPos.x, 0.96 + prog * 0.88, srcPos.z);
+      mr.scale.setScalar(0.65 + prog * 1.48);
       mr.material.color.setHex(state.station === 'piano' ? 0x22b8cf : 0xf59e0b);
-      mr.material.opacity = (1 - prog) * 0.52;
+      mr.material.opacity = (1 - prog) * 0.50;
     });
 
     holoBars.forEach((b, idx) => {
-      const hScale = 0.55 + 0.65 * Math.abs(Math.sin(elapsed * 2.1 + idx * 0.8));
-      b.scale.y = hScale;
-      b.position.y = 0.13 * hScale;
+      const hs = 0.55 + 0.65 * Math.abs(Math.sin(elapsed * 2.1 + idx * 0.8));
+      b.scale.y = hs;
+      b.position.y = 0.13 * hs;
     });
 
     STATION_KEYS.forEach((k, idx) => {
@@ -2087,7 +2164,7 @@
       const isAct = !state.draggingChar && state.station === k;
       const pulse = 1 + Math.sin(elapsed * 3.2 + idx) * 0.07;
       r.scale.setScalar(isHover ? 1.25 * pulse : isAct ? 1.08 * pulse : 0.88);
-      r.material.opacity = isHover ? 0.88 : isAct ? 0.58 : 0.24;
+      r.material.opacity = isHover ? 0.88 : isAct ? 0.58 : 0.22;
     });
 
     dragRing.position.set(state.pos.x, 0.012, state.pos.z);
@@ -2095,48 +2172,67 @@
 
     if (Math.floor(elapsed * 20) % 2 === 0) updateScreens(elapsed);
 
-    // 5. Smooth GTA Third-Person Follow Cam / 360° Free Orbit Camera Update
-    if (state.followCam && !state.orbitingCam) {
+    // 5. Critically-Damped Spring GTA Camera Engine (Chase / Rockstar Orbit / 360° Free Cam)
+    const camSpring = 1 - Math.exp(-4.6 * dt);
+    if (state.camMode === 'chase' && !state.orbitingCam) {
       const st = STATIONS[state.station] || STATIONS.aquarium;
       if (state.mode === 'perform') {
         const desiredLook = new THREE.Vector3(
-          (state.pos.x + st.lookAt.x) * 0.5,
-          1.12,
-          (state.pos.z + st.lookAt.z) * 0.5
+          state.pos.x * 0.68 + st.lookAt.x * 0.32,
+          1.36,
+          state.pos.z * 0.68 + st.lookAt.z * 0.32
         );
-        state.camLook.lerp(desiredLook, Math.min(1, dt * 3.8));
+        state.camLook.lerp(desiredLook, camSpring);
         const desiredCam = new THREE.Vector3(
-          state.pos.x + st.camOffset.x + Math.sin(state.orbitYaw) * 0.35,
-          st.camOffset.y,
+          state.pos.x + st.camOffset.x + Math.sin(elapsed * 0.45) * 0.14,
+          st.camOffset.y + Math.cos(elapsed * 0.35) * 0.05,
           state.pos.z + st.camOffset.z
         );
-        camera.position.lerp(desiredCam, Math.min(1, dt * 3.2));
+        camera.position.lerp(desiredCam, camSpring * 0.88);
       } else {
-        // Smooth GTA chase tracking behind/above Isayat as he walks through the studio
-        const desiredLook = new THREE.Vector3(state.pos.x, 1.08, state.pos.z);
-        state.camLook.lerp(desiredLook, Math.min(1, dt * 6.0));
+        // Authentic GTA Over-The-Shoulder Third-Person Chase Camera!
+        const desiredLook = new THREE.Vector3(state.pos.x, 1.18, state.pos.z);
+        state.camLook.lerp(desiredLook, 1 - Math.exp(-7.5 * dt));
+        const behindDist = state.sprinting ? 3.85 : 3.45;
         const desiredCam = new THREE.Vector3(
-          state.pos.x + Math.sin(state.orbitYaw) * 4.8,
-          2.65,
-          state.pos.z + Math.cos(state.orbitYaw) * 4.8
+          state.pos.x - Math.sin(state.yaw) * behindDist + Math.cos(state.yaw) * 0.55,
+          2.12,
+          state.pos.z - Math.cos(state.yaw) * behindDist - Math.sin(state.yaw) * 0.55
         );
-        camera.position.lerp(desiredCam, Math.min(1, dt * 4.5));
+        camera.position.lerp(desiredCam, 1 - Math.exp(-5.4 * dt));
       }
       camera.lookAt(state.camLook);
-    } else {
-      // Full 360° Architectural Free Orbit around Studio / Character
-      const targetCenter = state.followCam
-        ? new THREE.Vector3(state.pos.x, 1.05, state.pos.z)
-        : new THREE.Vector3(0, 0.95, -0.2);
-      state.camLook.lerp(targetCenter, Math.min(1, dt * 6.5));
+    } else if (state.camMode === 'cinematic' && !state.orbitingCam) {
+      // Smooth Rockstar-Trailer Cinematic 360° Orbit around Isayat!
+      state.orbitYaw += dt * 0.36;
+      const targetCenter = new THREE.Vector3(state.pos.x, 1.16, state.pos.z);
+      state.camLook.lerp(targetCenter, camSpring);
       const horiz = Math.cos(state.orbitPitch) * state.orbitDist;
-      const cx = state.camLook.x + Math.sin(state.orbitYaw) * horiz;
-      const cy = Math.max(0.85, state.camLook.y + Math.sin(state.orbitPitch) * state.orbitDist);
-      const cz = state.camLook.z + Math.cos(state.orbitYaw) * horiz;
-      camera.position.set(cx, cy, cz);
+      camera.position.lerp(
+        new THREE.Vector3(
+          state.camLook.x + Math.sin(state.orbitYaw) * horiz,
+          Math.max(0.95, state.camLook.y + Math.sin(state.orbitPitch) * state.orbitDist),
+          state.camLook.z + Math.cos(state.orbitYaw) * horiz
+        ),
+        1 - Math.exp(-6.0 * dt)
+      );
+      camera.lookAt(state.camLook);
+    } else {
+      const targetCenter =
+        state.camMode === 'free'
+          ? new THREE.Vector3(0, 0.95, -0.25)
+          : new THREE.Vector3(state.pos.x, 1.15, state.pos.z);
+      state.camLook.lerp(targetCenter, 1 - Math.exp(-7.5 * dt));
+      const horiz = Math.cos(state.orbitPitch) * state.orbitDist;
+      camera.position.set(
+        state.camLook.x + Math.sin(state.orbitYaw) * horiz,
+        Math.max(0.85, state.camLook.y + Math.sin(state.orbitPitch) * state.orbitDist),
+        state.camLook.z + Math.cos(state.orbitYaw) * horiz
+      );
       camera.lookAt(state.camLook);
     }
 
+    drawMiniRadar();
     renderer.render(scene, camera);
     requestAnimationFrame(animate3D);
   }

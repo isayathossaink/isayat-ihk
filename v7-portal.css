@@ -2024,37 +2024,37 @@ body:not(.multipage-mode) .page-portal-stepper {
   outline: none;
 }
 
-/* Understated Executive 3D Cinema Subtitle Pill (Compact Top-Right/Left — Never Overlaps Character Head!) */
+/* Understated Executive 3D Cinema Subtitle Pill (Compact Top-Left — Never Overlaps Character Head!) */
 .studio3d-subtitle {
   position: absolute;
   top: 8px;
   left: 8px;
-  max-width: min(360px, calc(100% - 16px));
+  max-width: min(295px, calc(100% - 16px));
   z-index: 6;
   display: flex;
   flex-direction: column;
   gap: 1px;
-  padding: 5px 10px;
+  padding: 4px 9px;
   border-radius: 10px;
-  background: rgba(11, 28, 52, 0.66);
+  background: rgba(11, 28, 52, 0.56);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 6px 18px rgba(7, 28, 58, 0.18);
+  box-shadow: 0 6px 16px rgba(7, 28, 58, 0.16);
   pointer-events: none;
 }
 
 .studio3d-subtitle strong {
   font-family: var(--font-display);
-  font-size: 10.4px;
+  font-size: 9.8px;
   font-weight: 800;
   color: #38BDF8;
   letter-spacing: 0.02em;
 }
 
 .studio3d-subtitle span {
-  font-size: 10.6px;
+  font-size: 10px;
   color: rgba(248, 251, 255, 0.94);
-  line-height: 1.32;
+  line-height: 1.28;
 }
 
 @media (max-width: 640px) {
@@ -2643,10 +2643,20 @@ body:not(.multipage-mode) .page-portal-stepper {
     padding: 14px;
   }
   .pstudio-tap-hint {
-    font-size: 9.6px;
+    font-size: 9.2px;
     padding: 3px 8px;
     left: 6px;
-    bottom: 6px;
+    right: 94px;
+    bottom: 8px;
+    max-width: calc(100% - 102px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pstudio-tap-hint span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
   .studio-actor-bubble {
     font-size: 9.2px;
@@ -2668,4 +2678,114 @@ body:not(.multipage-mode) .page-portal-stepper {
     width: 100%;
     padding-right: 78px;
   }
+  .studio-mini-radar {
+    width: 78px !important;
+    height: 58px !important;
+    right: 7px !important;
+    bottom: 7px !important;
+  }
+}
+
+/* ==========================================================================
+   12. v7.6 GTA MINI-RADAR HUD & SITE-WIDE INTERACTIVE SPECULAR VFX
+   ========================================================================== */
+.studio-mini-radar {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 112px;
+  height: 84px;
+  z-index: 7;
+  border-radius: 12px;
+  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  box-shadow: 0 10px 26px rgba(7, 28, 58, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.18) inset;
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+.studio-mini-radar:hover {
+  transform: scale(1.06);
+  border-color: #22B8CF;
+}
+
+/* Interactive Pointer-Tracked Specular Glass-Spotlight Across All Executive Cards */
+.qlink-card,
+.wportal-card,
+.prod-card,
+.bi-card,
+.tl-card,
+.award-card,
+.tele-card,
+.pstudio-card,
+.turntable-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    border-color 0.24s ease;
+}
+
+.qlink-card::after,
+.wportal-card::after,
+.prod-card::after,
+.bi-card::after,
+.tl-card::after,
+.award-card::after,
+.tele-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(34, 184, 207, 0.16),
+    rgba(10, 97, 201, 0.06) 40%,
+    transparent 70%
+  );
+  transition: opacity 0.28s ease;
+  z-index: 2;
+}
+
+.qlink-card:hover::after,
+.wportal-card:hover::after,
+.prod-card:hover::after,
+.bi-card:hover::after,
+.tl-card:hover::after,
+.award-card:hover::after,
+.tele-card:hover::after {
+  opacity: 1;
+}
+
+/* Subtle Specular Shimmer Sweep on Primary Executive Buttons */
+.btn-bronze,
+.btn-aegean {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+}
+
+.btn-bronze::after,
+.btn-aegean::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.36) 50%, transparent 100%);
+  transform: skewX(-18deg);
+  transition: left 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-bronze:hover::after,
+.btn-aegean:hover::after {
+  left: 145%;
+}
+
+/* Kinetic Staggered Entrance Spring for Cards */
+.reveal-up {
+  will-change: transform, opacity;
 }

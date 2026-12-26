@@ -4860,4 +4860,76 @@ VERIFIED CV & PORTFOLIO DOSSIER — ISAYAT HOSSAIN KHAN (IHK):
     if ($('#cfStatus')) $('#cfStatus').textContent = 'Opening your email client…';
     location.href = `mailto:isayathossaink@gmail.com?subject=${subject}&body=${body}`;
   });
+
+  /* ==========================================================================
+     10. SITE-WIDE PREMIUM INTERACTIVE VFX: SPECULAR SPOTLIGHT CARDS, MAGNETIC
+         CTAS & KINETIC TELEMETRY COUNTER ROLL-UP
+     ========================================================================== */
+  const spotlightCards = $$('.qlink-card, .wportal-card, .prod-card, .bi-card, .tl-card, .award-card, .tele-card');
+  spotlightCards.forEach((card) => {
+    card.addEventListener(
+      'pointermove',
+      (e) => {
+        const r = card.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        card.style.setProperty('--mx', `${x.toFixed(1)}px`);
+        card.style.setProperty('--my', `${y.toFixed(1)}px`);
+      },
+      { passive: true }
+    );
+  });
+
+  // Subtle Magnetic Hover Pull on Hero & Section Primary Buttons (Desktop)
+  if (window.matchMedia('(hover: hover)').matches) {
+    $$('.hero-actions .btn, .js-open-ai-widget').forEach((btn) => {
+      btn.addEventListener('pointermove', (e) => {
+        const r = btn.getBoundingClientRect();
+        const dx = ((e.clientX - r.left) / r.width - 0.5) * 8;
+        const dy = ((e.clientY - r.top) / r.height - 0.5) * 6;
+        btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      });
+      btn.addEventListener('pointerleave', () => {
+        btn.style.transform = '';
+      });
+    });
+  }
+
+  // Kinetic Telemetry KPI Counter Roll-Up when Hero Enters View
+  const teleNums = $$('.tele-card strong');
+  if (teleNums.length && 'IntersectionObserver' in window) {
+    const animateKpi = (el) => {
+      if (el.dataset.counted) return;
+      el.dataset.counted = '1';
+      const raw = el.textContent.trim();
+      const match = raw.match(/^([+]?)([\d,]+)(.*)$/);
+      if (!match) return;
+      const prefix = match[1];
+      const target = parseInt(match[2].replace(/,/g, ''), 10);
+      const suffix = match[3];
+      const start = performance.now();
+      const dur = 1100;
+      const step = (now) => {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const val = Math.round(target * eased);
+        el.textContent = `${prefix}${val.toLocaleString('en-US')}${suffix}`;
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = raw;
+      };
+      requestAnimationFrame(step);
+    };
+    const kpiObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            animateKpi(en.target);
+            kpiObs.unobserve(en.target);
+          }
+        });
+      },
+      { threshold: 0.3 }
+    );
+    teleNums.forEach((el) => kpiObs.observe(el));
+  }
 })();
