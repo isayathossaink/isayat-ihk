@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-sw-theme="hyperspace">
 <head>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MRDGFX36"></script>
   <script>
@@ -15,7 +15,7 @@
   <meta name="author" content="Isayat Hossain Khan" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="google-site-verification" content="temHbyqli7wBu0GJYESe-RtImm-RxFq3Y-JoWD8B39Y" />
-  <meta name="theme-color" content="#F1F7FA" />
+  <meta name="theme-color" content="#050914" />
   <link rel="canonical" href="https://isayat-ihk.netlify.app/" />
   <link rel="icon" type="image/png" href="assets/brand/avatar_icon.png" />
   <link rel="apple-touch-icon" href="assets/brand/avatar_icon.png" />
@@ -38,7 +38,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="v7-portal.css?v=76" />
+  <link rel="stylesheet" href="v7-portal.css?v=84" />
+  <link rel="stylesheet" href="v8-starwars-vr.css?v=84" />
 
   <script type="application/ld+json">
   {
@@ -147,15 +148,141 @@
     <symbol id="i-linkedin" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 11-.01 5 2.5 2.5 0 01.01-5zM3 9h4v12H3V9zm7 0h3.8v1.7h.05c.53-.98 1.82-2 3.75-2 4 0 4.75 2.63 4.75 6.05V21h-4v-5.5c0-1.32-.02-3-1.83-3s-2.12 1.43-2.12 2.9V21h-4V9z"/></symbol>
     <symbol id="i-ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-fb" viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h3V5h-3c-2.76 0-5 2.24-5 5v2H6v4h3v6h4v-6h3.2l.8-4H13v-2c0-.55.45-1 1-1z"/></symbol>
+    <!-- ==================== STAR WARS BESKAR & FLEET VECTOR SPRITES ==================== -->
+    <symbol id="sw-deathstar" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="16" cy="16" r="13"/>
+      <line x1="3.2" y1="16.5" x2="28.8" y2="16.5" stroke-width="1.8"/>
+      <line x1="3.6" y1="14.2" x2="28.4" y2="14.2" opacity=".45" stroke-width="0.9"/>
+      <circle cx="11.5" cy="9.8" r="3.8"/>
+      <circle cx="11.5" cy="9.8" r="1.2" fill="currentColor"/>
+      <path d="M19 21h6M14 23.5h8M7.5 21.5h4" opacity=".6" stroke-width="1"/>
+    </symbol>
+    <symbol id="sw-mando" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M6 17c0-6.8 4.4-12 10-12s10 5.2 10 12v8l-5 3H11l-5-3v-8z"/>
+      <path d="M9.5 14.5h13l-1.5 2.8h-3.6V27h-2.8v-9.7H11l-1.5-2.8z" fill="currentColor" opacity=".88"/>
+      <path d="M16 5v9.5" stroke-width="1.2" opacity=".65"/>
+      <path d="M6 17h3.5M22.5 17H26" stroke-width="1.1" opacity=".5"/>
+    </symbol>
+    <symbol id="sw-grogu" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.5 13C6.8 12.2 3 11.2 2 10.6c1 2.7 3.7 5.2 8.2 5.4"/>
+      <path d="M21.5 13c3.7-.8 7.5-1.8 8.5-2.4-1 2.7-3.7 5.2-8.2 5.4"/>
+      <ellipse cx="16" cy="14.2" rx="6.2" ry="5"/>
+      <circle cx="13.5" cy="14.2" r="1.3" fill="currentColor"/>
+      <circle cx="18.5" cy="14.2" r="1.3" fill="currentColor"/>
+      <path d="M9.5 20h13l-1.8 6.5c-.4 1.3-1.4 2-2.7 2h-4c-1.3 0-2.3-.7-2.7-2L9.5 20z"/>
+    </symbol>
+    <symbol id="sw-vader" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round">
+      <path d="M9 14c0-5 3.1-9 7-9s7 4 7 9l4 10-6 2-5-2-5 2-6-2 4-10z"/>
+      <path d="M11 16.5l3.5 1-3 2M21 16.5l-3.5 1 3 2" fill="currentColor"/>
+      <path d="M16 18.5L13 24h6l-3-5.5z"/>
+      <path d="M14.3 24v-2M16 24v-2.6M17.7 24v-2" stroke-width="1.1"/>
+    </symbol>
+    <symbol id="sw-r2d2" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 13a7 7 0 0114 0v1H9v-1z" fill="currentColor" opacity=".18"/>
+      <path d="M9 13a7 7 0 0114 0"/>
+      <rect x="13.5" y="8.2" width="5" height="3" rx="0.8" fill="#00E5FF" stroke="#00E5FF" stroke-width="0.6"/>
+      <circle cx="19.6" cy="11.6" r="1" fill="#FF2A5F" stroke="none"/>
+      <rect x="8.5" y="14" width="15" height="12" rx="1.6"/>
+      <line x1="12" y1="17" x2="20" y2="17"/>
+      <line x1="12" y1="20" x2="20" y2="20"/>
+      <rect x="14.5" y="21.8" width="3" height="3" rx=".4" fill="currentColor" opacity=".45"/>
+      <path d="M6 16v11l-1.5 2h4v-3H7M26 16v11l1.5 2h-4v-3H25"/>
+      <path d="M13 26l-1 3h8l-1-3"/>
+    </symbol>
+    <symbol id="sw-stardestroyer" viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round">
+      <polygon points="2,13 33,4 38,12 33,20 2,13"/>
+      <line x1="2" y1="13" x2="36" y2="12" opacity=".6"/>
+      <rect x="27" y="9" width="5" height="6" rx=".6" opacity=".8"/>
+      <line x1="29.5" y1="7" x2="29.5" y2="17"/>
+      <circle cx="38" cy="9.2" r="1" fill="#00E5FF" stroke="none"/>
+      <circle cx="38" cy="12" r="1.2" fill="#00E5FF" stroke="none"/>
+      <circle cx="38" cy="14.8" r="1" fill="#00E5FF" stroke="none"/>
+    </symbol>
+    <symbol id="sw-falcon" viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M18 3l3 8h-2l-1-3-1 3h-2l3-8z" opacity=".9"/>
+      <path d="M13 10.5L15 3h6l2 7.5A11 11 0 1113 10.5z"/>
+      <circle cx="18" cy="18.5" r="3"/>
+      <path d="M27.5 11.5l3 1.5-2.5 5-2-1" opacity=".85"/>
+      <path d="M11 25.5a9.5 9.5 0 0014 0" stroke="#00E5FF" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="sw-xwing" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 3l2 14-2 11-2-11 2-14z"/>
+      <path d="M14.5 17L4 12m0-3v6M17.5 17L28 12m0-3v6"/>
+      <path d="M14.5 19L4 24m0-2v4M17.5 19L28 24m0-2v4" opacity=".75"/>
+      <circle cx="16" cy="27.5" r="1.4" fill="#FF2A5F" stroke="none"/>
+    </symbol>
+    <symbol id="sw-lightsaber" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+      <line x1="21.5" y1="10.5" x2="29" y2="3" stroke="#00E5FF" stroke-width="2.6"/>
+      <line x1="21.5" y1="10.5" x2="29" y2="3" stroke="#FFFFFF" stroke-width="1"/>
+      <path d="M7 25l12-12 2 2-12 12-2-2z" fill="currentColor" opacity=".25"/>
+      <path d="M5 27l14-14M16 11l5 5"/>
+      <circle cx="9.5" cy="22.5" r="1" fill="#FF2A5F" stroke="none"/>
+    </symbol>
+    <symbol id="sw-rebel" viewBox="0 0 32 32" fill="currentColor">
+      <path d="M16 3.5l-1.9 6.2L11 7.2c-4.2 3.1-6.5 8.1-5.5 13.5 1 5.6 5.6 9.3 10.5 9.3s9.5-3.7 10.5-9.3c1-5.4-1.3-10.4-5.5-13.5l-3.1 2.5L16 3.5zm0 6.8l2 5.4c1.6-.9 3.1-1.9 4.5-3.2 1.9 3.1 2.1 7.1.3 10.4-1.5 2.7-4.1 4.2-6.8 4.2s-5.3-1.5-6.8-4.2c-1.8-3.3-1.6-7.3.3-10.4 1.4 1.3 2.9 2.3 4.5 3.2l2-5.4z"/>
+    </symbol>
+    <symbol id="sw-empire" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6">
+      <circle cx="16" cy="16" r="12.5"/>
+      <circle cx="16" cy="16" r="4.2" fill="currentColor" opacity=".35"/>
+      <path d="M16 3.5v8.3M16 20.2v8.3M5.2 9.8l7.2 4.1M19.6 18.1l7.2 4.1M26.8 9.8l-7.2 4.1M12.4 18.1l-7.2 4.1" stroke-width="2.1"/>
+    </symbol>
   </svg>
 
-  <!-- ==================== FAST EXECUTIVE BOOT CURTAIN ==================== -->
+  <!-- ==================== 1. FULL-VIEWPORT INTRO VIDEO THEATER GATE (EVERY OPEN · 3S SKIP LOCK) ==================== -->
+  <div class="ihk-intro-theater" id="ihkIntroTheater" role="dialog" aria-modal="true" aria-label="Isayat Hossain Khan — Official Intro Video">
+    <div class="intro-ambient-blur" aria-hidden="true">
+      <video id="ihkIntroAmbient" src="assets/videos/ihk-intro.mp4" muted loop playsinline preload="metadata"></video>
+    </div>
+    <div class="intro-hud-frame">
+      <div class="intro-hud-top">
+        <div class="intro-hud-badge">
+          <svg class="sw-ico-sm sw-spin-slow"><use href="#sw-deathstar"/></svg>
+          <span>ISAYAT HOSSAIN KHAN · OFFICIAL INTRO</span>
+        </div>
+        <div class="intro-hud-top-actions">
+          <button type="button" class="intro-audio-btn" id="introAudioBtn" aria-label="Toggle Intro Audio">
+            <svg class="ico"><use href="#i-vol"/></svg>
+            <span id="introAudioLabel">Tap for Sound</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="intro-video-shell">
+        <span class="intro-corner intro-corner--tl" aria-hidden="true"></span>
+        <span class="intro-corner intro-corner--tr" aria-hidden="true"></span>
+        <span class="intro-corner intro-corner--bl" aria-hidden="true"></span>
+        <span class="intro-corner intro-corner--br" aria-hidden="true"></span>
+        <video id="ihkIntroVideo" src="assets/videos/ihk-intro.mp4" playsinline preload="auto"></video>
+        <div class="intro-timeline"><span id="introTimelineFill"></span></div>
+      </div>
+
+      <div class="intro-hud-bottom">
+        <div class="intro-scroll-cue" id="introScrollCue">
+          <span class="intro-cue-dot"></span>
+          <span id="introScrollCueText">Skip unlocks in 3s — or keep watching full video</span>
+        </div>
+        <button type="button" class="intro-skip-btn is-locked" id="introSkipBtn" disabled>
+          <span class="intro-skip-progress" id="introSkipProgress"></span>
+          <span class="intro-skip-label" id="introSkipLabel">Skip in 3s…</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. GLOBAL 9D VR STAR WARS HYPERSPACE CANVAS & LIGHTSABER WIPE ==================== -->
+  <canvas id="swGalacticCanvas" class="sw-galactic-canvas" aria-hidden="true"></canvas>
+  <div class="sw-hyperspace-wipe" id="swHyperspaceWipe" aria-hidden="true">
+    <span class="wipe-blade"></span>
+    <span class="wipe-crest"><svg viewBox="0 0 32 32"><use href="#sw-falcon"/></svg></span>
+  </div>
+
+  <!-- ==================== FAST EXECUTIVE BOOT CURTAIN (Suppressed behind Intro Gate on Index) ==================== -->
   <div class="boot-curtain" id="bootCurtain" aria-hidden="true">
     <div class="boot-core">
       <div class="boot-ring">
         <img src="assets/brand/avatar_icon.png" alt="" />
       </div>
-      <div class="boot-kicker">ISAYAT HOSSAIN KHAN · IHK // AZURE LAGOON EDITION</div>
+      <div class="boot-kicker">ISAYAT HOSSAIN KHAN · BESKAR SPATIAL VR EDITION</div>
       <div class="boot-bar"><span id="bootBarFill"></span></div>
       <div class="boot-sub">E-COMMERCE ANALYTICS · BRAND ACTIVATION · BI · AIAD</div>
     </div>
@@ -188,11 +315,52 @@
       </nav>
 
       <div class="header-actions">
-        <button type="button" id="viewModeToggleBtn" class="header-status-pill" title="Toggle between Multi-Page Portal and Full Continuous Scroll">
-          <span class="pulse-dot"></span>
-          <span id="viewModeLabel">MULTI-PAGE</span>
+        <!-- 1. SEARCH EXPAND (⌘K or / shortcut) -->
+        <div class="sw-search-expand" id="swSearchExpand">
+          <button type="button" class="sw-search-trigger" id="swSearchBtn" aria-label="Search Portfolio" aria-expanded="false" title="Search Portfolio (Press / or ⌘K)">
+            <svg class="ico"><use href="#i-search"/></svg>
+          </button>
+          <input type="search" id="swSearchInput" class="sw-search-input" placeholder="Search pages, FishMingo, BI, CV…" aria-label="Global portfolio search" autocomplete="off" />
+          <button type="button" class="sw-search-close" id="swSearchClose" aria-label="Close Search">
+            <svg class="ico"><use href="#i-close"/></svg>
+          </button>
+          <div class="sw-search-results" id="swSearchResults" role="listbox" aria-label="Search results"></div>
+        </div>
+
+        <!-- 2. R2-D2 TOGGLE SQUASH (Star Wars Hyperspace VR ↔ Beskar Daylight) -->
+        <button type="button" class="r2-toggle is-hyperspace" id="r2d2ThemeToggle" role="switch" aria-checked="true" aria-label="Toggle Star Wars Hyperspace VR and Daylight Mode" title="R2-D2 Theme Switch · Click to squash-toggle VR Dark / Daylight">
+          <span class="r2-track-stars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="r2-thumb" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><use href="#sw-r2d2"/></svg>
+          </span>
         </button>
-        <a href="assets/brand/Isayat_Hossain_Khan_Resume.pdf" download class="btn btn-bronze btn-sm">
+
+        <!-- 3. ORIGIN-AWARE HOLOCRON SECTOR MENU -->
+        <div class="holo-menu-anchor">
+          <button type="button" id="holoMenuBtn" class="holo-menu-btn" aria-expanded="false" aria-controls="holoOriginMenu" title="Open Galactic Sector Menu">
+            <svg class="sw-ico-sm"><use href="#sw-rebel"/></svg>
+            <span class="hide-xs">Sectors</span>
+          </button>
+          <div class="holo-origin-menu" id="holoOriginMenu" role="menu" aria-hidden="true">
+            <div class="holo-menu-head">
+              <svg class="sw-ico-sm"><use href="#sw-stardestroyer"/></svg>
+              <span>Navigation Sectors</span>
+            </div>
+            <a href="index.html" data-page-link="overview" class="holo-menu-item" role="menuitem"><svg class="sw-ico-sm"><use href="#sw-rebel"/></svg><div><strong>01 · Overview</strong><small>Intro Video &amp; 6 Featured Links</small></div></a>
+            <a href="mascot.html" data-page-link="mascot" class="holo-menu-item" role="menuitem"><svg class="sw-ico-sm"><use href="#sw-mando"/></svg><div><strong>02 · 3D VR Bridge</strong><small>Star Cruiser, R2-D2 &amp; AI</small></div></a>
+            <a href="projects.html" data-page-link="apps" class="holo-menu-item" role="menuitem"><svg class="sw-ico-sm"><use href="#sw-falcon"/></svg><div><strong>03 · Story &amp; Apps</strong><small>FishMingo, Admin ERP &amp; Mojanko</small></div></a>
+            <a href="analytics.html" data-page-link="analytics" class="holo-menu-item" role="menuitem"><svg class="sw-ico-sm"><use href="#sw-deathstar"/></svg><div><strong>04 · BI Command Deck</strong><small>15,368 Sales &amp; 1,480 HR Rows</small></div></a>
+            <a href="experience.html" data-page-link="career" class="holo-menu-item" role="menuitem"><svg class="sw-ico-sm"><use href="#sw-xwing"/></svg><div><strong>05 · Career &amp; Cinema</strong><small>Roles, Piano &amp; 346 Works</small></div></a>
+            <a href="cv.html" data-page-link="cv" class="holo-menu-item" role="menuitem"><svg class="sw-ico-sm"><use href="#sw-lightsaber"/></svg><div><strong>06 · Visual CV &amp; Contact</strong><small>Awards, 20 Licenses &amp; Hire</small></div></a>
+            <div class="holo-menu-foot">
+              <button type="button" class="holo-mini-action" id="holoWatchIntroBtn"><svg class="ico"><use href="#i-play"/></svg>Watch Intro</button>
+              <button type="button" class="holo-mini-action" id="viewModeToggleBtn"><span id="viewModeLabel">MULTI-PAGE</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. BUTTON-TO-PROGRESS CV DOWNLOAD -->
+        <a href="assets/brand/Isayat_Hossain_Khan_Resume.pdf" download class="btn btn-bronze btn-sm btn-progress-trigger" data-progress-label="CV PDF Ready ✓">
           <svg class="ico"><use href="#i-down"/></svg><span><span class="hide-xs">Updated </span>CV</span>
         </a>
         <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open Navigation Drawer">
@@ -270,9 +438,10 @@
         <!-- Left Executive Narrative -->
         <div class="hero-copy-col">
           <div class="hud-chip">
-            <span class="hud-chip-code">CH.01 // EXECUTIVE DOSSIER</span>
+            <svg class="sw-ico-sm"><use href="#sw-mando"/></svg>
+            <span class="hud-chip-code">Executive Profile</span>
             <span class="hud-chip-sep"></span>
-            <span>BBA MARKETING &amp; BUSINESS ANALYTICS · AIUB</span>
+            <span>Marketing &amp; Business Analytics · AIUB</span>
           </div>
 
           <p class="hero-serif-kicker">e-Commerce Analytics, Brand Activation &amp; AI-Assisted Engineering</p>
@@ -291,11 +460,14 @@
           </div>
 
           <div class="hero-actions">
+            <button type="button" class="btn btn-kyber btn-lg" id="watchFullIntroBtn">
+              <svg class="ico"><use href="#i-play"/></svg><span>Watch Full Intro Video</span>
+            </button>
             <a href="#quicklinks" data-goto="quicklinks" class="btn btn-bronze btn-lg">
-              <svg class="ico"><use href="#i-link"/></svg><span>6 Featured Access Links</span>
+              <svg class="ico"><use href="#i-link"/></svg><span>6 Featured Links</span>
             </a>
-            <a href="#mascot-ai" data-goto="mascot-ai" class="btn btn-aegean btn-lg">
-              <svg class="ico"><use href="#i-orbit"/></svg><span>360° Mascot &amp; AI</span>
+            <a href="mascot.html" data-page-link="mascot" class="btn btn-aegean btn-lg">
+              <svg class="sw-ico-sm"><use href="#sw-r2d2"/></svg><span>3D VR Bridge</span>
             </a>
             <button type="button" class="btn btn-outline btn-lg" id="heroPreviewCvBtn">
               <svg class="ico"><use href="#i-eye"/></svg><span>Preview CV</span>
@@ -339,8 +511,8 @@
 
             <div class="cinema-bottombar">
               <div class="cinema-caption-wrap">
-                <strong id="heroSlideTitle">SMC Safety Kit — Winning IMC &amp; Media Plan Keynote</strong>
-                <span id="heroSlideSub">Team Lead · 1st Place Champion · AIUB FBA TVC Competition</span>
+                <strong id="heroSlideTitle">Isayat Hossain Khan — Official Intro Film</strong>
+                <span id="heroSlideSub">Marketing · Business Analytics · Brand Activation · AIAD</span>
               </div>
               <div class="cinema-controls">
                 <button type="button" class="cctl" id="heroPrev" aria-label="Previous Scene"><svg class="ico"><use href="#i-prev"/></svg></button>
@@ -391,9 +563,9 @@
       <div class="container">
         <div class="sec-header">
           <div>
-            <span class="eyebrow"><span class="eyebrow-dot"></span>CH.02 // DIRECT PORTFOLIO &amp; PROJECT DIRECTORY</span>
+            <span class="eyebrow"><svg class="sw-ico-sm"><use href="#sw-falcon"/></svg>Portfolio &amp; Project Directory</span>
             <h2>Featured 6-Link <span>Quick-Access Hub</span>.</h2>
-            <p>Instant one-click access to my self-built BI dashboards, live AI-assisted e-commerce &amp; Admin ERP platforms, educational game, creative Google Drive archive, and official portfolio URL.</p>
+            <p>Direct access to my self-built BI dashboards, live e-commerce and Admin ERP platforms, educational game, creative archive, and official portfolio URL.</p>
           </div>
         </div>
 
@@ -405,7 +577,7 @@
               <span class="qlink-num">01 · BI &amp; ANALYTICS</span>
             </div>
             <h3>eCommerce &amp; Sales Dashboard <small>(Self-Built, Dummy Data)</small></h3>
-            <p>Self-built Excel VBA sales automation workbook &amp; Power BI `.pbix` dashboards on Google Drive.</p>
+            <p>Self-built Excel VBA sales automation workbook &amp; Power BI (.pbix) dashboards on Google Drive.</p>
             <div class="qlink-url-pill">drive.google.com · Self-Built BI Folder</div>
             <div class="qlink-actions">
               <a href="https://drive.google.com/drive/folders/1MI-71p4xwqNktI3s9Xor7rL42ej6hfh-?usp=sharing" target="_blank" rel="noopener" class="btn btn-bronze btn-sm">
@@ -424,7 +596,7 @@
               <span class="qlink-num">02 · OFFICIAL URL</span>
             </div>
             <h3>Portfolio Website <small>(Primary Live Production)</small></h3>
-            <p>Official multi-page portfolio, visual CV, BI command center &amp; 360° AI concierge (`IHK`).</p>
+            <p>Official multi-page portfolio, visual CV, BI dashboards &amp; interactive AI Talent Advisor (IHK).</p>
             <div class="qlink-url-pill">https://isayat-ihk.netlify.app/</div>
             <div class="qlink-actions">
               <a href="https://isayat-ihk.netlify.app/" target="_blank" rel="noopener" class="btn btn-aegean btn-sm">
@@ -509,7 +681,7 @@
               <span class="qlink-num">06 · EDTECH WEB ARCADE</span>
             </div>
             <h3>Mojanko Educational Game <small>(AI-Assisted Development)</small></h3>
-            <p>120+ HTML5 mini-games unlocked by adaptive math puzzles (`মজাঙ্ক`).</p>
+            <p>120+ HTML5 mini-games unlocked by adaptive math puzzles (মজাঙ্ক).</p>
             <div class="qlink-url-pill">https://mojanko.surge.sh/</div>
             <div class="qlink-actions">
               <a href="https://mojanko.surge.sh/" target="_blank" rel="noopener" class="btn btn-bronze btn-sm">
@@ -522,36 +694,36 @@
           </article>
         </div>
 
-        <!-- Interactive 6-Page World Portal Launcher (Gaming + MNC Multi-Page Hub) -->
+        <!-- Interactive 5-Sector Galactic Holocron Directory -->
         <div class="world-portal-hub">
           <div class="wph-head">
-            <span class="eyebrow"><span class="eyebrow-dot"></span>INTERACTIVE MULTI-PAGE DIRECTORY</span>
-            <h3>Explore All <span>6 Portfolio Pages</span>.</h3>
-            <p>Focused, clutter-free executive pages — click any module below to open.</p>
+            <span class="eyebrow"><svg class="sw-ico-sm"><use href="#sw-stardestroyer"/></svg>Multi-Page Sections</span>
+            <h3>Explore All <span>Portfolio Sectors</span>.</h3>
+            <p>Clean, focused pages engineered for effortless executive review.</p>
           </div>
           <div class="world-portal-grid">
             <a href="mascot.html" data-page-link="mascot" class="wportal-card wportal--azure">
-              <div class="wp-top"><span class="wp-ico"><svg class="ico"><use href="#i-bot"/></svg></span><span class="wp-lvl">PAGE 02</span></div>
-              <strong>360° Mascot &amp; AI</strong>
-              <span>Rotate HD mascot 360° &amp; interview AI →</span>
+              <div class="wp-top"><span class="wp-ico"><svg class="sw-ico-md"><use href="#sw-mando"/></svg></span><span class="wp-lvl">SECTOR 02</span></div>
+              <strong>3D VR Bridge &amp; AI</strong>
+              <span>Star Cruiser, R2-D2 &amp; AI Manager →</span>
             </a>
             <a href="projects.html" data-page-link="apps" class="wportal-card wportal--lagoon">
-              <div class="wp-top"><span class="wp-ico"><svg class="ico"><use href="#i-gamepad"/></svg></span><span class="wp-lvl">PAGE 03</span></div>
+              <div class="wp-top"><span class="wp-ico"><svg class="sw-ico-md"><use href="#sw-falcon"/></svg></span><span class="wp-lvl">SECTOR 03</span></div>
               <strong>Story &amp; Live Apps</strong>
-              <span>5-Act Radar, FishMingo &amp; Mojanko →</span>
+              <span>5-Act Story, FishMingo &amp; Mojanko →</span>
             </a>
             <a href="analytics.html" data-page-link="analytics" class="wportal-card wportal--iris">
-              <div class="wp-top"><span class="wp-ico"><svg class="ico"><use href="#i-chart"/></svg></span><span class="wp-lvl">PAGE 04</span></div>
+              <div class="wp-top"><span class="wp-ico"><svg class="sw-ico-md"><use href="#sw-deathstar"/></svg></span><span class="wp-lvl">SECTOR 04</span></div>
               <strong>Power BI &amp; VBA Hub</strong>
-              <span>15,368 sales rows &amp; 1,480 HR DAX →</span>
+              <span>15,368 sales &amp; 1,480 HR rows →</span>
             </a>
             <a href="experience.html" data-page-link="career" class="wportal-card wportal--rose">
-              <div class="wp-top"><span class="wp-ico"><svg class="ico"><use href="#i-film"/></svg></span><span class="wp-lvl">PAGE 05</span></div>
+              <div class="wp-top"><span class="wp-ico"><svg class="sw-ico-md"><use href="#sw-xwing"/></svg></span><span class="wp-lvl">SECTOR 05</span></div>
               <strong>Career &amp; Cinema</strong>
-              <span>FMCG roles, reels, piano &amp; 346 works →</span>
+              <span>FMCG roles, piano &amp; 346 works →</span>
             </a>
             <a href="cv.html" data-page-link="cv" class="wportal-card wportal--amber">
-              <div class="wp-top"><span class="wp-ico"><svg class="ico"><use href="#i-trophy"/></svg></span><span class="wp-lvl">PAGE 06</span></div>
+              <div class="wp-top"><span class="wp-ico"><svg class="sw-ico-md"><use href="#sw-lightsaber"/></svg></span><span class="wp-lvl">SECTOR 06</span></div>
               <strong>Visual CV &amp; Awards</strong>
               <span>1-page CV, 20 licenses &amp; contact →</span>
             </a>
@@ -561,50 +733,58 @@
     </section>
 
     <!-- ========================================================================
-         CHAPTER 03 · REAL-TIME 360° 3D WEBGL PENTHOUSE STUDIO & AI MANAGER
+         CHAPTER 03 · WIDESCREEN 3D STAR WARS VR COMMAND BRIDGE & AI MANAGER
          ======================================================================== -->
     <section class="section section--blueprint chapter-sec" id="mascot-ai" data-chapter="mascot-ai" data-page="mascot">
       <div class="container">
         <div class="sec-header sec-header--dark">
           <div>
-            <span class="eyebrow eyebrow--dark"><span class="eyebrow-dot"></span>CH.03 // REAL-TIME 360° 3D WEBGL PENTHOUSE STUDIO &amp; STRATEGIC AI MANAGER</span>
-            <h2>Explore my <span>360° 3D studio world</span> live.</h2>
-            <p>A real-time 3D WebGL environment with dynamic shadows, GTA-style third-person follow camera &amp; 360° free orbit — drag Isayat across the 3D floor, click any 3D station, or walk freely with <code>WASD</code> / Arrow keys.</p>
+            <span class="eyebrow eyebrow--dark"><svg class="sw-ico-sm"><use href="#sw-deathstar"/></svg>Interactive 3D Spatial VR Bridge · Star Wars Edition</span>
+            <h2>Explore the <span>Star-Cruiser Studio</span> in 3D VR.</h2>
+            <p>A widescreen WebGL command bridge featuring my photo-scanned 3D likeness, rolling R2-D2 companion, Mandalorian Beskar pedestal, Death Star &amp; Star Destroyer orbit outside the viewport, and 7 interactive stations.</p>
           </div>
-          <button type="button" class="btn btn-aegean btn-sm js-open-ai-widget">
-            <svg class="ico"><use href="#i-spark"/></svg><span>Interview Isayat’s AI Manager ✦</span>
+          <button type="button" class="btn btn-kyber btn-sm js-open-ai-widget">
+            <svg class="sw-ico-sm"><use href="#sw-grogu"/></svg><span>Ask Isayat’s AI Manager</span>
           </button>
         </div>
 
-        <div class="studio-mascot-split">
-          <!-- Left: Real-Time 360° 3D WebGL / Three.js Penthouse Studio Game -->
-          <div class="pstudio-card" id="personalityStudioCard">
+        <div class="vr-bridge-layout">
+          <!-- Full-Width Widescreen 16:9 3D Star Wars Command Bridge -->
+          <div class="pstudio-card pstudio-card--vr" id="personalityStudioCard">
             <div class="pstudio-topbar">
               <div class="pstudio-game-stats">
-                <span class="tt-badge pstudio-quest-badge" id="psQuestBadge"><svg class="ico"><use href="#i-gamepad"/></svg><span id="psQuestText">🎮 3D STUDIO: 1 / 7 STATIONS · 150 XP</span></span>
+                <span class="tt-badge pstudio-quest-badge" id="psQuestBadge"><svg class="sw-ico-sm"><use href="#sw-xwing"/></svg><span id="psQuestText">BRIDGE: 1 / 7 STATIONS · 150 XP</span></span>
               </div>
               <div class="pstudio-ctl-group">
-                <button type="button" class="tt-btn tt-btn--gag" id="psGagBoostBtn" title="Trigger Isayat’s signature move at this 3D station">✦ Signature Move</button>
-                <button type="button" class="tt-btn" id="psAutoTourBtn" title="Auto-tour all 7 3D stations">▶ Auto-Tour</button>
+                <button type="button" class="tt-btn tt-btn--gag" id="psGagBoostBtn" title="Trigger signature move & R2-D2 hologram">✦ Signature Move</button>
+                <button type="button" class="tt-btn" id="psAutoTourBtn" title="Auto-tour all 7 stations">▶ Auto-Tour</button>
+                <button type="button" class="r2-toggle r2-toggle--mini is-on" id="r2d2SfxToggle" role="switch" aria-checked="true" aria-label="Toggle Studio SFX & R2-D2 Audio" title="R2-D2 Audio Toggle">
+                  <span class="r2-thumb" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#sw-r2d2"/></svg></span>
+                </button>
                 <button type="button" class="tt-btn on" id="psSoundBtn" title="Toggle Studio Instrument Audio">🔊 SFX</button>
               </div>
             </div>
 
-            <div class="pstudio-diorama pstudio-diorama--webgl" id="pstudioDiorama" tabindex="0" aria-label="Real-Time 360 3D Studio: Drag Isayat, orbit 360 degrees, click any 3D station or use WASD keys">
-              <!-- Real-Time 60fps Three.js WebGL PBR 3D Viewport -->
+            <div class="pstudio-diorama pstudio-diorama--webgl pstudio-diorama--vr" id="pstudioDiorama" tabindex="0" aria-label="Real-Time 360 3D Star Wars VR Bridge: Drag Isayat, orbit 360 degrees, click any 3D station or use WASD keys">
+              <!-- Real-Time 60fps Three.js WebGL Star Wars VR Bridge Viewport -->
               <canvas id="studioCartoonCanvas" class="studio-cartoon-canvas"></canvas>
+
+              <!-- On-Screen Touch Virtual Thumbstick (Mobile/Touch Only) -->
+              <div class="vr-touch-stick" id="vrTouchStick" aria-hidden="true">
+                <div class="vr-stick-knob" id="vrStickKnob"></div>
+              </div>
 
               <!-- Sleek Minimalist 3D Controls Bar -->
               <div class="pstudio-tap-hint" id="pstudioTapHint" aria-hidden="true">
-                <span class="tap-finger">🌐</span><span><strong>Drag Isayat</strong> · <strong>Swipe to Orbit 360°</strong> · Click any 3D station or press <strong>WASD</strong></span>
+                <span class="tap-finger">◈</span><span><strong>Drag Isayat</strong> · <strong>Swipe to Orbit 360°</strong> · Press <strong>WASD</strong> + <strong>Shift</strong></span>
               </div>
             </div>
 
-            <!-- 7 Number-Free 3D Station Selectors -->
-            <div class="pstudio-pills" id="pstudioPills">
+            <!-- 7 Station Selectors with Tab Pill Glide -->
+            <div class="pstudio-pills sw-glide-host" id="pstudioPills">
               <button type="button" class="pspill" data-st="piano">🎹 Yamaha Piano</button>
               <button type="button" class="pspill" data-st="guitar">🎸 Acoustic Guitar</button>
-              <button type="button" class="pspill" data-st="whiteboard">💡 IMC Whiteboard</button>
+              <button type="button" class="pspill" data-st="whiteboard">💡 Holo-Table IMC</button>
               <button type="button" class="pspill on" data-st="aquarium">🐠 Cichlid Tank</button>
               <button type="button" class="pspill" data-st="camera">🎬 4K Camera Rig</button>
               <button type="button" class="pspill" data-st="editing">💻 Post-Production</button>
@@ -614,13 +794,13 @@
             <!-- Active Station Story HUD -->
             <div class="pstudio-hud" id="pstudioHud">
               <div class="pstudio-hud-copy">
-                <span class="pstudio-hud-kicker" id="psHudKicker">3D STUDIO // LIVING AQUATIC ECOSYSTEM &amp; CALM FOCUS</span>
+                <span class="pstudio-hud-kicker" id="psHudKicker">3D BRIDGE · LIVING AQUATIC ECOSYSTEM</span>
                 <h3 id="psHudTitle">Rimless African Cichlid Tank — Patience, Precision &amp; FishMingo Roots</h3>
                 <p id="psHudDesc">Maintaining a thriving aquarium of colorful African Cichlid fishes brings calm analytical focus to my workspace — and inspired FishMingo.</p>
               </div>
               <div class="pstudio-hud-actions">
                 <button type="button" class="btn btn-bronze btn-xs" id="psHudAskBtn" data-ask="How do Isayat's Cichlid fish tank, music, and studio passions reflect his work ethic for our team?">
-                  <svg class="ico"><use href="#i-spark"/></svg><span>Ask AI Manager ✦</span>
+                  <svg class="ico"><use href="#i-spark"/></svg><span>Ask AI Manager</span>
                 </button>
                 <a href="#products" data-goto="products" class="btn btn-outline btn-xs" id="psHudGotoBtn">
                   <span id="psHudGotoLbl">Explore FishMingo →</span>
@@ -629,53 +809,60 @@
             </div>
           </div>
 
-          <!-- Right: Color-Harmonized 360° Interactive Mascot Turntable -->
-          <div class="turntable-card">
+          <!-- Docked Horizontal 360° Character & Real Photo Holo-Inspector -->
+          <div class="turntable-card turntable-card--docked">
             <div class="turntable-topbar">
-              <span class="tt-badge"><svg class="ico"><use href="#i-orbit"/></svg><span id="ttAngleReadout">0° · FRONT ANALYTICS VIEW</span></span>
+              <span class="tt-badge"><svg class="sw-ico-sm"><use href="#sw-vader"/></svg><span id="ttAngleReadout">0° · FRONT ANALYTICS VIEW</span></span>
               <div class="tt-mode-group">
                 <button type="button" class="tt-btn on" id="ttAutoSpinBtn">Auto-Spin 360°</button>
                 <button type="button" class="tt-btn" id="ttRealPhotoBtn">Real Photo</button>
               </div>
             </div>
 
-            <div class="turntable-stage turntable-stage--studio" id="turntableStage" aria-label="Drag left or right to rotate Isayat Mascot 360 degrees">
-              <div class="tt-halo-ring" aria-hidden="true"></div>
-              <div class="tt-floor-disc" id="ttFloorDisc" aria-hidden="true">
-                <span>0° N</span><span>90° E</span><span>180° S</span><span>270° W</span>
+            <div class="turntable-docked-body">
+              <div class="turntable-stage turntable-stage--studio" id="turntableStage" aria-label="Drag left or right to rotate Isayat Mascot 360 degrees">
+                <div class="tt-halo-ring" aria-hidden="true"></div>
+                <div class="tt-floor-disc" id="ttFloorDisc" aria-hidden="true">
+                  <span>0° N</span><span>90° E</span><span>180° S</span><span>270° W</span>
+                </div>
+
+                <!-- 4 Orbiting 3D Skill Satellites -->
+                <button type="button" class="tt-sat" data-sat="0" data-ask="Tell me about Isayat's Power BI and Excel VBA dashboards">
+                  <svg class="ico"><use href="#i-chart"/></svg><span>Power BI &amp; VBA</span>
+                </button>
+                <button type="button" class="tt-sat" data-sat="1" data-ask="How did Isayat build FishMingo and Mojanko?">
+                  <svg class="ico"><use href="#i-cart"/></svg><span>FishMingo &amp; Mojanko</span>
+                </button>
+                <button type="button" class="tt-sat" data-sat="2" data-ask="Tell me about Isayat's Nestlé, Perfetti Van Melle and ShopZe brand activations">
+                  <svg class="ico"><use href="#i-spark"/></svg><span>FMCG Activation</span>
+                </button>
+                <button type="button" class="tt-sat" data-sat="3" data-ask="Tell me about Isayat's piano, guitar, camera & Cichlid fish studio">
+                  <svg class="ico"><use href="#i-music"/></svg><span>Music &amp; Studio</span>
+                </button>
+
+                <!-- Crisp Spine-Aligned Dual-Buffer Retina Mascot Sprites -->
+                <div class="tt-figure-wrap" id="ttFigureWrap">
+                  <img id="ttMascotImgA" class="tt-sprite tt-sprite--a is-front" src="assets/mascot/mascot-0.png" alt="Isayat Hossain Khan 360 Interactive Mascot" draggable="false" />
+                  <img id="ttMascotImgB" class="tt-sprite tt-sprite--b" src="assets/mascot/mascot-90.png" alt="" aria-hidden="true" draggable="false" />
+                </div>
+
+                <div class="tt-drag-hint">← Drag / Swipe Left or Right to Rotate 360° →</div>
               </div>
 
-              <!-- 4 Orbiting 3D Skill Satellites (Click to pop open Corner AI!) -->
-              <button type="button" class="tt-sat" data-sat="0" data-ask="Tell me about Isayat's Power BI and Excel VBA dashboards">
-                <svg class="ico"><use href="#i-chart"/></svg><span>Power BI &amp; VBA</span>
-              </button>
-              <button type="button" class="tt-sat" data-sat="1" data-ask="How did Isayat build FishMingo and Mojanko?">
-                <svg class="ico"><use href="#i-cart"/></svg><span>FishMingo &amp; Mojanko</span>
-              </button>
-              <button type="button" class="tt-sat" data-sat="2" data-ask="Tell me about Isayat's Nestlé, Perfetti Van Melle and ShopZe brand activations">
-                <svg class="ico"><use href="#i-spark"/></svg><span>FMCG Activation</span>
-              </button>
-              <button type="button" class="tt-sat" data-sat="3" data-ask="Tell me about Isayat's piano, guitar, camera & Cichlid fish studio">
-                <svg class="ico"><use href="#i-music"/></svg><span>Music &amp; Studio</span>
-              </button>
-
-              <!-- Crisp Spine-Aligned Dual-Buffer Retina Mascot Sprites -->
-              <div class="tt-figure-wrap" id="ttFigureWrap">
-                <img id="ttMascotImgA" class="tt-sprite tt-sprite--a is-front" src="assets/mascot/mascot-0.png" alt="Isayat Hossain Khan 360 Interactive Mascot" draggable="false" />
-                <img id="ttMascotImgB" class="tt-sprite tt-sprite--b" src="assets/mascot/mascot-90.png" alt="" aria-hidden="true" draggable="false" />
-              </div>
-
-              <div class="tt-drag-hint">← Drag / Swipe Left or Right to Rotate 360° →</div>
-            </div>
-
-            <div class="turntable-controls">
-              <label for="ttAngleSlider" class="tt-slider-lbl">360° CHARACTER INSPECTOR · ROYAL AZURE DRESS CODE</label>
-              <input type="range" id="ttAngleSlider" min="0" max="359" value="0" class="tt-slider" aria-label="Rotate mascot from 0 to 359 degrees" />
-              <div class="tt-angle-presets">
-                <button type="button" class="tt-preset on" data-ang="0">0° Front</button>
-                <button type="button" class="tt-preset" data-ang="90">90° Right</button>
-                <button type="button" class="tt-preset" data-ang="180">180° Gear Pack</button>
-                <button type="button" class="tt-preset" data-ang="270">270° Left</button>
+              <div class="turntable-controls turntable-controls--docked">
+                <div class="docked-meta">
+                  <span class="eyebrow eyebrow--dark"><svg class="sw-ico-sm"><use href="#sw-mando"/></svg>360° Character Inspector</span>
+                  <h3>Tailored Executive Profile — Full Turnaround</h3>
+                  <p>Rotate freely across front, profile, and gear views — or click any orbiting skill badge to ask my AI Talent Advisor for specific campaign details and dashboards.</p>
+                </div>
+                <label for="ttAngleSlider" class="tt-slider-lbl">360° ROTATION SCRUBBER · ROYAL AZURE DRESS CODE</label>
+                <input type="range" id="ttAngleSlider" min="0" max="359" value="0" class="tt-slider" aria-label="Rotate mascot from 0 to 359 degrees" />
+                <div class="tt-angle-presets">
+                  <button type="button" class="tt-preset on" data-ang="0">0° Front</button>
+                  <button type="button" class="tt-preset" data-ang="90">90° Right</button>
+                  <button type="button" class="tt-preset" data-ang="180">180° Gear Pack</button>
+                  <button type="button" class="tt-preset" data-ang="270">270° Left</button>
+                </div>
               </div>
             </div>
           </div>
@@ -691,8 +878,8 @@
       <div class="container">
         <div class="sec-header">
           <div>
-            <span class="eyebrow"><span class="eyebrow-dot"></span>CH.04 // AUTOMATIC VISUAL BIOGRAPHY</span>
-            <h2>Five acts that shaped <span>the operator</span>.</h2>
+            <span class="eyebrow"><svg class="sw-ico-sm"><use href="#sw-lightsaber"/></svg>Career Trajectory</span>
+            <h2>From Campus Leadership to <span>Shipped Platforms</span>.</h2>
             <p>Scroll naturally — the visual stage and capability radar evolve automatically through every chapter of my journey, from Jashore and AIUB to multinational FMCG campuses, live BI systems, and the concert stage.</p>
           </div>
         </div>
@@ -803,7 +990,7 @@
       <div class="container">
         <div class="sec-header">
           <div>
-            <span class="eyebrow"><span class="eyebrow-dot"></span>CH.05 // AI-ASSISTED DEVELOPMENT (AIAD) &amp; FULL-STACK COMMERCE</span>
+            <span class="eyebrow"><svg class="sw-ico-sm"><use href="#sw-falcon"/></svg>Production Web Applications</span>
             <h2>Live platforms &amp; games <span>shipped to production</span>.</h2>
             <p>Inspect the storefront UX, copy authorized Admin ERP credentials (<code>Sadman</code> / <code>12345678</code>) in one click, or launch any of the three live applications directly inside the interactive browser viewport below.</p>
           </div>
@@ -964,8 +1151,8 @@
       <div class="container">
         <div class="sec-header sec-header--dark">
           <div>
-            <span class="eyebrow eyebrow--dark"><span class="eyebrow-dot"></span>CH.06 // EXECUTIVE BI &amp; E-COMMERCE ANALYTICS COMMAND CENTER</span>
-            <h2>Real interactive dashboards. <span>Zero static screenshots</span>.</h2>
+            <span class="eyebrow eyebrow--dark"><svg class="sw-ico-sm"><use href="#sw-deathstar"/></svg>Business Intelligence &amp; Analytics</span>
+            <h2>Interactive <span>Power BI &amp; Excel VBA</span> models.</h2>
             <p>Powered directly by my self-built <strong>Excel VBA Omnichannel Sales &amp; Automation Model (15,368 rows)</strong>, my <strong>Power BI HR Attrition DAX Model (1,480 employees)</strong>, and CV-verified campaign telemetry. Cross-filter live, download raw <code>.xlsm</code> / <code>.pbix</code>, or open the <a href="https://drive.google.com/drive/folders/1MI-71p4xwqNktI3s9Xor7rL42ej6hfh-?usp=sharing" target="_blank" rel="noopener" class="inline-accent-link">Dashboards Google Drive Folder ↗</a>.</p>
           </div>
 
@@ -1232,7 +1419,7 @@
       <div class="container">
         <div class="sec-header">
           <div>
-            <span class="eyebrow"><span class="eyebrow-dot"></span>CH.07 // EMPLOYMENT, NILAVRO, FMCG LEADERSHIP &amp; CAMPAIGNS</span>
+            <span class="eyebrow"><svg class="sw-ico-sm"><use href="#sw-stardestroyer"/></svg>Experience &amp; Leadership</span>
             <h2>Complete career &amp; <span>activation dossier</span>.</h2>
             <p>Every employment role (Wanderlust Trails, Blitzsol Ltd, and Nilavro), multinational campus leadership mandate, club executive post, industrial factory visit, and flagship brand execution.</p>
           </div>
@@ -1264,7 +1451,7 @@
       <div class="container">
         <div class="sec-header">
           <div>
-            <span class="eyebrow"><span class="eyebrow-dot"></span>CH.08 // DIRECT-PLAY CINEMA &amp; CACOPHONY! PIANO STAGE</span>
+            <span class="eyebrow"><svg class="sw-ico-sm"><use href="#sw-xwing"/></svg>Cinema, Commercial Reels &amp; Piano</span>
             <h2>Press play on <span>commercial reels &amp; grand piano</span>.</h2>
             <p>Native instant playback with stereo audio — featuring my acoustic grand piano arrangements (<em>Obak Bhalobasha</em>, <em>Interstellar</em>, <em>Right Here Waiting</em>) alongside edited commercial reels for Perfetti Van Melle, SMC, ShopZe, and Wanderlust Trails.</p>
           </div>
@@ -1344,7 +1531,7 @@
       <div class="container">
         <div class="cv-showcase">
           <div class="cv-showcase-copy">
-            <span class="eyebrow"><span class="eyebrow-dot"></span>CH.09 // UPDATED EXECUTIVE CURRICULUM VITAE</span>
+            <span class="eyebrow"><svg class="sw-ico-sm"><use href="#sw-lightsaber"/></svg>Curriculum Vitae</span>
             <h2>One-Page Visual Resume — <span>Ready for Shortlisting</span>.</h2>
             <p>Synchronized word-for-word with my latest credentials — covering Marketing &amp; Business Analytics at AIUB, Power BI / SQL / Tableau / R / Excel VBA, Prompt Engineering &amp; LLM-Driven Development (AIAD), Nestlé Bangladesh, Perfetti Van Melle, Wanderlust Trails, and Blitzsol.</p>
 
@@ -1389,8 +1576,8 @@
         <!-- 20 Verified Licenses & Certifications -->
         <div class="sec-header" style="margin-top:68px;">
           <div>
-            <span class="eyebrow"><span class="eyebrow-dot"></span>20 VERIFIED LICENSES &amp; CERTIFICATIONS</span>
-            <h2>Continuous <span>credentialing</span>.</h2>
+            <span class="eyebrow"><svg class="sw-ico-sm"><use href="#sw-rebel"/></svg>Verified Credentials</span>
+            <h2>20 Verified Licenses &amp; <span>Certifications</span>.</h2>
             <p>Verified across LinkedIn Learning, Google Skillshop, Grameenphone Academy, Simplilearn, HP LIFE, Nestlé, and Yamaha Music Bangladesh.</p>
           </div>
         </div>
@@ -1566,7 +1753,7 @@
 
       <div class="footer-bottom">
         <span>© <span id="yr">2026</span> Isayat Hossain Khan (Isayat · IHK · isayat.ihk). All rights reserved.</span>
-        <span>Dhaka, Bangladesh · Azure Lagoon Interactive Multi-Page Edition</span>
+        <span>Dhaka, Bangladesh · Beskar Spatial VR Multi-Page Edition</span>
       </div>
     </div>
   </footer>
@@ -1642,7 +1829,8 @@
   <script src="assets/vendor/three.min.js"></script>
   <script src="data/portfolio-data.js"></script>
   <script src="data/dashboards-data.js"></script>
-  <script src="app.js?v=76"></script>
-  <script src="studio-3d-game.js?v=76"></script>
+  <script src="app.js?v=84"></script>
+  <script src="studio-3d-game.js?v=84"></script>
+  <script src="v8-starwars-vr.js?v=84"></script>
 </body>
 </html>

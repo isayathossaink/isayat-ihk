@@ -37,12 +37,16 @@ PY
 
 echo "2/4 · Validating JavaScript syntax..."
 if [ -x /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc ]; then
-  OUT=$(/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -e "load('app.js');" 2>&1 || true)
-  if echo "$OUT" | grep -q "SyntaxError"; then
-    echo "$OUT"
-    exit 1
-  fi
-  echo "   ✓ app.js syntax clean"
+  for jsf in app.js studio-3d-game.js v8-starwars-vr.js; do
+    if [ -f "$jsf" ]; then
+      OUT=$(/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc -e "load('$jsf');" 2>&1 || true)
+      if echo "$OUT" | grep -q "SyntaxError"; then
+        echo "$OUT"
+        exit 1
+      fi
+      echo "   ✓ $jsf syntax clean"
+    fi
+  done
 fi
 
 if [ "${1:-}" = "--build-only" ]; then

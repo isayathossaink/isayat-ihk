@@ -1,0 +1,1792 @@
+/* ==========================================================================
+   IHK PORTFOLIO v8.0 — STAR WARS SPATIAL VR & BESKAR EXECUTIVE SYSTEM
+   Default: Hyperspace Spatial VR Mode (Obsidian-Beskar + Kyber Cyan + Gold + Crimson)
+   Toggle:  Beskar Daylight Mode (via R2-D2 Toggle Squash)
+   Zero tangerine/orange · Full 9D Spatial Depth · 8 Motion-Craft Engines
+   ========================================================================== */
+
+:root,
+html[data-sw-theme="hyperspace"] {
+  --sw-bg: #050914;
+  --sw-bg-2: #091124;
+  --sw-surface: rgba(11, 21, 41, 0.78);
+  --sw-surface-solid: #0D1830;
+  --sw-surface-elevated: rgba(16, 30, 56, 0.88);
+  --sw-border: rgba(56, 189, 248, 0.24);
+  --sw-border-strong: rgba(0, 229, 255, 0.48);
+  --sw-ink: #F8FAFC;
+  --sw-ink-2: #E2E8F0;
+  --sw-muted: #94A3B8;
+  --sw-kyber: #00E5FF;
+  --sw-jedi: #2563EB;
+  --sw-sith: #FF2A5F;
+  --sw-gold: #FACC15;
+  --sw-beskar: #CBD5E1;
+  --sw-emerald: #10B981;
+  --sw-shadow: 0 22px 54px -18px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(56, 189, 248, 0.08) inset;
+  --sw-glow: 0 0 28px rgba(0, 229, 255, 0.28);
+
+  /* Remap legacy palette variables cleanly for Hyperspace VR Mode */
+  --midnight: #F8FAFC;
+  --prussian: #E2E8F0;
+  --ink: #F8FAFC;
+  --ink-2: #E2E8F0;
+  --muted: #9FB2C9;
+  --muted-on-dark: #A5B8D0;
+  --azure: #38BDF8;
+  --azure-bright: #00E5FF;
+  --azure-deep: #1D4ED8;
+  --lagoon: #00E5FF;
+  --lagoon-bright: #38BDF8;
+  --ivory: #070D1D;
+  --ivory-deep: #0B152A;
+  --porcelain: #091225;
+  --border-ivory: rgba(56, 189, 248, 0.18);
+  --border-bronze: rgba(0, 229, 255, 0.30);
+  --border-dark: rgba(56, 189, 248, 0.24);
+  --shadow-card: 0 20px 46px -18px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(56, 189, 248, 0.14);
+}
+
+html[data-sw-theme="daylight"] {
+  --sw-bg: #EEF6FB;
+  --sw-bg-2: #E3EFF8;
+  --sw-surface: rgba(255, 255, 255, 0.90);
+  --sw-surface-solid: #FFFFFF;
+  --sw-surface-elevated: rgba(255, 255, 255, 0.96);
+  --sw-border: rgba(10, 97, 201, 0.18);
+  --sw-border-strong: rgba(10, 97, 201, 0.42);
+  --sw-ink: #07203F;
+  --sw-ink-2: #123B6D;
+  --sw-muted: #425E7C;
+  --sw-kyber: #0284C7;
+  --sw-jedi: #0A61C9;
+  --sw-sith: #D83F87;
+  --sw-gold: #CA8A04;
+  --sw-beskar: #334155;
+  --sw-emerald: #0D9488;
+  --sw-shadow: 0 18px 40px -16px rgba(7, 40, 82, 0.14);
+  --sw-glow: 0 10px 26px rgba(10, 97, 201, 0.22);
+
+  --midnight: #07203F;
+  --prussian: #0B3C78;
+  --ink: #07203F;
+  --ink-2: #123B6D;
+  --muted: #425E7C;
+  --muted-on-dark: #425E7C;
+  --azure: #0A61C9;
+  --azure-bright: #0284C7;
+  --azure-deep: #064089;
+  --lagoon: #0E94B2;
+  --lagoon-bright: #22B8CF;
+  --ivory: #F1F7FA;
+  --ivory-deep: #E3F0F7;
+  --porcelain: #F8FCFE;
+  --border-ivory: rgba(10, 97, 201, 0.14);
+  --border-bronze: rgba(14, 148, 178, 0.28);
+  --border-dark: rgba(10, 97, 201, 0.18);
+  --shadow-card: 0 16px 38px -14px rgba(7, 40, 82, 0.10);
+}
+
+html,
+body {
+  background: var(--sw-bg) !important;
+  color: var(--sw-ink) !important;
+  transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease;
+}
+
+body.intro-locked {
+  overflow: hidden !important;
+  height: 100dvh;
+}
+
+/* Star Wars crisp inline icon sizes */
+.sw-ico-sm {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  color: var(--sw-kyber);
+}
+.sw-ico-md {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--sw-kyber);
+}
+.sw-spin-slow {
+  animation: swSpin 18s linear infinite;
+}
+@keyframes swSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   1. FULL-VIEWPORT 9D VR STAR WARS HYPERSPACE CANVAS & LIGHTSABER WIPE
+   ========================================================================== */
+.sw-galactic-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.96;
+}
+html[data-sw-theme="daylight"] .sw-galactic-canvas {
+  opacity: 0.42;
+}
+.world-vfx-canvas {
+  opacity: 0.28;
+}
+html[data-sw-theme="daylight"] .world-vfx-canvas {
+  opacity: 0.85;
+}
+
+/* Diagonal Star Wars Lightsaber / Hyperspace Page Wipe */
+.sw-hyperspace-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 1180;
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 229, 255, 0.16), rgba(5, 9, 20, 0.72) 70%);
+}
+.sw-hyperspace-wipe.is-wiping {
+  animation: swWipeFade 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.sw-hyperspace-wipe .wipe-blade {
+  position: absolute;
+  top: -35%;
+  left: -30%;
+  width: 18px;
+  height: 170%;
+  transform: rotate(22deg) translateX(0);
+  background: linear-gradient(90deg, transparent, var(--sw-kyber), #FFFFFF, var(--sw-kyber), transparent);
+  box-shadow: 0 0 38px 14px rgba(0, 229, 255, 0.65);
+}
+.sw-hyperspace-wipe.is-wiping .wipe-blade {
+  animation: swBladeSweep 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.sw-hyperspace-wipe .wipe-crest {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 68px;
+  height: 68px;
+  color: #FFFFFF;
+  filter: drop-shadow(0 0 22px rgba(0, 229, 255, 0.9));
+  transform: translate(-50%, -50%) scale(0.6);
+  opacity: 0;
+}
+.sw-hyperspace-wipe.is-wiping .wipe-crest {
+  animation: swCrestFlash 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes swWipeFade {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes swBladeSweep {
+  0% { left: -20%; }
+  100% { left: 125%; }
+}
+@keyframes swCrestFlash {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55) rotate(-18deg); }
+  40% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.08) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.45) rotate(12deg); }
+}
+
+/* ==========================================================================
+   2. FULL-VIEWPORT INTRO VIDEO THEATER GATE (9:16 PORTRAIT + 3S SKIP LOCK)
+   ========================================================================== */
+.ihk-intro-theater {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #03060E;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ihk-intro-theater.is-dismissed {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(1.04);
+}
+.intro-ambient-blur {
+  position: absolute;
+  inset: -40px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.intro-ambient-blur video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(42px) saturate(1.35) brightness(0.32);
+  transform: scale(1.12);
+}
+.intro-hud-frame {
+  position: relative;
+  z-index: 2;
+  width: min(100vw, 1180px);
+  height: 100dvh;
+  padding: max(14px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.intro-hud-top,
+.intro-hud-bottom {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.intro-hud-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(8, 17, 34, 0.78);
+  border: 1px solid rgba(0, 229, 255, 0.38);
+  backdrop-filter: blur(16px);
+  color: #F8FAFC;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.intro-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: rgba(0, 229, 255, 0.16);
+  border: 1.5px solid rgba(0, 229, 255, 0.65);
+  color: #FFFFFF;
+  font-size: 12.2px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.25);
+}
+.intro-audio-btn:hover {
+  transform: translateY(-1px) scale(1.03);
+  background: rgba(0, 229, 255, 0.28);
+}
+.intro-audio-btn.is-sound-on {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(16, 185, 129, 0.72);
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.28);
+}
+
+.intro-video-shell {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  max-height: 78dvh;
+  aspect-ratio: 9 / 16;
+  max-width: calc(100vw - 32px);
+  border-radius: 22px;
+  overflow: hidden;
+  background: #02050B;
+  border: 1.5px solid rgba(0, 229, 255, 0.42);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.85), 0 0 46px rgba(0, 229, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.intro-video-shell video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #02050B;
+}
+.intro-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid var(--sw-kyber);
+  pointer-events: none;
+  z-index: 4;
+}
+.intro-corner--tl { top: 10px; left: 10px; border-right: 0; border-bottom: 0; }
+.intro-corner--tr { top: 10px; right: 10px; border-left: 0; border-bottom: 0; }
+.intro-corner--bl { bottom: 14px; left: 10px; border-right: 0; border-top: 0; }
+.intro-corner--br { bottom: 14px; right: 10px; border-left: 0; border-top: 0; }
+.intro-timeline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.16);
+  z-index: 5;
+}
+.intro-timeline span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #00E5FF, #2563EB, #FF2A5F);
+  transition: width 0.12s linear;
+}
+.intro-scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(8, 17, 34, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #E2E8F0;
+  font-size: 12.2px;
+  font-weight: 500;
+  backdrop-filter: blur(12px);
+}
+.intro-cue-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sw-gold);
+  box-shadow: 0 0 10px var(--sw-gold);
+  animation: pulseGold 1.4s ease-in-out infinite;
+}
+.intro-scroll-cue.is-ready .intro-cue-dot {
+  background: var(--sw-kyber);
+  box-shadow: 0 0 12px var(--sw-kyber);
+}
+@keyframes pulseGold {
+  0%, 100% { transform: scale(1); opacity: 0.75; }
+  50% { transform: scale(1.32); opacity: 1; }
+}
+
+/* Button-to-Progress Skip Control */
+.intro-skip-btn {
+  position: relative;
+  overflow: hidden;
+  min-width: 196px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(0, 229, 255, 0.45);
+  background: rgba(11, 22, 44, 0.85);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(16px);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.intro-skip-btn.is-locked {
+  cursor: not-allowed;
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #CBD5E1;
+}
+.intro-skip-btn.is-unlocked {
+  border-color: var(--sw-kyber);
+  box-shadow: 0 0 28px rgba(0, 229, 255, 0.42);
+}
+.intro-skip-btn.is-unlocked:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+.intro-skip-progress {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.72), rgba(0, 229, 255, 0.82));
+  transition: width 0.08s linear;
+  pointer-events: none;
+}
+.intro-skip-label {
+  position: relative;
+  z-index: 2;
+}
+
+/* Hero Scene 01 Portrait Video Framing */
+.hslide-portrait-vid {
+  position: relative;
+  height: 92% !important;
+  aspect-ratio: 9 / 16;
+  max-width: 82%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+.hslide-main-vid {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hslide-vid-controls {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 6px;
+  z-index: 6;
+}
+.hvid-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(5, 11, 24, 0.76);
+  border: 1px solid rgba(0, 229, 255, 0.5);
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 700;
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+}
+.hvid-pill svg { width: 12px; height: 12px; }
+.hvid-pill.is-unmuted {
+  background: rgba(16, 185, 129, 0.85);
+  border-color: #6EE7B7;
+}
+
+/* ==========================================================================
+   3. HYPERSPACE SPATIAL VR GLASS THEME OVERRIDES (HIGH CONTRAST, ZERO CLUTTER)
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 950 !important;
+  background: var(--sw-surface) !important;
+  backdrop-filter: blur(22px) saturate(1.45) !important;
+  border-bottom: 1px solid var(--sw-border) !important;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.45) !important;
+}
+html[data-sw-theme="daylight"] .site-header {
+  box-shadow: 0 8px 26px -14px rgba(7, 40, 82, 0.14) !important;
+}
+
+.brand-name { color: var(--sw-ink) !important; }
+.brand-role { color: var(--sw-kyber) !important; }
+.nav-link { color: var(--sw-muted) !important; position: relative; z-index: 1; }
+.nav-link:hover, .nav-link.active { color: var(--sw-ink) !important; }
+
+.section,
+.hero-stage,
+.section--ivory,
+.section--porcelain,
+.section--blueprint {
+  background: transparent !important;
+  color: var(--sw-ink) !important;
+}
+html[data-sw-theme="hyperspace"] .section--blueprint {
+  background: linear-gradient(180deg, rgba(6, 13, 28, 0.42), rgba(9, 20, 42, 0.56), rgba(6, 13, 28, 0.42)) !important;
+}
+html[data-sw-theme="daylight"] .section--ivory,
+html[data-sw-theme="daylight"] .section--porcelain {
+  background: rgba(244, 249, 253, 0.65) !important;
+}
+
+.hero-headline,
+.sec-header h2,
+.wph-head h3,
+.qlink-card h3,
+.prod-card h3,
+.tl-card h3,
+.award-card h4,
+.info-panel h3,
+.contact-form-card h3,
+.story-stage-copy h3,
+.story-act h3 {
+  color: var(--sw-ink) !important;
+}
+
+.hero-headline .grad-accent,
+.sec-header h2 span,
+.wph-head h3 span {
+  background: linear-gradient(110deg, #00E5FF 0%, #38BDF8 42%, #FACC15 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+html[data-sw-theme="daylight"] .hero-headline .grad-accent,
+html[data-sw-theme="daylight"] .sec-header h2 span,
+html[data-sw-theme="daylight"] .wph-head h3 span {
+  background: linear-gradient(110deg, #0A61C9 0%, #0E94B2 52%, #D83F87 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+/* Spatial Vision-Pro Frosted Beskar Cards */
+.qlink-card,
+.wportal-card,
+.prod-card,
+.bi-card,
+.tl-card,
+.award-card,
+.course-card,
+.info-panel,
+.contact-form-card,
+.story-stage-card,
+.story-act,
+.tele-card,
+.pstudio-card,
+.turntable-card,
+.pstage-card,
+.jcard,
+.proj-card,
+.stepper-inner,
+.live-sandbox,
+.cinema-bezel,
+.analytics-shell,
+.creator-vault-shell,
+.brand-ribbon {
+  background: var(--sw-surface) !important;
+  border: 1px solid var(--sw-border) !important;
+  backdrop-filter: blur(20px) saturate(1.35) !important;
+  box-shadow: var(--sw-shadow) !important;
+  color: var(--sw-ink) !important;
+}
+
+html[data-sw-theme="hyperspace"] .qlink-card p,
+html[data-sw-theme="hyperspace"] .prod-card p,
+html[data-sw-theme="hyperspace"] .tl-card p,
+html[data-sw-theme="hyperspace"] .story-act p,
+html[data-sw-theme="hyperspace"] .hero-lead,
+html[data-sw-theme="hyperspace"] .sec-header p,
+html[data-sw-theme="hyperspace"] .wph-head p,
+html[data-sw-theme="hyperspace"] .pstudio-hud p,
+html[data-sw-theme="hyperspace"] .award-body small,
+html[data-sw-theme="hyperspace"] .course-card span,
+html[data-sw-theme="hyperspace"] .course-card em,
+html[data-sw-theme="hyperspace"] .tele-card span,
+html[data-sw-theme="hyperspace"] .wportal-card span,
+html[data-sw-theme="hyperspace"] .bi-helper,
+html[data-sw-theme="hyperspace"] .pstage-body p {
+  color: var(--sw-muted) !important;
+}
+
+html[data-sw-theme="hyperspace"] .hud-chip,
+html[data-sw-theme="hyperspace"] .eyebrow,
+html[data-sw-theme="hyperspace"] .rbadge,
+html[data-sw-theme="hyperspace"] .brand-pill,
+html[data-sw-theme="hyperspace"] .qlink-url-pill,
+html[data-sw-theme="hyperspace"] .qcred-pill,
+html[data-sw-theme="hyperspace"] .prod-tags span,
+html[data-sw-theme="hyperspace"] .act-pills span,
+html[data-sw-theme="hyperspace"] .chip,
+html[data-sw-theme="hyperspace"] .fpill,
+html[data-sw-theme="hyperspace"] .pspill,
+html[data-sw-theme="hyperspace"] .tt-btn,
+html[data-sw-theme="hyperspace"] .tt-preset,
+html[data-sw-theme="hyperspace"] .tt-badge,
+html[data-sw-theme="hyperspace"] .bi-select,
+html[data-sw-theme="hyperspace"] .bi-input,
+html[data-sw-theme="hyperspace"] .field-group input,
+html[data-sw-theme="hyperspace"] .field-group textarea,
+html[data-sw-theme="hyperspace"] .search-wrap input,
+html[data-sw-theme="hyperspace"] .pstudio-hud {
+  background: rgba(13, 25, 49, 0.80) !important;
+  border-color: rgba(56, 189, 248, 0.26) !important;
+  color: #E2E8F0 !important;
+}
+html[data-sw-theme="hyperspace"] .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sw-kyber) !important;
+}
+html[data-sw-theme="hyperspace"] .fpill.on,
+html[data-sw-theme="hyperspace"] .pspill.on,
+html[data-sw-theme="hyperspace"] .tt-btn.on,
+html[data-sw-theme="hyperspace"] .tt-preset.on {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.85), rgba(0, 229, 255, 0.72)) !important;
+  border-color: #00E5FF !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.30);
+}
+html[data-sw-theme="hyperspace"] .btn-outline {
+  background: rgba(13, 25, 49, 0.72) !important;
+  border-color: rgba(56, 189, 248, 0.42) !important;
+  color: #F8FAFC !important;
+}
+html[data-sw-theme="hyperspace"] .btn-outline:hover {
+  border-color: var(--sw-kyber) !important;
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.25) !important;
+}
+html[data-sw-theme="hyperspace"] .site-footer {
+  background: rgba(5, 10, 22, 0.92) !important;
+  border-top: 1px solid rgba(56, 189, 248, 0.22) !important;
+  color: #CBD5E1 !important;
+}
+html[data-sw-theme="hyperspace"] .site-footer h4 { color: #FFFFFF !important; }
+html[data-sw-theme="hyperspace"] .site-footer a { color: #94A3B8 !important; }
+html[data-sw-theme="hyperspace"] .site-footer a:hover { color: var(--sw-kyber) !important; }
+
+html[data-sw-theme="hyperspace"] .mobile-bottom-dock {
+  background: rgba(7, 14, 29, 0.92) !important;
+  border-top: 1px solid rgba(56, 189, 248, 0.26) !important;
+  backdrop-filter: blur(22px);
+}
+html[data-sw-theme="hyperspace"] .mob-dock-item { color: #94A3B8 !important; }
+html[data-sw-theme="hyperspace"] .mob-dock-item.active { color: var(--sw-kyber) !important; }
+
+html[data-sw-theme="hyperspace"] .hero-compass-svg {
+  color: rgba(0, 229, 255, 0.24) !important;
+}
+
+/* Primary Kyber Saber CTA */
+.btn-kyber {
+  background: linear-gradient(135deg, #00B4D8 0%, #2563EB 55%, #00E5FF 100%) !important;
+  background-size: 180% 180%;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  box-shadow: 0 12px 28px -8px rgba(0, 229, 255, 0.48), 0 0 22px rgba(0, 229, 255, 0.22) !important;
+}
+.btn-kyber:hover {
+  background-position: 100% 50%;
+  box-shadow: 0 16px 36px -8px rgba(0, 229, 255, 0.65) !important;
+}
+
+/* Tighter, cleaner card density on Overview */
+.hero-lead {
+  max-width: 56ch;
+  line-height: 1.65;
+}
+.quicklinks-grid {
+  gap: 18px !important;
+}
+.qlink-card {
+  padding: 20px !important;
+}
+.world-portal-grid {
+  gap: 14px !important;
+}
+.wportal-card {
+  padding: 16px 18px !important;
+}
+.wportal-card .wp-lvl {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--sw-gold) !important;
+}
+
+/* ==========================================================================
+   4. MOTION SYSTEM 1: SEARCH EXPAND (Header Orb → 296px Live Holographic Bar)
+   ========================================================================== */
+.sw-search-expand {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--sw-surface-elevated);
+  border: 1px solid var(--sw-border-strong);
+  transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+  overflow: visible;
+  flex-shrink: 0;
+}
+.sw-search-expand.is-open {
+  width: min(296px, 44vw);
+  border-color: var(--sw-kyber);
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.28);
+}
+.sw-search-trigger {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--sw-kyber);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.sw-search-input {
+  width: 0;
+  opacity: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--sw-ink);
+  font-size: 12.6px;
+  padding: 0;
+  transition: width 0.32s ease, opacity 0.24s ease;
+}
+.sw-search-expand.is-open .sw-search-input {
+  flex: 1;
+  width: 100%;
+  opacity: 1;
+  padding: 0 6px 0 2px;
+}
+.sw-search-close {
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--sw-muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: width 0.25s ease, opacity 0.2s ease;
+}
+.sw-search-expand.is-open .sw-search-close {
+  width: 30px;
+  height: 30px;
+  opacity: 1;
+  margin-right: 4px;
+}
+/* Ensure ALL legacy white surfaces & pale text render crisply in Hyperspace VR Mode */
+html[data-sw-theme="hyperspace"] .main-nav {
+  background: rgba(8, 17, 36, 0.88) !important;
+  border: 1px solid rgba(56, 189, 248, 0.26) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45) !important;
+}
+html[data-sw-theme="hyperspace"] .nav-link {
+  color: #CBD5E1 !important;
+}
+html[data-sw-theme="hyperspace"] .nav-link:hover,
+html[data-sw-theme="hyperspace"] .nav-link.active {
+  color: #FFFFFF !important;
+}
+html[data-sw-theme="hyperspace"] .hero-serif-kicker {
+  color: #7DD3FC !important;
+}
+html[data-sw-theme="hyperspace"] .hchap {
+  background: rgba(11, 22, 46, 0.90) !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  color: #CBD5E1 !important;
+}
+html[data-sw-theme="hyperspace"] .hchap.on {
+  background: linear-gradient(135deg, #2563EB, #00B4D8) !important;
+  border-color: #00E5FF !important;
+  color: #FFFFFF !important;
+}
+html[data-sw-theme="hyperspace"] .world-portal-hub {
+  background: rgba(9, 18, 38, 0.86) !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.58) !important;
+}
+html[data-sw-theme="hyperspace"] .ihk-ai-fab {
+  background: rgba(8, 18, 39, 0.94) !important;
+  border: 1.5px solid rgba(0, 229, 255, 0.65) !important;
+  color: #F8FAFC !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.62), 0 0 24px rgba(0, 229, 255, 0.30) !important;
+}
+html[data-sw-theme="hyperspace"] .ihk-ai-fab .fab-label {
+  color: #FFFFFF !important;
+}
+html[data-sw-theme="hyperspace"] .toast {
+  background: rgba(7, 17, 36, 0.96) !important;
+  border: 1.5px solid rgba(0, 229, 255, 0.55) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65) !important;
+}
+html[data-sw-theme="hyperspace"] .qlink-card h3 small,
+html[data-sw-theme="hyperspace"] .prod-kicker,
+html[data-sw-theme="hyperspace"] .qlink-num {
+  color: #7DD3FC !important;
+}
+html[data-sw-theme="hyperspace"] .pstudio-tap-hint {
+  background: rgba(6, 14, 30, 0.86) !important;
+  border: 1px solid rgba(0, 229, 255, 0.40) !important;
+  color: #E2E8F0 !important;
+}
+html[data-sw-theme="hyperspace"] .pstudio-tap-hint strong {
+  color: #38BDF8 !important;
+}
+html[data-sw-theme="hyperspace"] .cctl {
+  background: rgba(12, 25, 50, 0.92) !important;
+  border: 1px solid rgba(56, 189, 248, 0.34) !important;
+  color: #FFFFFF !important;
+}
+html[data-sw-theme="hyperspace"] .page-portal-stepper {
+  background: rgba(5, 11, 24, 0.78) !important;
+  border-top: 1px solid rgba(56, 189, 248, 0.22) !important;
+}
+html[data-sw-theme="hyperspace"] .stepper-pill {
+  background: rgba(12, 25, 50, 0.88) !important;
+  border: 1px solid rgba(56, 189, 248, 0.34) !important;
+  color: #7DD3FC !important;
+}
+html[data-sw-theme="hyperspace"] .brand-avatar-inner {
+  border-color: rgba(0, 229, 255, 0.65) !important;
+}
+html[data-sw-theme="hyperspace"] .ihk-ai-popover {
+  background: rgba(7, 15, 32, 0.96) !important;
+  border: 1.5px solid rgba(0, 229, 255, 0.42) !important;
+  color: #F8FAFC !important;
+}
+html[data-sw-theme="hyperspace"] .ihk-ai-inputbar input {
+  background: rgba(14, 28, 56, 0.90) !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+  color: #FFFFFF !important;
+}
+
+.sw-search-results {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(360px, 90vw);
+  max-height: 360px;
+  overflow-y: auto;
+  border-radius: 16px;
+  background: rgba(7, 15, 32, 0.97);
+  border: 1px solid var(--sw-border-strong);
+  backdrop-filter: blur(26px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+  padding: 8px;
+  display: none;
+  z-index: 950;
+}
+html[data-sw-theme="daylight"] .sw-search-results {
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 18px 42px rgba(7, 40, 82, 0.18);
+}
+.sw-search-expand.is-open .sw-search-results.has-items {
+  display: block;
+  animation: holoPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sw-sres-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  color: var(--sw-ink);
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+.sw-sres-item:hover {
+  background: rgba(0, 229, 255, 0.14);
+  transform: translateX(3px);
+}
+.sw-sres-item strong { display: block; font-size: 12.6px; color: var(--sw-ink); }
+.sw-sres-item small { display: block; font-size: 11px; color: var(--sw-muted); }
+.sw-sres-tag {
+  font-family: var(--font-mono);
+  font-size: 9.6px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 229, 255, 0.32);
+  color: var(--sw-kyber);
+  flex-shrink: 0;
+}
+
+/* Also enhance inline studio/creator search expansion on focus */
+.search-wrap {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+.search-wrap:focus-within {
+  transform: scale(1.03);
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.22);
+}
+
+/* ==========================================================================
+   5. MOTION SYSTEM 2: SKELETON HANDOFF (Beskar Hologram Shimmer Transition)
+   ========================================================================== */
+.sw-skeleton-overlay {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  padding: 8px 0 18px;
+}
+.sw-skel-card {
+  height: 158px;
+  border-radius: 16px;
+  background: linear-gradient(105deg, rgba(16, 30, 56, 0.72) 25%, rgba(0, 229, 255, 0.22) 50%, rgba(16, 30, 56, 0.72) 75%);
+  background-size: 220% 100%;
+  border: 1px solid rgba(56, 189, 248, 0.20);
+  animation: swSkelShimmer 0.9s linear infinite;
+}
+html[data-sw-theme="daylight"] .sw-skel-card {
+  background: linear-gradient(105deg, #E2EEF6 25%, #FFFFFF 50%, #E2EEF6 75%);
+  background-size: 220% 100%;
+}
+@keyframes swSkelShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.sw-handoff-enter {
+  animation: swHandoffIn 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes swHandoffIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.988); filter: blur(3px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+/* ==========================================================================
+   6. MOTION SYSTEM 3: TAB PILL GLIDE (Shared Sliding Active Indicator)
+   ========================================================================== */
+.sw-glide-host {
+  position: relative !important;
+}
+.sw-glide-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.36), rgba(0, 229, 255, 0.28));
+  border: 1px solid rgba(0, 229, 255, 0.58);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.26);
+  transition: transform 0.38s cubic-bezier(0.34, 1.32, 0.64, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.28s ease, opacity 0.2s ease;
+  opacity: 0;
+}
+.sw-glide-host > button,
+.sw-glide-host > a {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   7. MOTION SYSTEM 4: TOGGLE SQUASH (WITH R2-D2 STAR WARS DROID THUMB)
+   ========================================================================== */
+.r2-toggle {
+  position: relative;
+  width: 62px;
+  height: 34px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #060E21, #0E2247);
+  border: 1.5px solid rgba(0, 229, 255, 0.48);
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6), 0 0 16px rgba(0, 229, 255, 0.18);
+  transition: background 0.36s ease, border-color 0.32s ease;
+}
+.r2-toggle.is-daylight {
+  background: linear-gradient(135deg, #BAE6FD, #E0F2FE);
+  border-color: #0284C7;
+  box-shadow: inset 0 2px 6px rgba(10, 97, 201, 0.18);
+}
+.r2-track-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.r2-track-stars i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  opacity: 0.78;
+}
+.r2-track-stars i:nth-child(1) { top: 8px; left: 10px; }
+.r2-track-stars i:nth-child(2) { bottom: 9px; left: 20px; width: 2px; height: 2px; }
+.r2-track-stars i:nth-child(3) { top: 12px; left: 28px; width: 2px; height: 2px; }
+.r2-toggle.is-daylight .r2-track-stars i { opacity: 0; }
+
+.r2-thumb {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #CBD5E1 68%, #64748B 100%);
+  border: 1.5px solid #38BDF8;
+  display: grid;
+  place-items: center;
+  color: #0F172A;
+  transform: translate3d(28px, 0, 0);
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.55);
+  transition: transform 0.42s cubic-bezier(0.34, 1.52, 0.64, 1);
+  transform-origin: center;
+}
+.r2-thumb svg { width: 22px; height: 22px; }
+.r2-toggle.is-daylight .r2-thumb {
+  transform: translate3d(0, 0, 0);
+  border-color: #0A61C9;
+  box-shadow: 0 4px 10px rgba(10, 97, 201, 0.28);
+}
+.r2-toggle.is-squashing .r2-thumb {
+  animation: r2SquashElastic 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes r2SquashElastic {
+  0% { scale: 1 1; }
+  28% { scale: 1.38 0.66; }
+  58% { scale: 0.86 1.16; }
+  82% { scale: 1.07 0.94; }
+  100% { scale: 1 1; }
+}
+.r2-toggle--mini {
+  width: 52px;
+  height: 28px;
+}
+.r2-toggle--mini .r2-thumb {
+  width: 22px;
+  height: 22px;
+  transform: translate3d(24px, 0, 0);
+}
+.r2-toggle--mini:not(.is-on) .r2-thumb {
+  transform: translate3d(0, 0, 0);
+  filter: grayscale(0.8);
+  opacity: 0.72;
+}
+.r2-toggle--mini .r2-thumb svg { width: 17px; height: 17px; }
+
+/* ==========================================================================
+   8. MOTION SYSTEM 5: ORIGIN-AWARE HOLOCRON MENU
+   ========================================================================== */
+.holo-menu-anchor {
+  position: relative;
+}
+.holo-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--sw-surface-elevated);
+  border: 1px solid var(--sw-border-strong);
+  color: var(--sw-ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.holo-menu-btn:hover {
+  border-color: var(--sw-kyber);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.24);
+}
+.holo-origin-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 286px;
+  border-radius: 18px;
+  background: var(--sw-surface-elevated);
+  border: 1.5px solid var(--sw-border-strong);
+  backdrop-filter: blur(26px);
+  box-shadow: 0 28px 66px rgba(0, 0, 0, 0.60);
+  padding: 10px;
+  z-index: 920;
+  transform-origin: var(--ox, 88%) var(--oy, 0%);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.72) translateY(-8px);
+  transition: transform 0.30s cubic-bezier(0.34, 1.32, 0.64, 1), opacity 0.22s ease, visibility 0.22s ease;
+}
+.holo-origin-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1) translateY(0);
+}
+.holo-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 9px;
+  border-bottom: 1px solid var(--sw-border);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--sw-kyber);
+  text-transform: uppercase;
+}
+.holo-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  color: var(--sw-ink);
+  text-decoration: none;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.holo-menu-item:hover {
+  background: rgba(0, 229, 255, 0.14);
+  transform: translateX(4px);
+}
+.holo-menu-item strong { display: block; font-size: 12.6px; }
+.holo-menu-item small { display: block; font-size: 11px; color: var(--sw-muted); }
+.holo-menu-foot {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sw-border);
+}
+.holo-mini-action {
+  flex: 1;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--sw-border);
+  background: rgba(0, 229, 255, 0.10);
+  color: var(--sw-ink);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.holo-mini-action svg { width: 12px; height: 12px; }
+
+@keyframes holoPopIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ==========================================================================
+   9. MOTION SYSTEM 6 & 7: MAGNETIC BUTTON + BUTTON-TO-PROGRESS MORPH
+   ========================================================================== */
+.btn-progress-active {
+  position: relative !important;
+  overflow: hidden !important;
+  pointer-events: none;
+}
+.btn-prog-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.45), rgba(16, 185, 129, 0.72));
+  z-index: 0;
+  transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-progress-active > *:not(.btn-prog-bar) {
+  position: relative;
+  z-index: 2;
+}
+.btn-progress-done {
+  box-shadow: 0 0 26px rgba(16, 185, 129, 0.55) !important;
+  border-color: #10B981 !important;
+}
+
+/* ==========================================================================
+   10. MOTION SYSTEM 8: 9D VELOCITY TILT & SPECULAR GLARE
+   ========================================================================== */
+.sw-vtilt {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+.sw-vtilt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(320px circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(0, 229, 255, 0.16), transparent 62%);
+  transition: opacity 0.25s ease;
+  z-index: 3;
+}
+.sw-vtilt:hover::before {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   11. FULL-WIDTH WIDESCREEN 3D STAR WARS VR COMMAND BRIDGE & TOUCH STICK
+   ========================================================================== */
+.vr-bridge-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.pstudio-card--vr {
+  padding: 20px !important;
+  border: 1.5px solid rgba(0, 229, 255, 0.36) !important;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.58), 0 0 38px rgba(0, 229, 255, 0.14) !important;
+}
+.pstudio-diorama--vr {
+  aspect-ratio: 16 / 9 !important;
+  min-height: 490px !important;
+  background: #040914 !important;
+  border: 1.5px solid rgba(0, 229, 255, 0.42) !important;
+  box-shadow: inset 0 0 50px rgba(0, 229, 255, 0.14), 0 18px 46px rgba(0, 0, 0, 0.55) !important;
+}
+.studio-mini-radar {
+  border-radius: 50% !important;
+  width: 118px !important;
+  height: 118px !important;
+  border: 2px solid rgba(0, 229, 255, 0.72) !important;
+  box-shadow: 0 0 26px rgba(0, 229, 255, 0.38), inset 0 0 16px rgba(0, 229, 255, 0.18) !important;
+}
+
+/* Mobile Touch Virtual Thumbstick inside 3D VR Bridge */
+.vr-touch-stick {
+  display: none;
+  position: absolute;
+  left: 12px;
+  bottom: 42px;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: rgba(5, 14, 30, 0.58);
+  border: 1.5px solid rgba(0, 229, 255, 0.55);
+  backdrop-filter: blur(8px);
+  z-index: 8;
+  touch-action: none;
+  align-items: center;
+  justify-content: center;
+}
+.vr-stick-knob {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF, #00E5FF);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.85);
+  transition: transform 0.08s ease;
+}
+
+/* Docked Full-Width Horizontal 360° Inspector */
+.turntable-card--docked {
+  padding: 20px !important;
+}
+.turntable-docked-body {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 28px;
+  align-items: center;
+}
+.turntable-controls--docked {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.docked-meta h3 {
+  font-size: 22px;
+  margin: 4px 0 6px;
+}
+.docked-meta p {
+  font-size: 13.8px;
+  color: var(--sw-muted);
+  line-height: 1.62;
+  max-width: 58ch;
+}
+
+@media (max-width: 960px) {
+  .turntable-docked-body {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .pstudio-diorama--vr {
+    min-height: 360px !important;
+    aspect-ratio: 16 / 11 !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .site-header .header-inner {
+    gap: 5px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+  .site-header .brand-name {
+    font-size: 12px !important;
+    max-width: 102px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .site-header .brand-avatar {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  .site-header .brand-role {
+    display: none !important;
+  }
+  .site-header .header-actions {
+    gap: 5px !important;
+  }
+  .holo-menu-anchor {
+    display: none !important;
+  }
+  .site-header .btn-progress-trigger {
+    padding: 0 8px !important;
+    height: 32px !important;
+    font-size: 10.5px !important;
+  }
+  .site-header .mobile-menu-btn {
+    width: 34px !important;
+    height: 34px !important;
+    flex-shrink: 0 !important;
+  }
+  .sw-search-expand {
+    width: 34px;
+    height: 34px;
+  }
+  .sw-search-trigger {
+    width: 32px;
+    height: 32px;
+  }
+  .r2-toggle {
+    width: 48px;
+    height: 28px;
+  }
+  .r2-thumb {
+    width: 22px;
+    height: 22px;
+    transform: translate3d(20px, 0, 0);
+  }
+  .r2-thumb svg { width: 19px; height: 19px; }
+  .vr-touch-stick {
+    display: flex;
+  }
+  .pstudio-diorama--vr {
+    min-height: 300px !important;
+    aspect-ratio: 4 / 3 !important;
+  }
+  .studio-mini-radar {
+    width: 78px !important;
+    height: 78px !important;
+    right: 8px !important;
+    bottom: 8px !important;
+  }
+  .sw-search-expand.is-open {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    z-index: 1200;
+  }
+  .intro-hud-frame {
+    padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  }
+  .intro-hud-badge {
+    font-size: 9.8px;
+    padding: 6px 10px;
+  }
+  .intro-scroll-cue {
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+  .intro-skip-btn {
+    min-width: 150px;
+    height: 40px;
+    font-size: 12px;
+    padding: 0 16px;
+  }
+}
+
+/* ==========================================================================
+   12. v8.3 COMPREHENSIVE ALL-6-PAGE WCAG CONTRAST & MOBILE POLISH
+   Overrides every legacy light background, dark-on-dark badge, pastel-cyan
+   button, desktop header width, KPI fit & mobile overlap across all 6 pages!
+   ========================================================================== */
+
+/* 12A. Desktop Header Fits Effortlessly Inside 1200px–1440px (Zero Right-Edge Clip!) */
+.site-header .header-inner {
+  max-width: 1400px !important;
+  gap: 10px !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+}
+@media (min-width: 1041px) {
+  .site-header .header-inner {
+    justify-content: space-between !important;
+    gap: 10px !important;
+  }
+  .site-header .brand-wrap {
+    flex-shrink: 0 !important;
+  }
+  .site-header .brand-name {
+    font-size: 13px !important;
+    white-space: nowrap;
+  }
+  .site-header .brand-role {
+    font-size: 9.6px !important;
+    white-space: nowrap;
+  }
+  .site-header .main-nav {
+    gap: 2px !important;
+    padding: 3px !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    overflow: visible !important;
+  }
+  .site-header .nav-link {
+    padding: 6px 8px !important;
+    font-size: 11.4px !important;
+    gap: 4px !important;
+    white-space: nowrap;
+  }
+  .site-header .nav-link .ico-nav {
+    width: 14px !important;
+    height: 14px !important;
+  }
+  .site-header .header-actions {
+    gap: 6px !important;
+    flex: 0 0 auto !important;
+  }
+  .site-header .holo-menu-btn {
+    padding: 0 9px !important;
+    font-size: 11.2px !important;
+  }
+  .site-header .btn-progress-trigger {
+    padding: 0 11px !important;
+    height: 35px !important;
+    font-size: 11.4px !important;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 1041px) and (max-width: 1320px) {
+  .site-header .brand-role,
+  .site-header .holo-menu-btn span.hide-xs,
+  .site-header .btn-progress-trigger .hide-xs {
+    display: none !important;
+  }
+  .site-header .nav-link {
+    padding: 5px 7px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* 12B. Hero KPI "15,368" Fits Cleanly With Breathing Room */
+.hero-telemetry-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+.tele-card {
+  padding: 12px 10px !important;
+  min-width: 0 !important;
+}
+.tele-card strong {
+  font-size: clamp(17px, 1.45vw, 22px) !important;
+  white-space: nowrap !important;
+  letter-spacing: -0.02em;
+}
+.tele-card span {
+  font-size: 10.6px !important;
+  line-height: 1.3;
+}
+
+/* 12C. WCAG AA High-Contrast Authoritative Star Wars Buttons & Active Pills */
+html[data-sw-theme="hyperspace"] .btn-bronze,
+html[data-sw-theme="hyperspace"] .btn-kyber,
+html[data-sw-theme="hyperspace"] .btn-aegean,
+html[data-sw-theme="hyperspace"] .nav-link.active,
+html[data-sw-theme="hyperspace"] .fpill.on,
+html[data-sw-theme="hyperspace"] .pspill.on,
+html[data-sw-theme="hyperspace"] .spill.on,
+html[data-sw-theme="hyperspace"] .biswitch.on,
+html[data-sw-theme="hyperspace"] .stab.on,
+html[data-sw-theme="hyperspace"] .hchap.on,
+html[data-sw-theme="hyperspace"] .tt-btn.on,
+html[data-sw-theme="hyperspace"] .tt-preset.on,
+html[data-sw-theme="hyperspace"] #nextPageBtn {
+  background: linear-gradient(135deg, #0D357C 0%, #075985 55%, #0284C7 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.72) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 22px -6px rgba(2, 132, 199, 0.55), 0 0 14px rgba(0, 229, 255, 0.22) !important;
+}
+html[data-sw-theme="hyperspace"] .btn-bronze:hover,
+html[data-sw-theme="hyperspace"] .btn-kyber:hover,
+html[data-sw-theme="hyperspace"] .btn-aegean:hover {
+  background: linear-gradient(135deg, #1E40AF 0%, #0369A1 50%, #00B4D8 100%) !important;
+  border-color: #00E5FF !important;
+}
+html[data-sw-theme="hyperspace"] .btn-glass {
+  background: rgba(11, 22, 46, 0.86) !important;
+  border: 1px solid rgba(56, 189, 248, 0.36) !important;
+  color: #F1F5F9 !important;
+}
+html[data-sw-theme="hyperspace"] .btn-glass:hover {
+  background: rgba(18, 38, 76, 0.94) !important;
+  border-color: #00E5FF !important;
+  color: #FFFFFF !important;
+}
+html[data-sw-theme="hyperspace"] .sw-glide-pill {
+  background: linear-gradient(135deg, rgba(13, 53, 124, 0.72), rgba(2, 132, 199, 0.62)) !important;
+  border-color: rgba(56, 189, 248, 0.75) !important;
+}
+
+/* 12D. Universal Hyperspace Override for ALL 83 Legacy White/Light Surfaces! */
+html[data-sw-theme="hyperspace"] .mobile-menu-btn,
+html[data-sw-theme="daylight"] .mobile-menu-btn {
+  background: rgba(11, 22, 46, 0.94) !important;
+  border: 1.5px solid rgba(0, 229, 255, 0.52) !important;
+}
+html[data-sw-theme="hyperspace"] .mobile-menu-btn span,
+html[data-sw-theme="daylight"] .mobile-menu-btn span {
+  background: #F1F5F9 !important;
+}
+html[data-sw-theme="daylight"] .mobile-menu-btn {
+  background: #0F2744 !important;
+  border-color: #0A61C9 !important;
+}
+
+html[data-sw-theme="hyperspace"] .bi-toolbar,
+html[data-sw-theme="hyperspace"] .biswitch,
+html[data-sw-theme="hyperspace"] .spill,
+html[data-sw-theme="hyperspace"] .bikpi,
+html[data-sw-theme="hyperspace"] .bikpi--bronze,
+html[data-sw-theme="hyperspace"] .div-bar-row,
+html[data-sw-theme="hyperspace"] .chan-tile,
+html[data-sw-theme="hyperspace"] .chan-tile--ecom,
+html[data-sw-theme="hyperspace"] .vba-console,
+html[data-sw-theme="hyperspace"] .vba-calc-preview,
+html[data-sw-theme="hyperspace"] .rep-row,
+html[data-sw-theme="hyperspace"] .dleg-row,
+html[data-sw-theme="hyperspace"] .gbox,
+html[data-sw-theme="hyperspace"] .akpi,
+html[data-sw-theme="hyperspace"] .search-wrap,
+html[data-sw-theme="hyperspace"] .search-wrap--dark,
+html[data-sw-theme="hyperspace"] .creator-chip,
+html[data-sw-theme="hyperspace"] .ihk-ai-pop-head,
+html[data-sw-theme="hyperspace"] .ihk-ai-messages,
+html[data-sw-theme="hyperspace"] .ihk-ai-iconbtn,
+html[data-sw-theme="hyperspace"] .ihk-ai-inputbar,
+html[data-sw-theme="hyperspace"] .ai-thought-box,
+html[data-sw-theme="hyperspace"] .aimsg--bot .aimsg-bubble,
+html[data-sw-theme="hyperspace"] .aichip,
+html[data-sw-theme="hyperspace"] .tt-sat,
+html[data-sw-theme="hyperspace"] .turntable-stage,
+html[data-sw-theme="hyperspace"] .story-stage-badge,
+html[data-sw-theme="hyperspace"] .radar-box,
+html[data-sw-theme="hyperspace"] .prod-logo-chip,
+html[data-sw-theme="hyperspace"] .prod-live-pill,
+html[data-sw-theme="hyperspace"] .cred-copy-btn,
+html[data-sw-theme="hyperspace"] .sandbox-chrome,
+html[data-sw-theme="hyperspace"] .stab,
+html[data-sw-theme="hyperspace"] .sandbox-urlbar,
+html[data-sw-theme="hyperspace"] .sandbox-AdminHint,
+html[data-sw-theme="hyperspace"] .sandbox-AdminHint code,
+html[data-sw-theme="hyperspace"] .sandbox-poster-cta,
+html[data-sw-theme="hyperspace"] .music-banner,
+html[data-sw-theme="hyperspace"] .cv-showcase,
+html[data-sw-theme="hyperspace"] .contact-info-card,
+html[data-sw-theme="hyperspace"] .crow,
+html[data-sw-theme="hyperspace"] .media-tile,
+html[data-sw-theme="hyperspace"] .studio-card,
+html[data-sw-theme="hyperspace"] .mobile-drawer,
+html[data-sw-theme="hyperspace"] .mob-drawer-close,
+html[data-sw-theme="hyperspace"] .mob-nav-row,
+html[data-sw-theme="hyperspace"] .modal-card,
+html[data-sw-theme="hyperspace"] .modal-head,
+html[data-sw-theme="hyperspace"] .modal-close,
+html[data-sw-theme="hyperspace"] .proj-modal-top,
+html[data-sw-theme="hyperspace"] .modal-stage .media-tile,
+html[data-sw-theme="hyperspace"] .pstudio-quest-badge,
+html[data-sw-theme="hyperspace"] .runner-speech {
+  background: rgba(11, 22, 46, 0.90) !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+  color: #F1F5F9 !important;
+}
+
+/* Force ALL descendants inside those dark cards to stay razor-sharp & legible */
+html[data-sw-theme="hyperspace"] .biswitch strong,
+html[data-sw-theme="hyperspace"] .bikpi strong,
+html[data-sw-theme="hyperspace"] .bikpi b,
+html[data-sw-theme="hyperspace"] .div-bar-row strong,
+html[data-sw-theme="hyperspace"] .div-bar-row b,
+html[data-sw-theme="hyperspace"] .chan-tile strong,
+html[data-sw-theme="hyperspace"] .chan-tile b,
+html[data-sw-theme="hyperspace"] .vba-calc-preview strong,
+html[data-sw-theme="hyperspace"] .vba-calc-preview b,
+html[data-sw-theme="hyperspace"] .vba-calc-preview span,
+html[data-sw-theme="hyperspace"] .rep-row strong,
+html[data-sw-theme="hyperspace"] .rep-row b,
+html[data-sw-theme="hyperspace"] .creator-chip strong,
+html[data-sw-theme="hyperspace"] .creator-chip b,
+html[data-sw-theme="hyperspace"] .media-tile strong,
+html[data-sw-theme="hyperspace"] .media-tile h4,
+html[data-sw-theme="hyperspace"] .music-banner h3,
+html[data-sw-theme="hyperspace"] .cv-showcase h2,
+html[data-sw-theme="hyperspace"] .contact-info-card h3,
+html[data-sw-theme="hyperspace"] .crow strong,
+html[data-sw-theme="hyperspace"] .ihk-ai-pop-head strong,
+html[data-sw-theme="hyperspace"] .aimsg--bot .aimsg-bubble,
+html[data-sw-theme="hyperspace"] .tt-sat,
+html[data-sw-theme="hyperspace"] .tt-sat span,
+html[data-sw-theme="hyperspace"] .sandbox-poster-cta h4,
+html[data-sw-theme="hyperspace"] .sandbox-urlbar code,
+html[data-sw-theme="hyperspace"] .dleg-row span,
+html[data-sw-theme="hyperspace"] .mob-nav-row,
+html[data-sw-theme="hyperspace"] .modal-head h3 {
+  color: #F8FAFC !important;
+}
+
+html[data-sw-theme="hyperspace"] .biswitch small,
+html[data-sw-theme="hyperspace"] .bikpi small,
+html[data-sw-theme="hyperspace"] .bikpi span,
+html[data-sw-theme="hyperspace"] .div-bar-row span,
+html[data-sw-theme="hyperspace"] .div-bar-row small,
+html[data-sw-theme="hyperspace"] .chan-tile small,
+html[data-sw-theme="hyperspace"] .rep-row small,
+html[data-sw-theme="hyperspace"] .rep-row span,
+html[data-sw-theme="hyperspace"] .creator-chip span,
+html[data-sw-theme="hyperspace"] .creator-chip small,
+html[data-sw-theme="hyperspace"] .media-tile small,
+html[data-sw-theme="hyperspace"] .media-tile span,
+html[data-sw-theme="hyperspace"] .music-banner p,
+html[data-sw-theme="hyperspace"] .cv-showcase p,
+html[data-sw-theme="hyperspace"] .contact-info-card p,
+html[data-sw-theme="hyperspace"] .crow small,
+html[data-sw-theme="hyperspace"] .ihk-ai-pop-head span,
+html[data-sw-theme="hyperspace"] .sandbox-poster-cta p,
+html[data-sw-theme="hyperspace"] .search-wrap svg {
+  color: #94A3B8 !important;
+}
+
+html[data-sw-theme="hyperspace"] .qcred-pill code,
+html[data-sw-theme="hyperspace"] .cred-row code {
+  color: #38BDF8 !important;
+  font-weight: 700 !important;
+}
+
+/* Fix Dark-on-Dark Photo Badges, Zoom Pills, Radar SVG Labels & Chart Text */
+html[data-sw-theme="hyperspace"] .proj-badge,
+html[data-sw-theme="hyperspace"] .pstage-badge,
+html[data-sw-theme="hyperspace"] .jcard-tag,
+html[data-sw-theme="hyperspace"] .jcard-badge,
+html[data-sw-theme="hyperspace"] .cv-zoom-pill,
+html[data-sw-theme="hyperspace"] .award-tag,
+html[data-sw-theme="hyperspace"] .bi-active-pill {
+  background: rgba(7, 15, 32, 0.90) !important;
+  border: 1px solid rgba(56, 189, 248, 0.48) !important;
+  color: #F8FAFC !important;
+}
+html[data-sw-theme="hyperspace"] .radar-lbl,
+html[data-sw-theme="hyperspace"] #hrSalaryChart text,
+html[data-sw-theme="hyperspace"] #hrExpChart text,
+html[data-sw-theme="hyperspace"] #salesMonthChart text,
+html[data-sw-theme="hyperspace"] #bdMapSvg text {
+  fill: #E2E8F0 !important;
+}
+html[data-sw-theme="hyperspace"] .radar-grid,
+html[data-sw-theme="hyperspace"] .radar-axis {
+  stroke: rgba(56, 189, 248, 0.34) !important;
+}
+html[data-sw-theme="hyperspace"] .crow:hover {
+  background: rgba(16, 36, 72, 0.96) !important;
+  border-color: #00E5FF !important;
+}
+html[data-sw-theme="hyperspace"] .qcopy-mini,
+html[data-sw-theme="hyperspace"] .cred-copy-btn {
+  background: rgba(14, 34, 68, 0.92) !important;
+  color: #38BDF8 !important;
+  border: 1px solid rgba(56, 189, 248, 0.42) !important;
+}
+html[data-sw-theme="hyperspace"] .scroll-rail-line {
+  background: rgba(56, 189, 248, 0.16) !important;
+}
+html[data-sw-theme="hyperspace"] .ihk-ai-chips {
+  background: rgba(7, 15, 32, 0.94) !important;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.20) !important;
+}
+
+/* 12E. Clean, Unobstructed Mobile 390px Layout (Balanced Margins + Compact AI Orb!) */
+@media (max-width: 640px) {
+  #storyCanvas .container,
+  .site-footer .container {
+    width: auto !important;
+    margin-left: 12px !important;
+    margin-right: 22px !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .scroll-mascot-rail {
+    right: 1px !important;
+    width: 18px !important;
+    opacity: 0.78 !important;
+  }
+  .scroll-rail-line {
+    width: 3px !important;
+  }
+  .scroll-mascot-runner {
+    width: 20px !important;
+  }
+  .runner-sprite {
+    width: 20px !important;
+  }
+  .hero-telemetry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  /* Compact floating AI Manager orb on mobile so it NEVER covers buttons or inputs! */
+  .ihk-ai-corner {
+    right: 12px !important;
+    bottom: 66px !important;
+  }
+  .ihk-ai-fab {
+    width: 44px !important;
+    height: 44px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    justify-content: center !important;
+  }
+  .ihk-ai-fab .fab-label {
+    display: none !important;
+  }
+  .ihk-ai-popover {
+    width: calc(100vw - 24px) !important;
+    max-height: 68dvh !important;
+    right: 0 !important;
+  }
+  .bi-toolbar {
+    padding: 12px !important;
+  }
+  .cv-showcase,
+  .contact-info-card,
+  .contact-form-card {
+    padding: 16px !important;
+  }
+  .pstudio-card--vr {
+    padding: 12px !important;
+  }
+  .qlink-card,
+  .prod-card {
+    padding: 16px !important;
+  }
+  .mobile-menu-btn {
+    width: 34px !important;
+    height: 34px !important;
+    display: inline-flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+  }
+  .mobile-menu-btn span {
+    display: block !important;
+    width: 16px !important;
+    height: 2px !important;
+    border-radius: 2px !important;
+  }
+}
+
+/* Also ensure Daylight Mode has crisp contrast on primary controls & mobile */
+html[data-sw-theme="daylight"] .site-header .nav-link.active,
+html[data-sw-theme="daylight"] .fpill.on,
+html[data-sw-theme="daylight"] .pspill.on,
+html[data-sw-theme="daylight"] .spill.on,
+html[data-sw-theme="daylight"] .biswitch.on,
+html[data-sw-theme="daylight"] .stab.on {
+  background: linear-gradient(135deg, #064089 0%, #0A61C9 100%) !important;
+  color: #FFFFFF !important;
+}
+html[data-sw-theme="daylight"] .btn-bronze,
+html[data-sw-theme="daylight"] .btn-kyber,
+html[data-sw-theme="daylight"] .btn-aegean {
+  background: linear-gradient(135deg, #064089 0%, #0A61C9 100%) !important;
+  color: #FFFFFF !important;
+}

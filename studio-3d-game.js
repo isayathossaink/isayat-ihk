@@ -176,34 +176,34 @@
   }
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xe9f3fb);
-  scene.fog = new THREE.FogExp2(0xe9f3fb, 0.019);
+  scene.background = new THREE.Color(0x050a18);
+  scene.fog = new THREE.FogExp2(0x060d20, 0.022);
 
-  const camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.12, 70);
-  camera.position.set(0.4, 3.8, 6.2);
+  const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.12, 95);
+  camera.position.set(0.4, 3.6, 6.4);
 
-  // Build Procedural Studio HDR Environment Reflections via PMREMGenerator!
+  // Build Procedural Star-Cruiser HDR Environment Reflections via PMREMGenerator!
   try {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(0xdbeafe);
+    envScene.background = new THREE.Color(0x0a1630);
     const envSky = new THREE.Mesh(
       new THREE.PlaneGeometry(24, 24),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
     );
     envSky.position.set(0, 8, 0);
     envSky.rotation.x = Math.PI / 2;
     envScene.add(envSky);
     const warmPanel = new THREE.Mesh(
       new THREE.PlaneGeometry(14, 10),
-      new THREE.MeshBasicMaterial({ color: 0xfff3d6, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: 0xffe4b5, side: THREE.DoubleSide })
     );
     warmPanel.position.set(8, 4, 6);
     warmPanel.lookAt(0, 0, 0);
     envScene.add(warmPanel);
     const coolPanel = new THREE.Mesh(
       new THREE.PlaneGeometry(14, 10),
-      new THREE.MeshBasicMaterial({ color: 0xbfe8ff, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: 0x00e5ff, side: THREE.DoubleSide })
     );
     coolPanel.position.set(-8, 4, -5);
     coolPanel.lookAt(0, 0, 0);
@@ -212,13 +212,13 @@
     pmrem.dispose();
   } catch (_) {}
 
-  // Cinematic 4-Point Architectural Penthouse Lighting
-  const hemiLight = new THREE.HemisphereLight(0xf6fbff, 0xded0bc, 0.92);
+  // Cinematic Dual-Tone Star Wars Bridge Lighting (Warm Facial Key + Kyber Cyan Rim!)
+  const hemiLight = new THREE.HemisphereLight(0xbce8ff, 0x0d1b34, 1.05);
   hemiLight.position.set(0, 9, 0);
   scene.add(hemiLight);
 
-  const sunLight = new THREE.DirectionalLight(0xfff6e5, 2.25);
-  sunLight.position.set(5.6, 8.6, 5.2);
+  const sunLight = new THREE.DirectionalLight(0xfff5e4, 2.35);
+  sunLight.position.set(4.8, 7.6, 5.8);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.width = 2048;
   sunLight.shadow.mapSize.height = 2048;
@@ -231,21 +231,25 @@
   sunLight.shadow.bias = -0.0004;
   scene.add(sunLight);
 
-  const rimLight = new THREE.DirectionalLight(0xbae6fd, 0.85);
-  rimLight.position.set(-6.0, 4.6, -4.4);
+  const rimLight = new THREE.DirectionalLight(0x00e5ff, 1.65);
+  rimLight.position.set(-5.8, 4.4, -4.6);
   scene.add(rimLight);
 
-  const fillLight = new THREE.DirectionalLight(0xfef3c7, 0.45);
-  fillLight.position.set(0, 3.2, 6.5);
+  const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.85);
+  fillLight.position.set(0, 3.0, 6.8);
   scene.add(fillLight);
 
-  const tankGlow = new THREE.PointLight(0x22d3ee, 1.25, 3.8);
+  const tankGlow = new THREE.PointLight(0x00e5ff, 1.85, 4.4);
   tankGlow.position.set(-1.12, 1.32, -2.62);
   scene.add(tankGlow);
 
-  const biGlow = new THREE.PointLight(0x38bdf8, 0.72, 3.2);
+  const biGlow = new THREE.PointLight(0x38bdf8, 1.35, 3.8);
   biGlow.position.set(3.25, 1.25, -0.45);
   scene.add(biGlow);
+
+  const saberGlow = new THREE.PointLight(0x00e5ff, 1.15, 3.0);
+  saberGlow.position.set(-4.15, 2.15, -3.55);
+  scene.add(saberGlow);
 
   /* ---------------- 3. HIGH-DPI PROCEDURAL PBR TEXTURES & REAL PHOTO LOADER ---------------- */
   const texLoader = new THREE.TextureLoader();
@@ -517,10 +521,37 @@
   }
 
   // Polished Scandinavian Oak Hardwood Floor (Exact Y = 0.000)
+  // Obsidian-Beskar Reflective Star-Cruiser Bridge Deck + Holographic Grid
+  function makeBeskarDeckTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 512;
+    const g = c.getContext('2d');
+    g.fillStyle = '#0A1224';
+    g.fillRect(0, 0, 512, 512);
+    g.strokeStyle = 'rgba(0, 229, 255, 0.18)';
+    g.lineWidth = 1.5;
+    for (let i = 0; i <= 512; i += 64) {
+      g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.stroke();
+      g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke();
+    }
+    g.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+    g.lineWidth = 1;
+    for (let i = 32; i < 512; i += 64) {
+      g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.stroke();
+      g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(4, 3);
+    if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
   const floorMat = new THREE.MeshStandardMaterial({
-    map: makeOakFloorTexture(),
-    roughness: 0.30,
-    metalness: 0.06
+    map: makeBeskarDeckTexture(),
+    roughness: 0.24,
+    metalness: 0.42
   });
   const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.18, 8.0), floorMat);
   floorMesh.position.set(0, -0.09, 0);
@@ -529,20 +560,100 @@
 
   const plinthTrim = new THREE.Mesh(
     new THREE.BoxGeometry(11.0, 0.08, 8.2),
-    new THREE.MeshStandardMaterial({ color: 0xc2d3e5, roughness: 0.35, metalness: 0.25 })
+    new THREE.MeshStandardMaterial({ color: 0x0f2744, emissive: 0x00a8cc, emissiveIntensity: 0.22, roughness: 0.25, metalness: 0.65 })
   );
   plinthTrim.position.set(0, -0.20, 0);
   worldGroup.add(plinthTrim);
 
-  // Penthouse Back & Left Architectural Walls + Panoramic Dhaka Skyline Windows
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xf7fafd, roughness: 0.72 });
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.3, metalness: 0.65 });
+  // Star-Cruiser Bulkhead Walls + Deep Space Panoramic Observation Window
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x101c33, roughness: 0.46, metalness: 0.48 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.26, metalness: 0.80 });
+
+  // Deep Space Starfield Backdrop outside bridge window
+  function makeDeepSpaceTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 512;
+    const g = c.getContext('2d');
+    const bg = g.createRadialGradient(540, 220, 40, 540, 256, 620);
+    bg.addColorStop(0, '#0C1E3F');
+    bg.addColorStop(0.55, '#050B1B');
+    bg.addColorStop(1, '#02040A');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, 1024, 512);
+    for (let i = 0; i < 360; i++) {
+      g.fillStyle = Math.random() > 0.82 ? '#38BDF8' : Math.random() > 0.9 ? '#FACC15' : '#FFFFFF';
+      g.globalAlpha = 0.35 + Math.random() * 0.65;
+      const sz = Math.random() > 0.92 ? 2.6 : 1.5;
+      g.fillRect(Math.random() * 1024, Math.random() * 512, sz, sz);
+    }
+    g.globalAlpha = 1;
+    const tex = new THREE.CanvasTexture(c);
+    if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
   const skylineBackdrop = new THREE.Mesh(
-    new THREE.PlaneGeometry(11.4, 3.8),
-    new THREE.MeshBasicMaterial({ map: makeSkylineBackdropTexture() })
+    new THREE.PlaneGeometry(24, 9),
+    new THREE.MeshBasicMaterial({ map: makeDeepSpaceTexture() })
   );
-  skylineBackdrop.position.set(0, 1.72, -4.35);
+  skylineBackdrop.position.set(0, 2.0, -9.5);
   worldGroup.add(skylineBackdrop);
+
+  // 3D Rotating DEATH STAR Orbiting Outside the Bridge Viewport!
+  const deathStarGroup = new THREE.Group();
+  deathStarGroup.position.set(3.2, 2.65, -7.2);
+  const dsSphere = new THREE.Mesh(
+    new THREE.SphereGeometry(1.35, 36, 28),
+    new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.62, metalness: 0.45 })
+  );
+  deathStarGroup.add(dsSphere);
+  const dsTrench = new THREE.Mesh(
+    new THREE.TorusGeometry(1.355, 0.032, 8, 48),
+    new THREE.MeshBasicMaterial({ color: 0x1e293b })
+  );
+  dsTrench.rotation.x = Math.PI / 2;
+  deathStarGroup.add(dsTrench);
+  const dsDish = new THREE.Mesh(
+    new THREE.RingGeometry(0.14, 0.36, 28),
+    new THREE.MeshBasicMaterial({ color: 0x334155, side: THREE.DoubleSide })
+  );
+  dsDish.position.set(-0.42, 0.48, 1.24);
+  dsDish.lookAt(-1.6, 1.2, 3.0);
+  deathStarGroup.add(dsDish);
+  const dsLaserCore = new THREE.Mesh(
+    new THREE.SphereGeometry(0.08, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0x10b981 })
+  );
+  dsLaserCore.position.set(-0.42, 0.48, 1.26);
+  deathStarGroup.add(dsLaserCore);
+  worldGroup.add(deathStarGroup);
+
+  // 3D Cruising IMPERIAL STAR DESTROYER outside left viewport!
+  const starDestroyer = new THREE.Group();
+  starDestroyer.position.set(-3.2, 2.35, -6.4);
+  const sdHull = new THREE.Mesh(
+    new THREE.ConeGeometry(0.42, 1.95, 4),
+    new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.42, metalness: 0.55 })
+  );
+  sdHull.rotation.z = -Math.PI / 2;
+  sdHull.scale.set(0.32, 1, 1.0);
+  starDestroyer.add(sdHull);
+  const sdBridge = new THREE.Mesh(
+    new THREE.BoxGeometry(0.28, 0.22, 0.30),
+    new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.4, metalness: 0.6 })
+  );
+  sdBridge.position.set(-0.58, 0.16, 0);
+  starDestroyer.add(sdBridge);
+  [-0.14, 0, 0.14].forEach((iz) => {
+    const ion = new THREE.Mesh(
+      new THREE.SphereGeometry(0.065, 10, 10),
+      new THREE.MeshBasicMaterial({ color: 0x00e5ff })
+    );
+    ion.position.set(-0.98, 0, iz);
+    starDestroyer.add(ion);
+  });
+  worldGroup.add(starDestroyer);
 
   const backWall = new THREE.Group();
   [
@@ -559,44 +670,98 @@
     backWall.add(m);
   });
   const glassPaneMat = new THREE.MeshPhysicalMaterial({
-    color: 0xe6f5ff,
+    color: 0x38bdf8,
     transparent: true,
-    opacity: 0.16,
-    roughness: 0.05,
-    metalness: 0.15
+    opacity: 0.09,
+    roughness: 0.04,
+    metalness: 0.25
   });
   [-2.12, 2.08].forEach((wx) => {
     const glass = new THREE.Mesh(new THREE.PlaneGeometry(2.45, 2.14), glassPaneMat);
     glass.position.set(wx, 1.58, -3.84);
     backWall.add(glass);
     for (let k = -1; k <= 1; k++) {
-      const mul = new THREE.Mesh(new THREE.BoxGeometry(0.036, 2.14, 0.06), frameMat);
+      const mul = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.14, 0.08), frameMat);
       mul.position.set(wx + k * 0.80, 1.58, -3.82);
       backWall.add(mul);
     }
   });
-  // Recessed warm LED ceiling cove strip
+  // Glowing Kyber Cyan Bridge Ceiling LED Strip
   const coveLed = new THREE.Mesh(
-    new THREE.BoxGeometry(10.6, 0.04, 0.08),
-    new THREE.MeshBasicMaterial({ color: 0xfff3d1 })
+    new THREE.BoxGeometry(10.6, 0.045, 0.09),
+    new THREE.MeshBasicMaterial({ color: 0x00e5ff })
   );
   coveLed.position.set(0, 3.16, -3.74);
   backWall.add(coveLed);
   worldGroup.add(backWall);
 
-  // Left Wall with Walnut Acoustic Slats & Framed Champion Portrait!
+  // Left Wall with Dark Beskar Ribs & Mandalorian Pedestal!
   const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.2, 8.0), wallMat);
   leftWall.position.set(-5.30, 1.60, 0);
   leftWall.receiveShadow = true;
   worldGroup.add(leftWall);
 
-  const slatMat = new THREE.MeshStandardMaterial({ color: 0xb98b5b, roughness: 0.48 });
+  const slatMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.36, metalness: 0.62 });
   for (let i = 0; i < 15; i++) {
     const slat = new THREE.Mesh(new THREE.BoxGeometry(0.042, 2.65, 0.10), slatMat);
     slat.position.set(-5.18, 1.44, -2.75 + i * 0.34);
     slat.castShadow = true;
     worldGroup.add(slat);
   }
+
+  // Mandalorian Beskar Helmet & Cyan Lightsaber Pedestal + Floating Grogu Hover-Pod!
+  const swShowcase = new THREE.Group();
+  swShowcase.position.set(-4.35, 0, -2.75);
+  const swPed = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.92, 20), frameMat);
+  swPed.position.y = 0.46;
+  swShowcase.add(swPed);
+  const beskarMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.18, metalness: 0.92 });
+  const mandoHelm = new THREE.Mesh(new THREE.SphereGeometry(0.18, 22, 18), beskarMat);
+  mandoHelm.scale.set(0.95, 1.12, 1.05);
+  mandoHelm.position.y = 1.12;
+  swShowcase.add(mandoHelm);
+  const mandoVisorH = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.042, 0.04), new THREE.MeshBasicMaterial({ color: 0x05080f }));
+  mandoVisorH.position.set(0, 1.14, 0.165);
+  swShowcase.add(mandoVisorH);
+  const mandoVisorV = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.16, 0.04), new THREE.MeshBasicMaterial({ color: 0x05080f }));
+  mandoVisorV.position.set(0, 1.06, 0.168);
+  swShowcase.add(mandoVisorV);
+  // Ignited Cyan Lightsaber beside helmet
+  const saberHilt = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.22, 12), frameMat);
+  saberHilt.position.set(0.26, 1.05, 0.08);
+  swShowcase.add(saberHilt);
+  const saberBlade = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.014, 0.016, 0.85, 12),
+    new THREE.MeshBasicMaterial({ color: 0x00e5ff })
+  );
+  saberBlade.position.set(0.26, 1.56, 0.08);
+  swShowcase.add(saberBlade);
+  worldGroup.add(swShowcase);
+
+  // Floating Grogu Hover-Pod (Gently bobs near bridge window!)
+  const groguPod = new THREE.Group();
+  groguPod.position.set(-2.95, 1.42, -3.10);
+  const podShell = new THREE.Mesh(
+    new THREE.SphereGeometry(0.26, 20, 14, 0, Math.PI * 2, Math.PI * 0.4, Math.PI * 0.6),
+    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.28, metalness: 0.65, side: THREE.DoubleSide })
+  );
+  groguPod.add(podShell);
+  const groguHead = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11, 16, 12),
+    new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.55 })
+  );
+  groguHead.position.y = 0.05;
+  groguPod.add(groguHead);
+  [-1, 1].forEach((s) => {
+    const ear = new THREE.Mesh(
+      new THREE.ConeGeometry(0.045, 0.16, 8),
+      new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.55 })
+    );
+    ear.rotation.z = s * -1.35;
+    ear.position.set(s * 0.14, 0.07, 0);
+    groguPod.add(ear);
+  });
+  worldGroup.add(groguPod);
 
   // Framed Real Photo of Isayat Holding TVC Champion Trophy on Left-Back Wall!
   const frameOuter = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.78, 0.04), frameMat);
@@ -610,13 +775,13 @@
   framePhoto.position.set(-0.08, 1.88, -3.716);
   worldGroup.add(framePhoto);
 
-  // Station Floor Aura Rings (Clean interactive markers on oak floor)
+  // Station Floor Aura Rings (Glowing holographic pads on Beskar deck)
   const stationRings = {};
   STATION_KEYS.forEach((k) => {
     const st = STATIONS[k];
     const ring = new THREE.Mesh(
-      new THREE.RingGeometry(0.42, 0.49, 44).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: st.color, transparent: true, opacity: 0.34, side: THREE.DoubleSide })
+      new THREE.RingGeometry(0.42, 0.50, 44).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: st.color, transparent: true, opacity: 0.44, side: THREE.DoubleSide })
     );
     ring.position.set(st.standPos.x, 0.006, st.standPos.z);
     worldGroup.add(ring);
@@ -935,9 +1100,10 @@
   worldGroup.add(biGroup);
 
   // Area Rug, Golden Wall Trophy Shelf, Volumetric Sunbeams, Floating Dust Motes & Planters
+  // Sleek Obsidian-Slate Bridge Holo-Mat Rug (Matches Star-Cruiser Deck!)
   const rugMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(4.4, 2.9).rotateX(-Math.PI / 2),
-    new THREE.MeshStandardMaterial({ color: 0xe6eff7, roughness: 0.90 })
+    new THREE.MeshStandardMaterial({ color: 0x0c1b36, roughness: 0.72, metalness: 0.25 })
   );
   rugMesh.position.set(0.35, 0.003, 0.25);
   rugMesh.receiveShadow = true;
@@ -1118,11 +1284,11 @@
     tiePivot.add(tieBlade);
     spine.add(tiePivot);
 
-    // Chest Guitar Mount
+    // Chest Guitar Mount (positioned cleanly forward so hands wrap around neck without clipping!)
     const heldGuitar = createAcousticGuitarMesh();
-    heldGuitar.position.set(0.03, 0.15, 0.195);
-    heldGuitar.rotation.z = -1.10;
-    heldGuitar.rotation.y = 0.12;
+    heldGuitar.position.set(0.05, 0.14, 0.235);
+    heldGuitar.rotation.z = -1.06;
+    heldGuitar.rotation.y = 0.14;
     heldGuitar.visible = false;
     spine.add(heldGuitar);
 
@@ -1385,6 +1551,61 @@
     };
   }
 
+  // 3D Rolling R2-D2 Astromech Companion Droid following Isayat!
+  const r2Group = new THREE.Group();
+  const r2White = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.30, metalness: 0.35 });
+  const r2Blue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.28, metalness: 0.55 });
+  const r2Silver = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.85 });
+  const r2BlueBand = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.183, 0.183, 0.05, 22),
+    r2Blue
+  );
+  r2BlueBand.position.y = 0.56;
+  r2Group.add(r2BlueBand);
+  const r2Vent1 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.036, 0.03), r2Blue);
+  r2Vent1.position.set(0, 0.44, 0.172);
+  r2Group.add(r2Vent1);
+  const r2Vent2 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.036, 0.03), r2Blue);
+  r2Vent2.position.set(0, 0.37, 0.172);
+  r2Group.add(r2Vent2);
+  const r2Body = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.44, 22), r2White);
+  r2Body.position.y = 0.38;
+  r2Body.castShadow = true;
+  r2Group.add(r2Body);
+  const r2Dome = new THREE.Group();
+  r2Dome.position.y = 0.60;
+  const r2DomeMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18, 22, 14, 0, Math.PI * 2, 0, Math.PI / 2),
+    r2Silver
+  );
+  r2Dome.add(r2DomeMesh);
+  const r2Eye = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.045, 0.04), new THREE.MeshBasicMaterial({ color: 0x00e5ff }));
+  r2Eye.position.set(0, 0.08, 0.16);
+  r2Dome.add(r2Eye);
+  const r2Red = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff2a5f }));
+  r2Red.position.set(0.06, 0.04, 0.165);
+  r2Dome.add(r2Red);
+  r2Group.add(r2Dome);
+  [-0.20, 0.20].forEach((lx) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.42, 0.12), r2White);
+    leg.position.set(lx, 0.24, 0);
+    r2Group.add(leg);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.07, 0.18), r2Blue);
+    foot.position.set(lx, 0.04, 0.02);
+    r2Group.add(foot);
+  });
+  // R2-D2 Hologram Cone Projection
+  const r2HoloBeam = new THREE.Mesh(
+    new THREE.ConeGeometry(0.45, 1.35, 20, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false })
+  );
+  r2HoloBeam.rotation.x = Math.PI / 2.2;
+  r2HoloBeam.position.set(0, 0.72, 0.65);
+  r2HoloBeam.visible = false;
+  r2Group.add(r2HoloBeam);
+  r2Group.position.set(-1.1, 0, -1.2);
+  scene.add(r2Group);
+
   const char = buildIsayatAccurate3D();
   scene.add(char.root);
 
@@ -1411,18 +1632,60 @@
     container.appendChild(subtitleEl);
   }
 
-  // Interactive GTA Corner Mini-Radar HUD!
+  // Interactive Circular Galactic Radar Scanner HUD!
   let radarCanvas = $('#studioMiniRadar');
   if (!radarCanvas) {
     radarCanvas = document.createElement('canvas');
     radarCanvas.id = 'studioMiniRadar';
     radarCanvas.className = 'studio-mini-radar';
-    radarCanvas.width = 112;
-    radarCanvas.height = 84;
-    radarCanvas.title = 'GTA Studio Radar — Click any station blip to walk Isayat there';
+    radarCanvas.width = 118;
+    radarCanvas.height = 118;
+    radarCanvas.title = 'Galactic Bridge Radar — Click any station blip to walk Isayat there';
     container.appendChild(radarCanvas);
+  } else {
+    radarCanvas.width = 118;
+    radarCanvas.height = 118;
   }
   const rctx = radarCanvas.getContext('2d');
+
+  // Wire Mobile Touch Virtual Thumbstick to WASD Navigation!
+  const stick = $('#vrTouchStick');
+  const knob = $('#vrStickKnob');
+  let stickVecX = 0, stickVecZ = 0;
+  if (stick && knob) {
+    let stickActive = false;
+    const resetStick = () => {
+      stickActive = false;
+      stickVecX = 0; stickVecZ = 0;
+      knob.style.transform = 'translate(0px, 0px)';
+    };
+    const updateStick = (clientX, clientY) => {
+      const r = stick.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const maxR = 26;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const d = Math.hypot(dx, dy);
+      if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+      knob.style.transform = `translate(${dx}px, ${dy}px)`;
+      stickVecX = dx / maxR;
+      stickVecZ = dy / maxR;
+    };
+    stick.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      stickActive = true;
+      stick.setPointerCapture?.(e.pointerId);
+      updateStick(e.clientX, e.clientY);
+    });
+    stick.addEventListener('pointermove', (e) => {
+      if (!stickActive) return;
+      e.stopPropagation();
+      updateStick(e.clientX, e.clientY);
+    });
+    stick.addEventListener('pointerup', resetStick);
+    stick.addEventListener('pointercancel', resetStick);
+  }
 
   // 3-Mode Camera Switcher: GTA Chase Cam -> Rockstar Orbit -> 360° Free Cam
   const CAM_MODES = [
@@ -1623,10 +1886,10 @@
   radarCanvas.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
     const r = radarCanvas.getBoundingClientRect();
-    const rx = ((e.clientX - r.left) / r.width) * 112;
-    const ry = ((e.clientY - r.top) / r.height) * 84;
-    const worldX = ((rx / 112) - 0.5) * 10.6;
-    const worldZ = ((ry / 84) - 0.5) * 7.8;
+    const rx = ((e.clientX - r.left) / r.width) * 118;
+    const ry = ((e.clientY - r.top) / r.height) * 118;
+    const worldX = ((rx - 59) / 86) * 10.6;
+    const worldZ = ((ry - 59) / 86) * 7.8;
     const hitPt = new THREE.Vector3(worldX, 0, worldZ);
     const nearK = findNearestStation3D(hitPt, 1.5);
     stopAutoTour();
@@ -1852,39 +2115,56 @@
 
   function drawMiniRadar() {
     if (!rctx) return;
-    rctx.clearRect(0, 0, 112, 84);
-    rctx.fillStyle = 'rgba(11, 26, 48, 0.80)';
-    rctx.fillRect(0, 0, 112, 84);
-
-    // Subtle radar grid
-    rctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
-    rctx.lineWidth = 1;
-    rctx.strokeRect(4, 4, 104, 76);
+    const W = 118, H = 118, cx = W / 2, cy = H / 2, R = 55;
+    rctx.clearRect(0, 0, W, H);
+    rctx.save();
     rctx.beginPath();
-    rctx.moveTo(56, 4); rctx.lineTo(56, 80);
-    rctx.moveTo(4, 42); rctx.lineTo(108, 42);
+    rctx.arc(cx, cy, R, 0, Math.PI * 2);
+    rctx.clip();
+
+    rctx.fillStyle = 'rgba(4, 12, 28, 0.88)';
+    rctx.fillRect(0, 0, W, H);
+
+    // Sweeping Cyan Galactic Radar Beam
+    const sweep = (elapsed * 1.9) % (Math.PI * 2);
+    rctx.beginPath();
+    rctx.moveTo(cx, cy);
+    rctx.arc(cx, cy, R, sweep - 0.55, sweep);
+    rctx.closePath();
+    rctx.fillStyle = 'rgba(0, 229, 255, 0.22)';
+    rctx.fill();
+
+    // Concentric Range Rings & Crosshair
+    rctx.strokeStyle = 'rgba(0, 229, 255, 0.22)';
+    rctx.lineWidth = 1;
+    [18, 36].forEach((rr) => {
+      rctx.beginPath(); rctx.arc(cx, cy, rr, 0, Math.PI * 2); rctx.stroke();
+    });
+    rctx.beginPath();
+    rctx.moveTo(cx, cy - R); rctx.lineTo(cx, cy + R);
+    rctx.moveTo(cx - R, cy); rctx.lineTo(cx + R, cy);
     rctx.stroke();
 
     // 7 Station blips
     STATION_KEYS.forEach((k) => {
       const st = STATIONS[k];
-      const bx = ((st.objPos.x / 10.6) + 0.5) * 112;
-      const by = ((st.objPos.z / 7.8) + 0.5) * 84;
+      const bx = cx + (st.objPos.x / 10.6) * 86;
+      const by = cy + (st.objPos.z / 7.8) * 86;
       const isAct = state.station === k;
-      rctx.fillStyle = st.hex;
+      rctx.fillStyle = isAct ? '#00E5FF' : st.hex;
       rctx.beginPath();
-      rctx.arc(bx, by, isAct ? 4.2 : 2.8, 0, Math.PI * 2);
+      rctx.arc(bx, by, isAct ? 4.4 : 2.9, 0, Math.PI * 2);
       rctx.fill();
       if (isAct) {
         rctx.strokeStyle = '#FFFFFF';
-        rctx.lineWidth = 1.2;
+        rctx.lineWidth = 1.4;
         rctx.stroke();
       }
     });
 
-    // Live GTA Player Directional Arrow!
-    const px = ((state.pos.x / 10.6) + 0.5) * 112;
-    const py = ((state.pos.z / 7.8) + 0.5) * 84;
+    // Player Directional Arrow
+    const px = cx + (state.pos.x / 10.6) * 86;
+    const py = cy + (state.pos.z / 7.8) * 86;
     rctx.save();
     rctx.translate(px, py);
     rctx.rotate(Math.PI - state.yaw);
@@ -1896,6 +2176,7 @@
     rctx.lineTo(-4.2, 4.5);
     rctx.closePath();
     rctx.fill();
+    rctx.restore();
     rctx.restore();
   }
 
@@ -1920,9 +2201,10 @@
       state.orbitPitchVel *= Math.exp(-7.5 * dt);
     }
 
-    // 1. Third-Person WASD + Shift Sprint & Waypoint Navigation
+    // 1. Third-Person WASD + Mobile Virtual Thumbstick + Shift Sprint & Waypoint Navigation
     state.sprinting = false;
-    if (keys.size > 0 && !state.draggingChar) {
+    const hasStick = Math.hypot(stickVecX, stickVecZ) > 0.14;
+    if ((keys.size > 0 || hasStick) && !state.draggingChar) {
       const fwdX = -Math.sin(state.orbitYaw);
       const fwdZ = -Math.cos(state.orbitYaw);
       const rightX = Math.cos(state.orbitYaw);
@@ -1932,6 +2214,10 @@
       if (keys.has('s') || keys.has('arrowdown')) { mx -= fwdX; mz -= fwdZ; }
       if (keys.has('d') || keys.has('arrowright')) { mx += rightX; mz += rightZ; }
       if (keys.has('a') || keys.has('arrowleft')) { mx -= rightX; mz -= rightZ; }
+      if (hasStick) {
+        mx += rightX * stickVecX - fwdX * stickVecZ;
+        mz += rightZ * stickVecX - fwdZ * stickVecZ;
+      }
       const len = Math.hypot(mx, mz);
       if (len > 0.01) {
         state.sprinting = keys.has('shift');
@@ -2141,15 +2427,31 @@
 
     dustPoints.rotation.y = elapsed * 0.025;
 
+    // Animate Star Wars Orbital Bridge Assets (Death Star, Star Destroyer, Grogu Pod, R2-D2!)
+    deathStarGroup.rotation.y = elapsed * 0.14;
+    starDestroyer.position.x = -3.8 + Math.sin(elapsed * 0.18) * 1.4;
+    starDestroyer.position.y = 2.32 + Math.cos(elapsed * 0.32) * 0.08;
+    groguPod.position.y = 1.42 + Math.sin(elapsed * 2.1) * 0.08;
+    groguPod.rotation.y = Math.sin(elapsed * 0.9) * 0.35;
+
+    const r2TargetX = state.pos.x + Math.cos(state.yaw + 1.2) * 0.92;
+    const r2TargetZ = state.pos.z + Math.sin(state.yaw + 1.2) * 0.92;
+    r2Group.position.x = damp(r2Group.position.x, Math.max(-4.4, Math.min(4.2, r2TargetX)), 3.2, dt);
+    r2Group.position.z = damp(r2Group.position.z, Math.max(-2.4, Math.min(3.0, r2TargetZ)), 3.2, dt);
+    r2Group.rotation.y = lerpAngle(r2Group.rotation.y, Math.atan2(state.pos.x - r2Group.position.x, state.pos.z - r2Group.position.z), 1 - Math.exp(-4.5 * dt));
+    r2Dome.rotation.y = state.signatureTimer > 0 ? elapsed * 9.0 : Math.sin(elapsed * 1.5) * 0.6;
+    r2HoloBeam.visible = state.signatureTimer > 0 || state.station === 'whiteboard' || state.station === 'bidesk';
+
     const playingMusic = state.mode === 'perform' && (state.station === 'piano' || state.station === 'guitar');
     musicAuraRings.forEach((mr, idx) => {
       if (!playingMusic) { mr.material.opacity = 0; return; }
       const prog = (elapsed * 0.65 + idx * 0.33) % 1;
       const srcPos = state.station === 'piano' ? STATIONS.piano.objPos : state.pos;
-      mr.position.set(srcPos.x, 0.96 + prog * 0.88, srcPos.z);
-      mr.scale.setScalar(0.65 + prog * 1.48);
-      mr.material.color.setHex(state.station === 'piano' ? 0x22b8cf : 0xf59e0b);
-      mr.material.opacity = (1 - prog) * 0.50;
+      // Ground-level harmonic soundwave ripple (never cuts across face/neck!)
+      mr.position.set(srcPos.x, 0.06 + prog * 0.22, srcPos.z);
+      mr.scale.setScalar(1.1 + prog * 2.2);
+      mr.material.color.setHex(state.station === 'piano' ? 0x00e5ff : 0xfacc15);
+      mr.material.opacity = (1 - prog) * 0.48;
     });
 
     holoBars.forEach((b, idx) => {

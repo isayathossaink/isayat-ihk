@@ -29,7 +29,11 @@
 
   const curtain = $('#bootCurtain');
   const dismissCurtain = () => curtain && curtain.classList.add('done');
-  setTimeout(dismissCurtain, 760);
+  if ($('#ihkIntroTheater') && !window.__INITIAL_PAGE__) {
+    dismissCurtain();
+  } else {
+    setTimeout(dismissCurtain, 650);
+  }
   curtain?.addEventListener('click', dismissCurtain);
   addEventListener('scroll', dismissCurtain, { once: true, passive: true });
 
@@ -161,7 +165,9 @@
     activePageId = pageId;
     syncStepperAndNav();
 
-    if (changed && warpFlash && !opts.silent) {
+    if (changed && typeof window.__SW_PAGE_WIPE__ === 'function' && !opts.silent) {
+      window.__SW_PAGE_WIPE__(pageId);
+    } else if (changed && warpFlash && !opts.silent) {
       warpFlash.classList.add('active');
       spawnVfxWave(window.innerWidth * 0.5, window.innerHeight * 0.35);
       setTimeout(() => warpFlash.classList.remove('active'), 260);
@@ -819,10 +825,19 @@
 
   const SLIDES = [
     {
+      kind: 'vid-portrait',
+      src: 'assets/videos/ihk-intro.mp4',
+      pos: '50% 50%',
+      pill: '01 · Intro Film',
+      tag: 'OFFICIAL PORTFOLIO INTRO · 15S',
+      title: 'Isayat Hossain Khan — Official Intro Film',
+      sub: 'Marketing · Business Analytics · Brand Activation · AIAD'
+    },
+    {
       kind: 'land',
       src: 'assets/pro/pro_12.jpg',
       pos: '68% 30%',
-      pill: '01 · Keynote',
+      pill: '02 · Keynote',
       tag: 'LIVE STAGE KEYNOTE · AIUB',
       title: 'SMC Safety Kit — Winning IMC & Media Plan Keynote',
       sub: 'Team Lead · 1st Place Champion · AIUB FBA TVC Competition'
@@ -831,7 +846,7 @@
       kind: 'vid',
       src: 'assets/hero/smc-clip.mp4',
       pos: '50% 50%',
-      pill: '02 · SMC TVC',
+      pill: '03 · SMC TVC',
       tag: 'CHAMPION COMMERCIAL FILM',
       title: 'SMC Safety Kit TVC — Directed & Edited Commercial',
       sub: '4-Channel Rural & Digital IMC Campaign · Team Nurture'
@@ -840,7 +855,7 @@
       kind: 'port',
       src: 'assets/pro/pro_03.jpg',
       pos: '50% 20%',
-      pill: '03 · Nestlé HQ',
+      pill: '04 · Nestlé HQ',
       tag: 'NESTLÉ BANGLADESH PLC',
       title: 'YOUth Influencer at Nestlé Bangladesh Head Office',
       sub: 'NesConnect · AIUB Job Fair 2026 · Nescafé Make Your World'
@@ -849,7 +864,7 @@
       kind: 'port',
       src: 'assets/pro/pro_06.jpg',
       pos: '50% 18%',
-      pill: '04 · Champion',
+      pill: '05 · Champion',
       tag: '1ST PLACE CHAMPION TROPHY',
       title: 'AIUB FBA TVC Production Competition Champion',
       sub: 'Awarded 1st Place Trophy & Certificate of Appreciation'
@@ -858,7 +873,7 @@
       kind: 'port',
       src: 'assets/pro/pro_04.jpg',
       pos: '50% 16%',
-      pill: '05 · PVM Crest',
+      pill: '06 · PVM Crest',
       tag: 'PERFETTI VAN MELLE · ELEVATE 2.0',
       title: 'Unwrap Your Career With Perfetti Van Melle',
       sub: 'Conceptualized, Pitched, Organized & Branded Flagship Seminar'
@@ -867,7 +882,7 @@
       kind: 'land',
       src: 'assets/pro/pro_09.jpg',
       pos: '58% 26%',
-      pill: '06 · Live Keys',
+      pill: '07 · Live Keys',
       tag: 'YAMAHA PIANIST · APAC MUSIC EXEC',
       title: 'Live Yamaha Stage Performance — AIUB Performing Arts',
       sub: '2× Inter-University Music Champion · 30+ Concerts Organized'
@@ -876,19 +891,10 @@
       kind: 'port',
       src: 'assets/pro/pro_01.jpg',
       pos: '50% 18%',
-      pill: '07 · Executive',
+      pill: '08 · Executive',
       tag: 'EXECUTIVE PROFILE · DHAKA',
       title: 'Marketing & Business Analytics Double-Major',
       sub: 'Dean’s Award 2026 · Power BI · SQL · Excel VBA · AIAD'
-    },
-    {
-      kind: 'land',
-      src: 'assets/pro/pro_13.jpg',
-      pos: '66% 35%',
-      pill: '08 · Strategy',
-      tag: 'OMNICHANNEL MEDIA PLANNING',
-      title: 'Presenting TV, Radio, Digital & Rural Touchpoints',
-      sub: 'Data-Driven Funnel & Activation Strategy on Stage'
     }
   ];
 
@@ -906,6 +912,35 @@
       el.innerHTML = `<img class="hslide-media" src="${s.src}" alt="${esc(s.title)}" style="object-position:${s.pos}" ${idx < 2 ? '' : 'loading="lazy"'} />`;
     } else if (s.kind === 'vid') {
       el.innerHTML = `<video class="hslide-media" src="${s.src}" muted loop playsinline preload="metadata"></video>`;
+    } else if (s.kind === 'vid-portrait') {
+      el.innerHTML = `
+        <video class="hslide-ambient" src="${s.src}" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+        <div class="hslide-portrait-box hslide-portrait-vid">
+          <video class="hslide-main-vid" src="${s.src}" muted loop playsinline preload="auto"></video>
+          <div class="hslide-vid-controls">
+            <button type="button" class="hvid-pill js-hero-vid-sound" aria-label="Toggle intro video sound">${icon('vol')}<span>Sound</span></button>
+            <button type="button" class="hvid-pill js-open-full-intro" aria-label="Watch full intro video fullscreen">${icon('play')}<span>Full Video</span></button>
+          </div>
+        </div>
+      `;
+      const mainVid = $('.hslide-main-vid', el);
+      const ambVid = $('.hslide-ambient', el);
+      $('.js-hero-vid-sound', el)?.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (!mainVid) return;
+        mainVid.muted = !mainVid.muted;
+        mainVid.play().catch(() => {});
+        ev.currentTarget.classList.toggle('is-unmuted', !mainVid.muted);
+        const sp = $('span', ev.currentTarget);
+        if (sp) sp.textContent = mainVid.muted ? 'Sound' : 'Mute';
+      });
+      $('.js-open-full-intro', el)?.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (mainVid) mainVid.muted = true;
+        window.IHK_OPEN_INTRO?.();
+      });
+      mainVid?.addEventListener('play', () => ambVid?.play().catch(() => {}));
+      mainVid?.addEventListener('pause', () => ambVid?.pause());
     } else {
       el.innerHTML = `
         <img class="hslide-ambient" src="${s.src}" alt="" aria-hidden="true" loading="lazy" />
@@ -4458,6 +4493,15 @@ VERIFIED CV & PORTFOLIO DOSSIER — ISAYAT HOSSAIN KHAN (IHK):
      ========================================================================== */
   const PLAYABLE_FILMS = [
     {
+      cat: 'commercial',
+      badge: 'OFFICIAL INTRO · 15S',
+      kicker: 'ISAYAT HOSSAIN KHAN · PORTFOLIO INTRO',
+      title: 'Official Portfolio Intro Film (Full HD)',
+      desc: 'My personal welcome film introducing my work across FMCG brand activation, BI analytics, AI-assisted platforms, and music.',
+      src: 'assets/videos/ihk-intro.mp4',
+      poster: 'assets/pro/pro_01.jpg'
+    },
+    {
       cat: 'piano',
       badge: 'GRAND PIANO · AUDIO',
       kicker: 'WARFAZE · ACOUSTIC GRAND PIANO (1:13)',
@@ -4932,4 +4976,11 @@ VERIFIED CV & PORTFOLIO DOSSIER — ISAYAT HOSSAIN KHAN (IHK):
     );
     teleNums.forEach((el) => kpiObs.observe(el));
   }
+  // Expose clean hooks for v8 Star Wars VR Motion Engine (Search Expand, Origin Menus, Intro Gate)
+  window.IHK_PORTFOLIO = {
+    switchPage,
+    openModal,
+    showToast,
+    getActivePage: () => activePageId
+  };
 })();
